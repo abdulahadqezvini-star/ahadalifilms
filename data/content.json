@@ -1,0 +1,1144 @@
+{
+  "settings": {
+    "youtube": "https://youtube.com/@ahadalifilms",
+    "tiktok": "https://www.tiktok.com/@ahadalifilms",
+    "heroTitle": {
+      "az": "HƏR KADRDA BİR HEKAYƏ.",
+      "ru": "В КАЖДОМ КАДРЕ — ИСТОРИЯ."
+    },
+    "heroText": {
+      "az": "Toy, reklam, musiqi klipləri, dron və yaradıcı post-production. İdeyadan hazır filmə qədər.",
+      "ru": "Свадьбы, реклама, клипы, аэросъёмка и творческий постпродакшн. От идеи до готового фильма."
+    },
+    "portrait": "assets/ehad-aliyev-portrait.webp",
+    "showreel": "_UyseScmQWY",
+    "hiddenPages": [
+      "reviews",
+      "bts"
+    ],
+    "analyticsId": "",
+    "about": {
+      "az": "Mən Əhəd Əliyev, AHADALIFILMS adı ilə 2022-ci ildən videografiya sahəsində fəaliyyət göstərirəm. Toy, nişan, xına, müxtəlif tədbirlər, reklam, biznes və musiqi layihələri üçün video çəkilişləri həyata keçirirəm.",
+      "ru": "Меня зовут Эхад Алиев. С 2022 года я занимаюсь видеографией под брендом AHADALIFILMS. Снимаю свадьбы, помолвки, семейные торжества, мероприятия, рекламные, бизнес- и музыкальные проекты."
+    },
+    "siteUrl": ""
+  },
+  "projects": [
+    {
+      "id": "_UyseScmQWY",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/_UyseScmQWY",
+      "cover": "https://i.ytimg.com/vi/_UyseScmQWY/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Boradigahda toy çəkilişi",
+        "ru": "Свадебная съёмка в Борадигахе"
+      },
+      "description": {
+        "az": "Toy gününün əsas anlarının çəkilişi və montajı.",
+        "ru": "Видеосъёмка и монтаж главных моментов свадебного дня."
+      },
+      "category": {
+        "az": "TOY MƏRASİMİ",
+        "ru": "СВАДЕБНОЕ ТОРЖЕСТВО"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "Nyrnf3fzpP8",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/Nyrnf3fzpP8",
+      "cover": "https://i.ytimg.com/vi/Nyrnf3fzpP8/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Seçilmiş çəkiliş işi",
+        "ru": "Избранная видеоработа"
+      },
+      "description": {
+        "az": "Portfoliomuzdan əlavə video çəkiliş nümunəsi.",
+        "ru": "Дополнительная видеоработа из портфолио."
+      },
+      "category": {
+        "az": "VİDEO ÇƏKİLİŞİ",
+        "ru": "ВИДЕОСЪЁМКА"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "NSaQ0EOMd4E",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/NSaQ0EOMd4E",
+      "cover": "https://i.ytimg.com/vi/NSaQ0EOMd4E/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Çəkiliş və montaj nümunəsi",
+        "ru": "Пример съёмки и монтажа"
+      },
+      "description": {
+        "az": "Görüntü və montaj yanaşmamızı təqdim edən video iş.",
+        "ru": "Видеоработа, демонстрирующая подход к съёмке и монтажу."
+      },
+      "category": {
+        "az": "PORTFOLİO",
+        "ru": "ПОРТФОЛИО"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "lYctCEvOIn0",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/lYctCEvOIn0",
+      "cover": "https://i.ytimg.com/vi/lYctCEvOIn0/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Video istehsalından seçilmiş iş",
+        "ru": "Избранный проект видеопроизводства"
+      },
+      "description": {
+        "az": "Görülmüş işlərimizdən daha bir video təqdimat.",
+        "ru": "Ещё одна работа из нашего видеопортфолио."
+      },
+      "category": {
+        "az": "YARADICI LAYİHƏ",
+        "ru": "ТВОРЧЕСКИЙ ПРОЕКТ"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "I5CH23PC7Ww",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/I5CH23PC7Ww",
+      "cover": "https://i.ytimg.com/vi/I5CH23PC7Ww/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Çəkiliş və montaj layihəsi",
+        "ru": "Проект видеосъёмки и монтажа"
+      },
+      "description": {
+        "az": "YouTube kanalında yayımlanmış video işimiz. Qapağa toxunaraq saytdan izləyə bilərsiniz.",
+        "ru": "Опубликованная видеоработа на YouTube. Нажмите на обложку для просмотра на сайте."
+      },
+      "category": {
+        "az": "PORTFOLİO / YENİ İŞ",
+        "ru": "ПОРТФОЛИО / НОВАЯ РАБОТА"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "2vj5O-jU7KI",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/2vj5O-jU7KI",
+      "cover": "https://i.ytimg.com/vi/2vj5O-jU7KI/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Yeni video işi — portfolio",
+        "ru": "Новая видеоработа — портфолио"
+      },
+      "description": {
+        "az": "Video çəkilişləri portfoliomuza əlavə edilmiş layihə.",
+        "ru": "Дополнительная работа в нашем портфолио видеосъёмок."
+      },
+      "category": {
+        "az": "SEÇİLMİŞ VİDEO İŞİ",
+        "ru": "ИЗБРАННАЯ ВИДЕОРАБОТА"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "Mfu_AdxfcmY",
+      "platform": "youtube",
+      "section": "music",
+      "ratio": "16:9",
+      "url": "https://youtu.be/Mfu_AdxfcmY",
+      "cover": "https://i.ytimg.com/vi/Mfu_AdxfcmY/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Müğənni üçün musiqi klipi",
+        "ru": "Музыкальный клип для исполнителя"
+      },
+      "description": {
+        "az": "Musiqi layihəsi üçün çəkiliş və post-istehsal işi.",
+        "ru": "Съёмка и постпродакшн музыкального проекта."
+      },
+      "category": {
+        "az": "MUSİQİ KLİPİ",
+        "ru": "МУЗЫКАЛЬНЫЙ КЛИП"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "TyqncRew_IU",
+      "platform": "youtube",
+      "section": "music",
+      "ratio": "16:9",
+      "url": "https://youtu.be/TyqncRew_IU",
+      "cover": "https://i.ytimg.com/vi/TyqncRew_IU/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Musiqi ifasının video təqdimatı",
+        "ru": "Видеопроект музыкального исполнения"
+      },
+      "description": {
+        "az": "İfaçı ilə görülən musiqi videosu işi.",
+        "ru": "Музыкальная видеоработа для исполнителя."
+      },
+      "category": {
+        "az": "MUSİQİ VƏ PERFORMANS",
+        "ru": "МУЗЫКА И ВЫСТУПЛЕНИЕ"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "KKvWUKEDWd8",
+      "platform": "youtube",
+      "section": "music",
+      "ratio": "16:9",
+      "url": "https://youtu.be/KKvWUKEDWd8",
+      "cover": "https://i.ytimg.com/vi/KKvWUKEDWd8/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Salam Hüseyn · Seymur Qəzvini · Rüfət Dahi",
+        "ru": "Салам Гусейн · Сеймур Газвини · Руфат Дахи"
+      },
+      "description": {
+        "az": "Müğənnilərin iştirakı ilə hazırlanan musiqi video layihəsi.",
+        "ru": "Музыкальный видеопроект с участием исполнителей."
+      },
+      "category": {
+        "az": "MUSİQİ KLİPİ",
+        "ru": "МУЗЫКАЛЬНЫЙ КЛИП"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7693403462456872212",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7693403462456872212",
+      "cover": "assets/tiktok-covers/7693403462456872212.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Şaquli formatda video işi",
+        "ru": "Видеоработа в вертикальном формате"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7687750962525588757",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/photo/7687750962525588757",
+      "cover": "assets/tiktok-covers/7687750962525588757.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Foto paylaşımı və seçilmiş kadrlar",
+        "ru": "Фотопубликация и избранные кадры"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · FOTO",
+        "ru": "TIKTOK · ФОТО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7640648271714635029",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7640648271714635029",
+      "cover": "assets/tiktok-covers/7640648271714635029-brand.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Sosial media üçün çəkiliş",
+        "ru": "Съёмка для социальных сетей"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7639887515712785684",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7639887515712785684",
+      "cover": "assets/tiktok-covers/7639887515712785684.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Qısa video təqdimatı",
+        "ru": "Короткая видеопрезентация"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7625257746681646356",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7625257746681646356",
+      "cover": "assets/tiktok-covers/7625257746681646356.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Portfoliodan qısa görüntülər",
+        "ru": "Короткие кадры из портфолио"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7625287640014671125",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7625287640014671125",
+      "cover": "assets/tiktok-covers/7625287640014671125.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Şaquli video montajı",
+        "ru": "Монтаж вертикального видео"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7604825308117601556",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7604825308117601556",
+      "cover": "assets/tiktok-covers/7604825308117601556.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Yaradıcı video paylaşımı",
+        "ru": "Творческая видеопубликация"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7566674275076246802",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7566674275076246802",
+      "cover": "assets/tiktok-covers/7566674275076246802.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Çəkiliş prosesindən görüntülər",
+        "ru": "Кадры из процесса съёмки"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7566460728333372679",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7566460728333372679",
+      "cover": "assets/tiktok-covers/7566460728333372679.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Sosial platformalar üçün video",
+        "ru": "Видео для социальных платформ"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7493837593415585042",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7493837593415585042",
+      "cover": "assets/tiktok-covers/7493837593415585042-v12.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Seçilmiş qısa formatlı iş",
+        "ru": "Избранная короткая видеоработа"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7407847993572986129",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7407847993572986129",
+      "cover": "assets/tiktok-covers/7407847993572986129-v12.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Video portfoliodan paylaşım",
+        "ru": "Публикация из видеопортфолио"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7705913826448903432",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7705913826448903432",
+      "cover": "assets/tiktok-covers/7705913826448903432.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Sosial media üçün yeni çəkiliş işi",
+        "ru": "Новая видеоработа для социальных сетей"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7649178546635623700",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7649178546635623700",
+      "cover": "assets/tiktok-covers/7649178546635623700.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Qısa formatlı çəkiliş paylaşımı",
+        "ru": "Видеопубликация в коротком формате"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7574539372482071826",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7574539372482071826",
+      "cover": "assets/tiktok-covers/7574539372482071826-v12.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Seçilmiş video çəkilişi",
+        "ru": "Избранная видеосъёмка"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "Dde-IaFN0hZ",
+      "platform": "instagram",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.instagram.com/reel/Dde-IaFN0hZ/",
+      "cover": "assets/instagram/Dde-IaFN0hZ.webp",
+      "localVideo": "assets/instagram/Dde-IaFN0hZ-v12.mp4",
+      "title": {
+        "az": "Instagram üçün qısa video",
+        "ru": "Короткое видео для Instagram"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "INSTAGRAM · REELS",
+        "ru": "INSTAGRAM · REELS"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "DdkLq0iN7pA",
+      "platform": "instagram",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.instagram.com/reel/DdkLq0iN7pA/",
+      "cover": "assets/instagram/DdkLq0iN7pA.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Reels formatında video paylaşımı",
+        "ru": "Видеопубликация в формате Reels"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "INSTAGRAM · REELS",
+        "ru": "INSTAGRAM · REELS"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "DY8nCD4qwlO",
+      "platform": "instagram",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.instagram.com/reel/DY8nCD4qwlO/",
+      "cover": "assets/instagram/DY8nCD4qwlO.webp",
+      "localVideo": "assets/instagram/DY8nCD4qwlO-v12.mp4",
+      "title": {
+        "az": "Sosial media portfoliodan Reels",
+        "ru": "Reels из портфолио для соцсетей"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "INSTAGRAM · REELS",
+        "ru": "INSTAGRAM · REELS"
+      },
+      "featured": false,
+      "published": true
+    }
+  ],
+  "equipment": [
+    {
+      "id": "gear-1",
+      "category": "camera",
+      "name": "Sony A7S III",
+      "quantity": 3,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-2",
+      "category": "camera",
+      "name": "Sony A7 III",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-3",
+      "category": "camera",
+      "name": "DJI Osmo Pocket 4P",
+      "quantity": 1,
+      "description": {
+        "az": "Model adı dəqiqləşdiriləcək.",
+        "ru": "Название модели уточняется."
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-4",
+      "category": "camera",
+      "name": "Canon EOS RP",
+      "quantity": 1,
+      "description": {
+        "az": "18–105 mm obyektiv ilə (model dəqiqləşdiriləcək).",
+        "ru": "С объективом 18–105 мм (модель уточняется)."
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-5",
+      "category": "camera",
+      "name": "iPhone 16 Pro",
+      "quantity": 1,
+      "description": {
+        "az": "Backstage / BTS",
+        "ru": "Backstage / BTS"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-6",
+      "category": "drone",
+      "name": "DJI Air 3S",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-7",
+      "category": "drone",
+      "name": "DJI Air 2S",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-8",
+      "category": "lens",
+      "name": "Sony FE 24–70mm F2.8 GM II",
+      "quantity": 2,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-9",
+      "category": "lens",
+      "name": "Sony Carl Zeiss 16–35mm F4",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-10",
+      "category": "lens",
+      "name": "Viltrox 85mm F1.4 Sony",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-11",
+      "category": "lens",
+      "name": "Viltrox 14mm F4 Sony",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-12",
+      "category": "lens",
+      "name": "Meike 85mm F1.8 Sony",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-13",
+      "category": "lens",
+      "name": "18–105mm (Canon RP kit)",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-14",
+      "category": "light",
+      "name": "Plokama 600S Kit A",
+      "quantity": 1,
+      "description": {
+        "az": "300W, softbox ilə tam komplekt",
+        "ru": "300 Вт, комплект с софтбоксом"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-15",
+      "category": "light",
+      "name": "Plokama 600S Kit B",
+      "quantity": 1,
+      "description": {
+        "az": "300W, softbox ilə tam komplekt",
+        "ru": "300 Вт, комплект с софтбоксом"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-16",
+      "category": "light",
+      "name": "Ulanzi 40W Pro",
+      "quantity": 1,
+      "description": {
+        "az": "Grid softbox",
+        "ru": "Софтбокс с сотами"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-17",
+      "category": "light",
+      "name": "80W LED",
+      "quantity": 1,
+      "description": {
+        "az": "Alüminium rəngli, model dəqiqləşdiriləcək",
+        "ru": "Алюминиевый корпус, модель уточняется"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-18",
+      "category": "light",
+      "name": "60W LED",
+      "quantity": 1,
+      "description": {
+        "az": "Model dəqiqləşdiriləcək",
+        "ru": "Модель уточняется"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-19",
+      "category": "light",
+      "name": "Ulanzi VL119",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-20",
+      "category": "light",
+      "name": "Ulanzi VL49 RGB",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-21",
+      "category": "light",
+      "name": "Godox LS500R",
+      "quantity": 2,
+      "description": {
+        "az": "Model adı dəqiqləşdiriləcək",
+        "ru": "Название модели уточняется"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-22",
+      "category": "audio",
+      "name": "DJI Mic 2",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-23",
+      "category": "audio",
+      "name": "Tascam DR-05XP",
+      "quantity": 2,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-24",
+      "category": "gimbal",
+      "name": "DJI Ronin RS5",
+      "quantity": 1,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "gear-25",
+      "category": "gimbal",
+      "name": "DJI Ronin RS4 Pro",
+      "quantity": 2,
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "image": "",
+      "published": true
+    }
+  ],
+  "services": [
+    {
+      "id": "service-1",
+      "title": {
+        "az": "Toy və ailə mərasimləri",
+        "ru": "Свадьбы и семейные торжества"
+      },
+      "description": {
+        "az": "Toy, nişan, xına, ad günü və digər mərasimlər üçün video çəkilişi və montaj.",
+        "ru": "Видеосъёмка и монтаж свадеб, помолвок, хны, дней рождения и других мероприятий."
+      },
+      "published": true
+    },
+    {
+      "id": "service-2",
+      "title": {
+        "az": "Reklam və biznes çəkilişi",
+        "ru": "Реклама и бизнес"
+      },
+      "description": {
+        "az": "Məhsul, məkan və xidmətlərin tanıtımı üçün reklam və təqdimat videoları.",
+        "ru": "Рекламные и презентационные видеоролики для продуктов, заведений и услуг."
+      },
+      "published": true
+    },
+    {
+      "id": "service-3",
+      "title": {
+        "az": "Musiqi klipləri",
+        "ru": "Музыкальные клипы"
+      },
+      "description": {
+        "az": "Müğənnilər və musiqi layihələri üçün çəkiliş, montaj və rəng korreksiyası.",
+        "ru": "Съёмка, монтаж и цветокоррекция клипов для исполнителей и музыкальных проектов."
+      },
+      "published": true
+    },
+    {
+      "id": "service-4",
+      "title": {
+        "az": "Dron və hava çəkilişi",
+        "ru": "Съёмка с дрона"
+      },
+      "description": {
+        "az": "DJI Air 3S ilə məkan, tədbir və obyektlərin hava görüntüləri.",
+        "ru": "Аэросъёмка мероприятий, локаций и объектов с помощью DJI Air 3S."
+      },
+      "published": true
+    },
+    {
+      "id": "service-5",
+      "title": {
+        "az": "Sosial media videoları",
+        "ru": "Видео для соцсетей"
+      },
+      "description": {
+        "az": "TikTok, Instagram Reels və digər platformalar üçün qısa formatlı videolar.",
+        "ru": "Короткие видео для TikTok, Instagram Reels и других платформ."
+      },
+      "published": true
+    },
+    {
+      "id": "service-6",
+      "title": {
+        "az": "Montaj və AI həlləri",
+        "ru": "Монтаж и AI-решения"
+      },
+      "description": {
+        "az": "Video montajı, rəng korreksiyası, səsin işlənməsi və uyğun layihələr üçün AI alətləri.",
+        "ru": "Монтаж, цветокоррекция, обработка звука и AI-инструменты для подходящих проектов."
+      },
+      "published": true
+    },
+    {
+      "id": "live-info",
+      "title": {
+        "az": "Canlı yayım və böyük ekran",
+        "ru": "Прямые трансляции и большие экраны"
+      },
+      "description": {
+        "az": "Toy və tədbirlərin YouTube-da real vaxtda canlı yayımlanması, video ötürücülər vasitəsilə zalın böyük ekranlarına canlı görüntü verilməsi. Yayım imkanları tədbirin məkanına və internet bağlantısına görə planlaşdırılır.",
+        "ru": "Прямые трансляции свадеб и мероприятий на YouTube и передача изображения на большие экраны зала. Возможности трансляции планируются с учётом площадки и интернет-соединения."
+      },
+      "published": true
+    },
+    {
+      "id": "photo",
+      "title": {
+        "az": "Foto çəkilişi",
+        "ru": "Фотосъёмка"
+      },
+      "description": {
+        "az": "Tədbir və layihələr üçün foto çəkilişi.",
+        "ru": "Фотосъёмка мероприятий и проектов."
+      },
+      "published": true
+    }
+  ],
+  "tools": [
+    {
+      "id": "tool-1",
+      "name": "Adobe Premiere Pro",
+      "category": "software",
+      "description": {
+        "az": "Video montaj",
+        "ru": "Видеомонтаж"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-2",
+      "name": "Adobe After Effects",
+      "category": "software",
+      "description": {
+        "az": "Vizual effektlər və animasiya",
+        "ru": "Визуальные эффекты и анимация"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-3",
+      "name": "Adobe Lightroom",
+      "category": "software",
+      "description": {
+        "az": "Foto və rəng işlənməsi",
+        "ru": "Обработка фотографий и цвета"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-4",
+      "name": "ChatGPT",
+      "category": "ai",
+      "description": {
+        "az": "Kreativ ideyalar və ssenari",
+        "ru": "Идеи и сценарии"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-5",
+      "name": "Gemini",
+      "category": "ai",
+      "description": {
+        "az": "Kreativ konsepsiyalar",
+        "ru": "Творческие концепции"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-6",
+      "name": "Runway",
+      "category": "ai",
+      "description": {
+        "az": "AI video və vizual effektlər",
+        "ru": "AI-видео и эффекты"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-7",
+      "name": "Seedance 2.5",
+      "category": "ai",
+      "description": {
+        "az": "Generativ video (versiya dəqiqləşdiriləcək)",
+        "ru": "Генеративное видео (версия уточняется)"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-8",
+      "name": "Veo 3.1",
+      "category": "ai",
+      "description": {
+        "az": "Generativ video",
+        "ru": "Генеративное видео"
+      },
+      "image": "",
+      "published": true
+    },
+    {
+      "id": "tool-9",
+      "name": "ElevenLabs",
+      "category": "ai",
+      "description": {
+        "az": "Səsləndirmə və audio",
+        "ru": "Озвучивание и аудио"
+      },
+      "image": "",
+      "published": true
+    }
+  ],
+  "reviews": [],
+  "comparisons": [],
+  "calendar": [],
+  "faq": [
+    {
+      "id": "faq-1",
+      "title": {
+        "az": "Sifariş necə edilir?",
+        "ru": "Как заказать съёмку?"
+      },
+      "description": {
+        "az": "Sifariş formasını doldurun və WhatsApp-da mesajı göndərin. Tarix ayrıca təsdiqlənir.",
+        "ru": "Заполните форму и отправьте сообщение в WhatsApp. Дата подтверждается отдельно."
+      },
+      "published": true
+    }
+  ]
+}

@@ -1,49 +1,5 @@
 'use strict';
 /* AHADALIFILMS | Azərbaycan / Русский, Netlify static site */
-const WORKS = [
-  {id:'_UyseScmQWY', tag:{az:'TOY MƏRASİMİ',ru:'СВАДЕБНОЕ ТОРЖЕСТВО'}, title:{az:'Boradigahda toy çəkilişi',ru:'Свадебная съёмка в Борадигахе'}, desc:{az:'Toy gününün əsas anlarının çəkilişi və montajı.',ru:'Видеосъёмка и монтаж главных моментов свадебного дня.'}},
-  {id:'Nyrnf3fzpP8', tag:{az:'VİDEO ÇƏKİLİŞİ',ru:'ВИДЕОСЪЁМКА'}, title:{az:'Seçilmiş çəkiliş işi',ru:'Избранная видеоработа'}, desc:{az:'Portfoliomuzdan əlavə video çəkiliş nümunəsi.',ru:'Дополнительная видеоработа из портфолио.'}},
-  {id:'NSaQ0EOMd4E', tag:{az:'PORTFOLİO',ru:'ПОРТФОЛИО'}, title:{az:'Çəkiliş və montaj nümunəsi',ru:'Пример съёмки и монтажа'}, desc:{az:'Görüntü və montaj yanaşmamızı təqdim edən video iş.',ru:'Видеоработа, демонстрирующая подход к съёмке и монтажу.'}},
-  {id:'lYctCEvOIn0', tag:{az:'YARADICI LAYİHƏ',ru:'ТВОРЧЕСКИЙ ПРОЕКТ'}, title:{az:'Video istehsalından seçilmiş iş',ru:'Избранный проект видеопроизводства'}, desc:{az:'Görülmüş işlərimizdən daha bir video təqdimat.',ru:'Ещё одна работа из нашего видеопортфолио.'}},
-  {id:'I5CH23PC7Ww', tag:{az:'PORTFOLİO / YENİ İŞ',ru:'ПОРТФОЛИО / НОВАЯ РАБОТА'}, title:{az:'Çəkiliş və montaj layihəsi',ru:'Проект видеосъёмки и монтажа'}, desc:{az:'YouTube kanalında yayımlanmış video işimiz. Qapağa toxunaraq saytdan izləyə bilərsiniz.',ru:'Опубликованная видеоработа на YouTube. Нажмите на обложку для просмотра на сайте.'}},
-  {id:'2vj5O-jU7KI', tag:{az:'SEÇİLMİŞ VİDEO İŞİ',ru:'ИЗБРАННАЯ ВИДЕОРАБОТА'}, title:{az:'Yeni video işi — portfolio',ru:'Новая видеоработа — портфолио'}, desc:{az:'Video çəkilişləri portfoliomuza əlavə edilmiş layihə.',ru:'Дополнительная работа в нашем портфолио видеосъёмок.'}}
-];
-
-const MUSIC = [
-  {id:'Mfu_AdxfcmY', tag:{az:'MUSİQİ KLİPİ',ru:'МУЗЫКАЛЬНЫЙ КЛИП'}, title:{az:'Müğənni üçün musiqi klipi',ru:'Музыкальный клип для исполнителя'}, desc:{az:'Musiqi layihəsi üçün çəkiliş və post-istehsal işi.',ru:'Съёмка и постпродакшн музыкального проекта.'}},
-  {id:'TyqncRew_IU', tag:{az:'MUSİQİ VƏ PERFORMANS',ru:'МУЗЫКА И ВЫСТУПЛЕНИЕ'}, title:{az:'Musiqi ifasının video təqdimatı',ru:'Видеопроект музыкального исполнения'}, desc:{az:'İfaçı ilə görülən musiqi videosu işi.',ru:'Музыкальная видеоработа для исполнителя.'}},
-  {id:'KKvWUKEDWd8', tag:{az:'MUSİQİ KLİPİ',ru:'МУЗЫКАЛЬНЫЙ КЛИП'}, title:{az:'Salam Hüseyn · Seymur Qəzvini · Rüfət Dahi',ru:'Салам Гусейн · Сеймур Газвини · Руфат Дахи'}, desc:{az:'Müğənnilərin iştirakı ilə hazırlanan musiqi video layihəsi.',ru:'Музыкальный видеопроект с участием исполнителей.'}}
-];
-const TIKTOK_IDS = [
-  ['7693403462456872212','video','Şaquli formatda video işi','Видеоработа в вертикальном формате'],
-  ['7687750962525588757','photo','Foto paylaşımı və seçilmiş kadrlar','Фотопубликация и избранные кадры'],
-  ['7640648271714635029','video','Sosial media üçün çəkiliş','Съёмка для социальных сетей'],
-  ['7639887515712785684','video','Qısa video təqdimatı','Короткая видеопрезентация'],
-  ['7625257746681646356','video','Portfoliodan qısa görüntülər','Короткие кадры из портфолио'],
-  ['7625287640014671125','video','Şaquli video montajı','Монтаж вертикального видео'],
-  ['7604825308117601556','video','Yaradıcı video paylaşımı','Творческая видеопубликация'],
-  ['7566674275076246802','video','Çəkiliş prosesindən görüntülər','Кадры из процесса съёмки'],
-  ['7566460728333372679','video','Sosial platformalar üçün video','Видео для социальных платформ'],
-  ['7493837593415585042','video','Seçilmiş qısa formatlı iş','Избранная короткая видеоработа'],
-  ['7407847993572986129','video','Video portfoliodan paylaşım','Публикация из видеопортфолио'],
-  ['7705913826448903432','video','Sosial media üçün yeni çəkiliş işi','Новая видеоработа для социальных сетей'],
-  ['7649178546635623700','video','Qısa formatlı çəkiliş paylaşımı','Видеопубликация в коротком формате'],
-  ['7574539372482071826','video','Seçilmiş video çəkilişi','Избранная видеосъёмка']
-];
-const SHORTS = [
-  ...TIKTOK_IDS.map(([id,kind,az,ru],i)=>({id,kind,platform:'tiktok', title:{az,ru},tag:{az:kind==='photo'?'TIKTOK · FOTO':'TIKTOK · QISA VİDEO',ru:kind==='photo'?'TIKTOK · ФОТО':'TIKTOK · КОРОТКОЕ ВИДЕО'}, url:`https://www.tiktok.com/@ahadaliyevv/${kind}/${id}`})),
-  {id:'Dde-IaFN0hZ',platform:'instagram',kind:'video',title:{az:'Instagram üçün qısa video',ru:'Короткое видео для Instagram'},tag:{az:'INSTAGRAM · REELS',ru:'INSTAGRAM · REELS'},url:'https://www.instagram.com/reel/Dde-IaFN0hZ/'},
-  {id:'DdkLq0iN7pA',platform:'instagram',kind:'video',title:{az:'Reels formatında video paylaşımı',ru:'Видеопубликация в формате Reels'},tag:{az:'INSTAGRAM · REELS',ru:'INSTAGRAM · REELS'},url:'https://www.instagram.com/reel/DdkLq0iN7pA/'},
-  {id:'DY8nCD4qwlO',platform:'instagram',kind:'video',title:{az:'Sosial media portfoliodan Reels',ru:'Reels из портфолио для соцсетей'},tag:{az:'INSTAGRAM · REELS',ru:'INSTAGRAM · REELS'},url:'https://www.instagram.com/reel/DY8nCD4qwlO/'}
-];
-const SERVICES = [
-  {az:['Toy və ailə mərasimləri','Toy, nişan, xına, ad günü və digər mərasimlər üçün video çəkilişi və montaj.'],ru:['Свадьбы и семейные торжества','Видеосъёмка и монтаж свадеб, помолвок, хны, дней рождения и других мероприятий.']},
-  {az:['Reklam və biznes çəkilişi','Məhsul, məkan və xidmətlərin tanıtımı üçün reklam və təqdimat videoları.'],ru:['Реклама и бизнес','Рекламные и презентационные видеоролики для продуктов, заведений и услуг.']},
-  {az:['Musiqi klipləri','Müğənnilər və musiqi layihələri üçün çəkiliş, montaj və rəng korreksiyası.'],ru:['Музыкальные клипы','Съёмка, монтаж и цветокоррекция клипов для исполнителей и музыкальных проектов.']},
-  {az:['Dron və hava çəkilişi','DJI Air 3S ilə məkan, tədbir və obyektlərin hava görüntüləri.'],ru:['Съёмка с дрона','Аэросъёмка мероприятий, локаций и объектов с помощью DJI Air 3S.']},
-  {az:['Sosial media videoları','TikTok, Instagram Reels və digər platformalar üçün qısa formatlı videolar.'],ru:['Видео для соцсетей','Короткие видео для TikTok, Instagram Reels и других платформ.']},
-  {az:['Montaj və AI həlləri','Video montajı, rəng korreksiyası, səsin işlənməsi və uyğun layihələr üçün AI alətləri.'],ru:['Монтаж и AI-решения','Монтаж, цветокоррекция, обработка звука и AI-инструменты для подходящих проектов.']}
-];
 const I18N = {
  az: {
   skip:'Çəkilişlərimizə keç',navWorks:'Çəkilişlərimiz',navMusic:'Musiqi klipləri',navShorts:'Qısa videolar',navServices:'Xidmətlər',navAbout:'Haqqımda',navContact:'Əlaqə',navBook:'Sifariş göndər ↗',
@@ -81,30 +37,15 @@ Object.assign(I18N.ru,{
  mapEyebrow:'АДРЕС / КАРТА',mapTitle:'НАШ АДРЕС НА КАРТЕ',mapAddress:'AHADALIFILMS · Газвиноба, Масаллы 4437, Азербайджан',mapHint:'Откройте карту, чтобы посмотреть адрес и построить маршрут.',mapOpen:'Открыть в Google Maps ↗'
 });
 
-const INSTAGRAM_VIDEOS={"Dde-IaFN0hZ":"assets/instagram/Dde-IaFN0hZ-v12.mp4","DY8nCD4qwlO":"assets/instagram/DY8nCD4qwlO-v12.mp4"};
-const COVERS={"7693403462456872212":"assets/tiktok-covers/7693403462456872212.webp","7687750962525588757":"assets/tiktok-covers/7687750962525588757.webp","7640648271714635029":"assets/tiktok-covers/7640648271714635029.webp","7639887515712785684":"assets/tiktok-covers/7639887515712785684.webp","7625257746681646356":"assets/tiktok-covers/7625257746681646356.webp","7625287640014671125":"assets/tiktok-covers/7625287640014671125.webp","7604825308117601556":"assets/tiktok-covers/7604825308117601556.webp","7566674275076246802":"assets/tiktok-covers/7566674275076246802.webp","7566460728333372679":"assets/tiktok-covers/7566460728333372679.webp","7407847993572986129":"assets/tiktok-covers/7407847993572986129-v12.webp","7705913826448903432":"assets/tiktok-covers/7705913826448903432.webp","7649178546635623700":"assets/tiktok-covers/7649178546635623700.webp","7493837593415585042":"assets/tiktok-covers/7493837593415585042-v12.webp","7574539372482071826":"assets/tiktok-covers/7574539372482071826-v12.webp"};
 let lang=document.documentElement.lang==='ru'?'ru':'az';
 const el=id=>document.getElementById(id);
 const tr=k=>I18N[lang][k]||I18N.az[k]||k;
-const asset=file=>(lang==='ru'?'../':'')+file;
+const asset=file=>document.documentElement.dataset.base+file;
 function safe(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const copy={
  az:{loading:'Yüklənir…',retry:'Yenidən cəhd et',failed:'Paylaşım yüklənmədi.',close:'Videonu bağla',phone:'Düzgün telefon nömrəsi daxil edin (məsələn, +994 50 000 00 00).',date:'Keçmiş tarix seçilə bilməz.',results:n=>`${n} paylaşım göstərilir.`},
  ru:{loading:'Загрузка…',retry:'Повторить',failed:'Не удалось загрузить публикацию.',close:'Закрыть видео',phone:'Введите корректный номер телефона (например, +994 50 000 00 00).',date:'Нельзя выбрать прошедшую дату.',results:n=>`Показано публикаций: ${n}.`}
 };
-function youtubeCard(item){
- const a=item.title[lang];
- return `<article class="video-card"><button type="button" class="video-cover media-play" data-platform="youtube" data-id="${item.id}" data-title="${safe(a)}" aria-label="${safe(tr('playOnSite'))}: ${safe(a)}"><img src="https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg" alt="${safe(a)} — YouTube" width="1280" height="720" loading="lazy" decoding="async"><span class="play-icon" aria-hidden="true">▶</span></button><div class="card-content"><span class="tag">${safe(item.tag[lang])}</span><h3>${safe(a)}</h3><p>${safe(item.desc[lang])}</p><div class="card-footer"><small>${safe(tr('playOnSite'))}</small><a target="_blank" rel="noopener noreferrer" href="https://youtu.be/${item.id}">${safe(tr('viewYouTube'))}</a></div></div></article>`;
-}
-function shortCard(item){
- const a=item.title[lang],tt=item.platform==='tiktok';
- const preview=tt
-  ? `<img class="tiktok-original-poster" src="${asset(COVERS[item.id])}" alt="${safe(a)} — TikTok" width="360" height="640" loading="lazy" decoding="async">`
-  : `<img class="instagram-local-poster" src="${asset("assets/instagram/"+item.id+".webp")}" alt="${safe(a)} — Instagram" width="720" height="1280" loading="lazy" decoding="async">`;
- return `<article class="short-card" data-short-platform="${item.platform}" data-short-id="${item.id}"><div class="short-cover original-social-cover social-cover-host"><button type="button" class="short-cover media-play original-social-cover" data-platform="${item.platform}" data-id="${item.id}" data-title="${safe(a)}" data-url="${safe(item.url)}" aria-label="${safe(tr('playOnSite'))}: ${safe(a)}">${preview}<span class="platform-stamp">${tt?'TIKTOK':'REELS'}</span><span class="play-icon" aria-hidden="true">▶</span><span class="short-cover-label">${safe(tr('watchHere'))}</span></button></div><div class="card-content"><span class="tag">${safe(item.tag[lang])}</span><h3>${safe(a)}</h3><div class="card-footer"><small>${safe(tr('playOnSite'))}</small><a target="_blank" rel="noopener noreferrer" href="${safe(item.url)}">${safe(tr(tt?'viewTikTok':'viewInstagram'))}</a></div></div></article>`;
-}
-function serviceCards(){return SERVICES.map((s,i)=>`<article class="service-card"><span class="service-number">${String(i+1).padStart(2,'0')}</span><h3>${safe(s[lang][0])}</h3><p>${safe(s[lang][1])}</p></article>`).join('');}
-
 // No personal data is sent to an analytics service. Integrations may listen to this event.
 function measure(name,platform){
  const detail={name,platform:platform||'site'};
@@ -175,24 +116,24 @@ function closeModal(){
 }
 function openModal(button){
  stopTikTok();if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
- const {platform,id,title,url}=button.dataset;
+ const {platform,id,title,url,ratio,local,cover}=button.dataset;
  lastTrigger=button;el('modalTitle').textContent=title;el('modalPlatform').textContent=platform.toUpperCase();
- el('modalExternal').href=url||'https://youtu.be/'+id;el('modalHint').textContent=tr(platform==='youtube'?'youtubeHint':'instagramHint');
- const media=el('modalMedia');media.className='modal-media '+(platform==='youtube'?'ratio-wide':'ratio-short');media.replaceChildren();
+ el('modalExternal').href=url||'https://youtu.be/'+id;el('modalHint').textContent=platform==='youtube'?tr('youtubeHint'):platform==='instagram'?tr('instagramHint'):tr('openOriginal');
+ const media=el('modalMedia');media.className='modal-media '+(ratio==='9:16'||ratio==='4:5'||ratio==='1:1'||(!ratio&&platform==='instagram')?'ratio-short':'ratio-wide');media.replaceChildren();
  let frame;
- if(platform==='instagram'&&INSTAGRAM_VIDEOS[id]){
-  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';frame.poster=asset('assets/instagram/'+id+'.webp');frame.src=asset(INSTAGRAM_VIDEOS[id]);frame.setAttribute('aria-label',title);
+ if(local||platform==='mp4'){
+  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';frame.poster=cover||'';frame.src=local||url;frame.setAttribute('aria-label',title);
   frame.addEventListener('error',()=>{el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');});
- }else if(platform==='instagram'){
-  frame=document.createElement('img');frame.src=asset('assets/instagram/'+id+'.webp');frame.alt=title;
-  el('modalHint').textContent=lang==='ru'?'Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.':'Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.';
+ }else if(platform==='image'||platform==='instagram'){
+  frame=document.createElement('img');frame.src=platform==='image'?url:(cover||url);frame.alt=title;
+  if(platform==='instagram')el('modalHint').textContent=lang==='ru'?'Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.':'Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.';
  }else{
   frame=document.createElement('iframe');frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
   frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
  }
  media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';el('closeModal').focus();
  if(platform==='youtube')modalTimer=setTimeout(()=>{el('modalHint').textContent=tr('youtubeHint')+' '+tr('openOriginal');},18000);
- frame.addEventListener('load',()=>clearTimeout(modalTimer),{once:true});
+ // iframe load does not prove playback succeeded; keep external fallback visible.
  frame.addEventListener('error',()=>el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal'),{once:true});
  if(frame.tagName==='VIDEO'){el('modalHint').textContent=lang==='ru'?'Нажмите кнопку воспроизведения, чтобы посмотреть видео.':'Videonu izləmək üçün oynatma düyməsinə basın.';frame.play().catch(()=>{});}
  measure('video_open',platform);
@@ -211,34 +152,34 @@ function validateBooking(){
  const valid=/^\+?[\d\s().-]+$/.test(raw)&&digits.length>=7&&digits.length<=15&&(!digits.startsWith('994')||digits.length===12)&&(!/^0/.test(digits)||digits.length===10);
  phone.setCustomValidity(valid||!raw?'':copy[lang].phone);date.min=localDate();date.setCustomValidity(date.value&&date.value<date.min?copy[lang].date:'');
 }
-const draftFields=['service','date','location','phone','details'];
+const draftFields=['service','date'];
 function saveDraft(){try{const values=Object.fromEntries(draftFields.map(id=>[id,el(id).value]));sessionStorage.setItem('ahadalifilms-draft',JSON.stringify({time:Date.now(),values}));}catch{}}
 function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem('ahadalifilms-draft')||'null');if(d&&Date.now()-d.time<2*60*60*1000){draftFields.forEach(id=>{if(typeof d.values?.[id]==='string')el(id).value=d.values[id];});}else sessionStorage.removeItem('ahadalifilms-draft');}catch{}}
 function bookOnWhatsapp(e){
  e.preventDefault();validateBooking();if(!el('bookingForm').reportValidity())return;
- saveDraft();const s=el('service');const lines=[tr('bookingMessage'),'',`${tr('bookService')}: ${s.options[s.selectedIndex].text}`,`${tr('bookDate')}: ${el('date').value||tr('unspecified')}`,`${tr('bookPlace')}: ${el('location').value.trim()||tr('unspecified')}`,`${tr('bookPhone')}: ${el('phone').value.trim()}`,`${tr('bookDetail')}: ${el('details').value.trim()||tr('noDetail')}`];
+ try{sessionStorage.removeItem('ahadalifilms-draft')}catch{};const s=el('service');const lines=[tr('bookingMessage'),'',`${tr('bookService')}: ${s.options[s.selectedIndex].text}`,`${tr('bookDate')}: ${el('date').value||tr('unspecified')}`,`${tr('bookPlace')}: ${el('location').value.trim()||tr('unspecified')}`,`${tr('bookPhone')}: ${el('phone').value.trim()}`,`${tr('bookDetail')}: ${el('details').value.trim()||tr('noDetail')}`];
  measure('whatsapp_form_open','whatsapp');window.location.href='https://wa.me/994513387100?text='+encodeURIComponent(lines.join('\n'));
 }
 function imageFallback(event){
  const img=event.target;if(!(img instanceof HTMLImageElement))return;
  if(img.src.includes('i.ytimg.com/')&&!img.dataset.hq){img.dataset.hq='1';img.src=img.src.replace('/maxresdefault.jpg','/hqdefault.jpg');}
  else if(img.src.includes('i.ytimg.com/'))img.src=asset('assets/video-preview.svg');
- else if(img.classList.contains('tiktok-original-poster'))img.hidden=true;
+ else if(!img.dataset.fallback && !img.src.endsWith('video-preview.svg')){img.dataset.fallback='1';img.src=asset('assets/video-preview.svg');}
 }
 document.addEventListener('error',imageFallback,true);
 document.querySelectorAll('img').forEach(img=>{if(img.complete&&img.naturalWidth===0)imageFallback({target:img});});
 el('year').textContent=String(new Date().getFullYear());
 el('menuBtn').addEventListener('click',()=>{const open=el('mainNav').classList.toggle('open');el('menuBtn').setAttribute('aria-expanded',String(open));el('menuBtn').setAttribute('aria-label',tr(open?'menuClose':'menuOpen'));});
 el('mainNav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
-document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();closeMenu();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+
 document.addEventListener('click',e=>{
  const button=e.target.closest('.media-play');if(button){if(button.dataset.platform==='tiktok')playTikTok(button);else openModal(button);}
  const wa=e.target.closest('a[href^="https://wa.me/"]');if(wa)measure('whatsapp_link_open','whatsapp');
 });
-el('shortFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)setFilter(b.dataset.filter);});
+el('shortFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)setFilter(b.dataset.filter);});
 el('closeModal').addEventListener('click',closeModal);document.querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else{closeMenu();el('menuBtn').focus();}}
+ if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else{closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
  if(e.key==='Tab'&&el('videoModal').getAttribute('aria-hidden')==='false'){
   const first=el('closeModal'),last=el('modalExternal');
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
@@ -246,8 +187,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 document.addEventListener('focusin',e=>{if(el('videoModal').getAttribute('aria-hidden')==='false'&&!el('videoModal').contains(e.target))el('closeModal').focus();});
-el('bookingForm').addEventListener('submit',bookOnWhatsapp);
-el('bookingForm').addEventListener('input',()=>{validateBooking();saveDraft();});
-el('bookingForm').addEventListener('change',()=>{validateBooking();saveDraft();});
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();if(b.dataset.lang===lang)return;saveDraft();window.location.href=(b.dataset.lang==='ru'?'ru/':'../')+window.location.hash;}));
-restoreDraft();validateBooking();
+el('bookingForm')?.addEventListener('submit',bookOnWhatsapp);
+el('bookingForm')?.addEventListener('input',()=>{validateBooking();saveDraft();});
+el('bookingForm')?.addEventListener('change',()=>{validateBooking();saveDraft();});
+if(el('bookingForm')){restoreDraft();validateBooking();}

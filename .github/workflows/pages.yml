@@ -1,39 +1,42 @@
-name: Publish AHADALIFILMS to GitHub Pages
-
+name: GitHub Pages
 on:
   push:
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
-
+  group: pages
+  cancel-in-progress: true
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: pip install -r requirements.txt
+      - run: python scripts/build.py
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          GITHUB_PAGES: '1'
+      - run: python scripts/test.py
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
   deploy:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Read site files
-        uses: actions/checkout@v4
-      - name: Read GitHub Pages address
-        id: pages
-        uses: actions/configure-pages@v5
-      - name: Prepare portable site addresses
-        env:
-          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: node scripts/prepare-pages.cjs
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - name: Publish website
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v5
