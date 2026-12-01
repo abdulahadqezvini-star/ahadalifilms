@@ -40,12 +40,6 @@ Read-Host -MaskInput "Studio parolu" | node scripts/password.mjs
 
 Admin paneli server konfiqurasiyası olmadan yayımlaya bilməz; heç bir default parol və ya frontend token yoxdur. Lokal demo admin girişini əvəz etmir. Parol yalnız sessiya ərzində JS yaddaşında saxlanır. Serverdə scrypt, same-origin yoxlaması, payload validasiyası, force edilməyən commit, sadə per-instance uğursuz giriş limiti var. Production istifadəsindən əvvəl ayrıca təhlükəsizlik sınağı, Netlify səviyyəsində rate limiting / access protection və güclü parol tövsiyə olunur; per-instance limit paylanmış hücumlara qarşı tam qoruma deyil. GitHub tokenini periodik dəyişin.
 
-## 2a. V14 qeydləri
-
-- **Sayt ünvanı:** öz domeniniz və ya başqa ünvan üçün `SITE_URL` (Netlify env) və ya `data/content.json` → `settings.siteUrl` təyin edin. Əks halda canonical, sitemap və paylaşım önizləmələri `ahadalifilms.netlify.app` ünvanına baxır.
-- **TikTok / YouTube adı:** `settings.tiktok` və `settings.youtube` bütün saytın mənbəyidir. Hesab adı `@ahadaliyevv`-dirsə, `settings.tiktok` dəyərini `https://www.tiktok.com/@ahadaliyevv` edin və yenidən build edin.
-- **GitHub Pages** `_headers` faylını dəstəkləmir (CSP və təhlükəsizlik başlıqları tətbiq olunmur) və admin işləmir. Tam funksiya üçün Netlify istifadə edin.
-
 ## 3. Admin istifadəsi
 
 - Portfolio / media → Əlavə et → platforma seç → tam HTTPS video və ya şəkil linki → format 16:9 / 9:16 / 1:1 / 4:5 → AZ/RU başlıq, açıqlama, kateqoriya → öz örtüyünü linklə və ya fayl seçərək əlavə et.

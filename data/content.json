@@ -12,16 +12,12 @@
     },
     "portrait": "assets/ehad-aliyev-portrait.webp",
     "showreel": "_UyseScmQWY",
-    "hiddenPages": [
-      "reviews",
-      "bts"
-    ],
+    "hiddenPages": [],
     "analyticsId": "",
     "about": {
       "az": "Mən Əhəd Əliyev, AHADALIFILMS adı ilə 2022-ci ildən videografiya sahəsində fəaliyyət göstərirəm. Toy, nişan, xına, müxtəlif tədbirlər, reklam, biznes və musiqi layihələri üçün video çəkilişləri həyata keçirirəm.",
       "ru": "Меня зовут Эхад Алиев. С 2022 года я занимаюсь видеографией под брендом AHADALIFILMS. Снимаю свадьбы, помолвки, семейные торжества, мероприятия, рекламные, бизнес- и музыкальные проекты."
-    },
-    "siteUrl": ""
+    }
   },
   "projects": [
     {
@@ -283,7 +279,7 @@
       "section": "shorts",
       "ratio": "9:16",
       "url": "https://www.tiktok.com/@ahadalifilms/video/7640648271714635029",
-      "cover": "assets/tiktok-covers/7640648271714635029-brand.webp",
+      "cover": "assets/tiktok-covers/7640648271714635029.webp",
       "localVideo": "",
       "title": {
         "az": "Sosial media üçün çəkiliş",

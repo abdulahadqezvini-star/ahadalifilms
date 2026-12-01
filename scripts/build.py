@@ -2,14 +2,10 @@ from pathlib import Path
 from bs4 import BeautifulSoup as B
 from html import escape as E
 import json,os,shutil,re,hashlib,base64,sys
-R=Path(__file__).resolve().parents[1]; OUT=R/'dist'; D=json.loads((R/'data/content.json').read_text()); S=D['settings']; BASE=(os.getenv('SITE_URL') or S.get('siteUrl') or 'https://ahadalifilms.netlify.app').rstrip('/'); HANDLE=(re.search(r'tiktok\.com/(@[^/?#]+)',S['tiktok']) or re.search(r'()','')).group(1) or '@ahadalifilms'
-DESC={'portfolio': ('Toy, nişan, xına və tədbir çəkilişlərindən seçilmiş işlər — AHADALIFILMS portfolio.', 'Избранные работы: свадьбы, помолвки, хна и мероприятия — портфолио AHADALIFILMS.'), 'music': ('Müğənnilər üçün musiqi klipləri — AHADALIFILMS rejissor və montaj işləri.', 'Музыкальные клипы для исполнителей — режиссура и монтаж AHADALIFILMS.'), 'shorts': ('Sosial şəbəkələr üçün qısa videolar, Reels və TikTok işləri.', 'Короткие видео для соцсетей: Reels и TikTok.'), 'services': ('Toy, reklam, klip, dron çəkilişi və montaj xidmətləri. Masallı, Bakı və regionlar.', 'Услуги: свадьбы, реклама, клипы, дрон и монтаж. Масаллы, Баку и регионы.'), 'equipment': ('AHADALIFILMS çəkiliş avadanlığı: kameralar, linzalar, dron, işıq və səs.', 'Съёмочное оборудование AHADALIFILMS: камеры, объективы, дрон, свет и звук.'), 'studio': ('AHADALIFILMS studio və post-production imkanları.', 'Студия и постпродакшн AHADALIFILMS.'), 'bts': ('Çəkiliş prosesindən görüntülər — AHADALIFILMS.', 'Кадры из процесса съёмок — AHADALIFILMS.'), 'about': ('Əhəd Əliyev — 2022-ci ildən videograf. Toy, reklam və musiqi layihələri.', 'Эхад Алиев — видеограф с 2022 года. Свадьбы, реклама и музыкальные проекты.'), 'booking': ('Çəkiliş sifarişi: tarixi seçin və WhatsApp ilə müraciət göndərin.', 'Заказ съёмки: выберите дату и отправьте заявку в WhatsApp.'), 'contact': ('AHADALIFILMS ilə əlaqə: WhatsApp, sosial şəbəkələr, Masallı.', 'Контакты AHADALIFILMS: WhatsApp, соцсети, Масаллы.'), 'reviews': ('AHADALIFILMS müştəri rəyləri.', 'Отзывы клиентов AHADALIFILMS.'), 'search': ('AHADALIFILMS saytında axtarış.', 'Поиск по сайту AHADALIFILMS.')}
-for _p in D['projects']:
- if _p.get('platform')=='tiktok':_p['url']=re.sub(r'tiktok\.com/@[^/]+/','tiktok.com/'+HANDLE+'/',_p['url']); PREFIX=re.sub(r'^https?://[^/]+','',BASE).rstrip('/')+'/'
+R=Path(__file__).resolve().parents[1]; OUT=R/'dist'; D=json.loads((R/'data/content.json').read_text()); S=D['settings']; BASE=os.getenv('SITE_URL','https://ahadalifilms.netlify.app').rstrip('/'); PREFIX=re.sub(r'^https?://[^/]+','',BASE).rstrip('/')+'/'
 if OUT.exists():shutil.rmtree(OUT)
 OUT.mkdir(); hashes=set(); urls=[]
-GHP=bool(os.getenv('GITHUB_PAGES'));ADMINLINK='' if GHP else '<a href="'+PREFIX+'admin/">Studio Admin</a>'
-for folder in ['assets','css','js']+([] if GHP else ['admin']):shutil.copytree(R/folder,OUT/folder)
+for folder in ['assets','css','js','admin']:shutil.copytree(R/folder,OUT/folder)
 (OUT/'data').mkdir(); public={k:([x for x in v if not isinstance(x,dict) or x.get('published',True)] if isinstance(v,list) else v) for k,v in D.items()}; (OUT/'data/content.json').write_text(json.dumps(public,ensure_ascii=False)); (OUT/'.nojekyll').touch()
 public_text=json.dumps(public,ensure_ascii=False)
 for f in (OUT/'assets/uploads').glob('*'):
@@ -49,9 +45,9 @@ def cards(items,l,typ):
 def wrap(c):return '<section class="section"><div class="wrap">'+c+'</div></section>'
 def empty(l):return '<p class="empty">'+tr(l,'Bu bölməyə yeni materiallar əlavə ediləcək.','В этом разделе появятся новые материалы.')+'</p>'
 def original(l,sel):
- s=B((R/'templates'/f'{l}.html').read_text().replace('@ahadaliyevv',HANDLE).replace('https://www.youtube.com/channel/UCJ3XVbEwehOk-S_25l2FIIw',S['youtube']),'html.parser');return s.select_one(sel)
+ s=B((R/'templates'/f'{l}.html').read_text().replace('@ahadaliyevv','@ahadalifilms').replace('https://www.youtube.com/channel/UCJ3XVbEwehOk-S_25l2FIIw',S['youtube']),'html.parser');return s.select_one(sel)
 def render(l,key,main,title=None,desc=None,image=None):
- raw=(R/'templates'/f'{l}.html').read_text().replace('@ahadaliyevv',HANDLE).replace('https://www.youtube.com/channel/UCJ3XVbEwehOk-S_25l2FIIw',S['youtube']).replace('https://www.tiktok.com/@ahadalifilms"',S['tiktok']+'"'); soup=B(raw,'html.parser'); soup.html['data-base']=PREFIX
+ raw=(R/'templates'/f'{l}.html').read_text().replace('@ahadaliyevv','@ahadalifilms').replace('https://www.youtube.com/channel/UCJ3XVbEwehOk-S_25l2FIIw',S['youtube']).replace('https://www.tiktok.com/@ahadalifilms"',S['tiktok']+'"'); soup=B(raw,'html.parser'); soup.html['data-base']=PREFIX
  soup.main.clear();soup.main.append(B(main,'html.parser')); soup.main['id']='main';soup.select_one('.skip')['href']='#main';soup.select_one('.brand')['href']=link(l,'home'); soup.select_one('.brand small').string='FILM & LIVE PRODUCTION'; n=soup.select_one('#mainNav');n.clear()
  for k in nav:
   if k in hidden:continue
@@ -70,11 +66,11 @@ def render(l,key,main,title=None,desc=None,image=None):
   for img in soup.select('.footer-brand img'):img['alt']='Официальный логотип AHADALIFILMS'
   for img in soup.select('.hero img'):img['alt']='Свадебная видеосъёмка'
   for img in soup.select('.about-story-video img'):img['alt']='История видеографа — видео с AI'
- foot=soup.select_one('footer .footer');foot.append(B(f'<a href="{link(l,"privacy")}">{label(l,"privacy")}</a>{ADMINLINK}','html.parser'))
- title=(title or (label(l,key) if key in labels else key))+' | AHADALIFILMS';desc=desc or DESC.get(key,(None,None))[1 if l=='ru' else 0] or tr(l,'Professional video istehsalı, Masallı, Bakı və Azərbaycan.','Профессиональное видеопроизводство в Масаллы, Баку и Азербайджане.'); canon=BASE+'/'+loc(l,key)
+ foot=soup.select_one('footer .footer');foot.append(B(f'<a href="{link(l,"privacy")}">{label(l,"privacy")}</a><a href="{PREFIX}admin/">Studio Admin</a>','html.parser'))
+ title=(title or (label(l,key) if key in labels else key))+' | AHADALIFILMS';desc=desc or tr(l,'Professional video istehsalı, Masallı, Bakı və Azərbaycan.','Профессиональное видеопроизводство в Масаллы, Баку и Азербайджане.'); canon=BASE+'/'+loc(l,key)
  soup.title.string=title
  if key in hidden:soup.select_one('meta[name=robots]')['content']='noindex, follow'
- for sel,value in [('meta[name=description]',desc),('meta[property="og:title"]',title),('meta[property="og:description"]',desc),('meta[property="og:url"]',canon),('meta[property="og:image"]',image if image and image.startswith('https://') else BASE+'/'+(image or 'assets/og-image.jpg').lstrip('/')),('meta[name="twitter:title"]',title),('meta[name="twitter:description"]',desc)]:
+ for sel,value in [('meta[name=description]',desc),('meta[property="og:title"]',title),('meta[property="og:description"]',desc),('meta[property="og:url"]',canon),('meta[property="og:image"]',image if image and image.startswith('https://') else BASE+'/'+(image or 'assets/ahadalifilms-original-logo.webp').lstrip('/')),('meta[name="twitter:title"]',title),('meta[name="twitter:description"]',desc)]:
   tag=soup.select_one(sel)
   if tag:tag['content']=value
  soup.select_one('link[rel=canonical]')['href']=canon
