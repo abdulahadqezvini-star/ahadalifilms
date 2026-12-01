@@ -2,7 +2,7 @@ from bs4 import BeautifulSoup as B
 from pathlib import Path
 import json,re
 root=Path(__file__).resolve().parents[1]
-s={l:B((root/'templates'/f'{l}.html').read_text(),'html.parser') for l in ['az','ru']}
+s={l:B((root/'templates'/f'{l}.html').read_text(encoding='utf-8'),'html.parser') for l in ['az','ru']}
 def norm(u):return u.removeprefix('../').replace('@ahadaliyevv','@ahadalifilms').replace('https://www.youtube.com/channel/UCJ3XVbEwehOk-S_25l2FIIw','https://youtube.com/@ahadalifilms')
 def pair(a,b):return {'az':a,'ru':b}
 items=[]
@@ -26,4 +26,4 @@ tools=[]
 for name,cat,a,r in [('Adobe Premiere Pro','software','Video montaj','Видеомонтаж'),('Adobe After Effects','software','Vizual effektlər və animasiya','Визуальные эффекты и анимация'),('Adobe Lightroom','software','Foto və rəng işlənməsi','Обработка фотографий и цвета'),('ChatGPT','ai','Kreativ ideyalar və ssenari','Идеи и сценарии'),('Gemini','ai','Kreativ konsepsiyalar','Творческие концепции'),('Runway','ai','AI video və vizual effektlər','AI-видео и эффекты'),('Seedance 2.5','ai','Generativ video (versiya dəqiqləşdiriləcək)','Генеративное видео (версия уточняется)'),('Veo 3.1','ai','Generativ video','Генеративное видео'),('ElevenLabs','ai','Səsləndirmə və audio','Озвучивание и аудио')]:tools.append(dict(id=f'tool-{len(tools)+1}',name=name,category=cat,description=pair(a,r),image='',published=True))
 settings=dict(youtube='https://youtube.com/@ahadalifilms',tiktok='https://www.tiktok.com/@ahadalifilms',heroTitle=pair('HƏR KADRDA BİR HEKAYƏ.','В КАЖДОМ КАДРЕ — ИСТОРИЯ.'),heroText=pair('Toy, reklam, musiqi klipləri, dron və yaradıcı post-production. İdeyadan hazır filmə qədər.','Свадьбы, реклама, клипы, аэросъёмка и творческий постпродакшн. От идеи до готового фильма.'),portrait='assets/ehad-aliyev-portrait.webp',showreel='_UyseScmQWY',hiddenPages=[],analyticsId='',about=pair(s['az'].select_one('[data-i18n=aboutOne]').text,s['ru'].select_one('[data-i18n=aboutOne]').text))
 data=dict(settings=settings,projects=items,equipment=gear,services=services,tools=tools,reviews=[],comparisons=[],calendar=[],faq=[dict(id='faq-1',title=pair('Sifariş necə edilir?','Как заказать съёмку?'),description=pair('Sifariş formasını doldurun və WhatsApp-da mesajı göndərin. Tarix ayrıca təsdiqlənir.','Заполните форму и отправьте сообщение в WhatsApp. Дата подтверждается отдельно.'),published=True)])
-(root/'data/content.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+(root/'data/content.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

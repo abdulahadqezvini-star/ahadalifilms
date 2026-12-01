@@ -1,9 +1,232 @@
 'use strict';
-(()=>{const base=document.documentElement.dataset.base||'/',ru=document.documentElement.lang==='ru';const tr=(a,b)=>ru?b:a;const category=document.querySelector('#categoryFilter');category?.addEventListener('change',()=>{document.querySelectorAll('[data-category]').forEach(card=>card.hidden=!!category.value&&card.dataset.category!==category.value);});
-const search=document.querySelector('#siteSearch');if(search){fetch(base+'data/search.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(items=>{const output=document.querySelector('#searchResults');const render=()=>{output.replaceChildren();const q=search.value.toLocaleLowerCase().trim();for(const item of items.filter(x=>!q||JSON.stringify(x).toLocaleLowerCase().includes(q)).slice(0,100)){const a=document.createElement('a');a.className='search-item';a.href=base+(ru?'ru/':'')+item.url+'/';a.textContent=item.title[ru?'ru':'az']||item.title.az;output.append(a);}};search.addEventListener('input',render);render();}).catch(()=>{document.querySelector('#searchResults').textContent=tr('Axtarış yüklənmədi.','Поиск недоступен.');});}
-const cal=document.querySelector('#availabilityCalendar');if(cal){const busy=new Set(JSON.parse(cal.dataset.dates));let date=new Date();date.setDate(1);function draw(){cal.replaceChildren();const header=document.createElement('div');header.className='calendar-header';const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('strong');prev.textContent='←';next.textContent='→';prev.setAttribute('aria-label',tr('Əvvəlki ay','Предыдущий месяц'));next.setAttribute('aria-label',tr('Növbəti ay','Следующий месяц'));label.textContent=date.toLocaleDateString(ru?'ru-RU':'az-AZ',{month:'long',year:'numeric'});prev.onclick=()=>{date.setMonth(date.getMonth()-1);draw()};next.onclick=()=>{date.setMonth(date.getMonth()+1);draw()};header.append(prev,label,next);const grid=document.createElement('div');grid.className='calendar-grid';for(const name of tr('BE,ÇA,Ç,CA,C,Ş,B','Пн,Вт,Ср,Чт,Пт,Сб,Вс').split(',')){const s=document.createElement('span');s.textContent=name;grid.append(s)}for(let i=0;i<(date.getDay()+6)%7;i++){const s=document.createElement('span');s.className='blank';grid.append(s)}for(let d=1;d<=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();d++){const s=document.createElement('span'),key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;s.textContent=d;if(busy.has(key)){s.className='busy';s.title=tr('Məşğul','Занято')}grid.append(s)}cal.append(header,grid)}draw();}
-// Analytics requires an explicit consent and a real configured ID; disabled by default.
-const id=document.documentElement.dataset.analytics;if(id){const ask=document.createElement('button');ask.className='btn';ask.textContent=tr('Anonim statistikaya razılıq ver','Разрешить анонимную статистику');document.querySelector('footer')?.append(ask);function activate(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.append(script);gtag('js',new Date());gtag('config',id,{anonymize_ip:true});document.addEventListener('ahadalifilms:conversion',e=>gtag('event',e.detail.name,{platform:e.detail.platform}));ask.remove()}ask.onclick=activate;}
+
+(() => {
+  const base = document.documentElement.dataset.base || '/';
+  const lang = document.documentElement.lang === 'ru' ? 'ru' : 'az';
+  const locale = lang === 'ru' ? 'ru-RU' : 'az-AZ';
+  const tr = (az, ru) => (lang === 'ru' ? ru : az);
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+
+  const category = document.querySelector('#categoryFilter');
+  category?.addEventListener('change', () => {
+    document.querySelectorAll('[data-category]').forEach((card) => {
+      card.hidden =
+        !!category.value && card.dataset.category !== category.value;
+    });
+  });
+
+  const search = document.querySelector('#siteSearch');
+  if (search) {
+    const output = document.querySelector('#searchResults');
+    const normalize = (text) =>
+      text.normalize('NFC').toLocaleLowerCase(locale).replace(/[ıi]/g, 'i');
+    const translate = (item) => item?.[lang] || item?.az || '';
+    fetch(base + 'data/search.json')
+      .then((response) => {
+        if (!response.ok) throw Error();
+        return response.json();
+      })
+      .then((items) => {
+        const index = items.map((item) => ({
+          title: translate(item.title),
+          url: item.url,
+          text: normalize(
+            [item.title, item.description, item.category]
+              .map(translate)
+              .join(' '),
+          ),
+        }));
+        function render() {
+          const words = normalize(search.value.trim()).split(/\s+/);
+          const matches = index
+            .filter((item) => words.every((word) => item.text.includes(word)))
+            .slice(0, 100);
+          if (!matches.length) {
+            output.replaceChildren(
+              make('p', tr('Nəticə tapılmadı.', 'Ничего не найдено.')),
+            );
+            return;
+          }
+          output.replaceChildren(
+            ...matches.map((item) => {
+              const link = make('a', item.title, 'search-item');
+              link.href = base + tr('', 'ru/') + item.url + '/';
+              return link;
+            }),
+          );
+        }
+        search.addEventListener('input', render);
+        render();
+      })
+      .catch(() => {
+        output.textContent = tr('Axtarış yüklənmədi.', 'Поиск недоступен.');
+      });
+  }
+
+  const calendar = document.querySelector('#availabilityCalendar');
+  if (calendar) {
+    const busy = new Set(JSON.parse(calendar.dataset.dates));
+    const date = new Date();
+    date.setDate(1);
+    const header = make('div', undefined, 'calendar-header');
+    const prev = make('button', '←');
+    const next = make('button', '→');
+    const label = make('strong');
+    label.setAttribute('aria-live', 'polite');
+    prev.setAttribute('aria-label', tr('Əvvəlki ay', 'Предыдущий месяц'));
+    next.setAttribute('aria-label', tr('Növbəti ay', 'Следующий месяц'));
+    header.append(prev, label, next);
+    const grid = make('div', undefined, 'calendar-grid');
+    calendar.append(header, grid);
+    function draw() {
+      label.textContent = date.toLocaleDateString(locale, {
+        month: 'long',
+        year: 'numeric',
+      });
+      const weekdays = tr('BE,ÇA,Ç,CA,C,Ş,B', 'Пн,Вт,Ср,Чт,Пт,Сб,Вс').split(
+        ',',
+      );
+      grid.replaceChildren(...weekdays.map((name) => make('span', name)));
+      for (let i = 0; i < (date.getDay() + 6) % 7; i++) {
+        const blank = make('span', undefined, 'blank');
+        blank.setAttribute('aria-hidden', 'true');
+        grid.append(blank);
+      }
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const monthKey = year + '-' + String(month).padStart(2, '0');
+      for (let day = 1; day <= new Date(year, month, 0).getDate(); day++) {
+        const cell = make('span', day);
+        if (busy.has(monthKey + '-' + String(day).padStart(2, '0'))) {
+          cell.className = 'busy';
+          cell.title = tr('Məşğul', 'Занято');
+          cell.append(make('span', ' ' + cell.title, 'visually-hidden'));
+        }
+        grid.append(cell);
+      }
+    }
+    prev.onclick = () => {
+      date.setMonth(date.getMonth() - 1);
+      draw();
+    };
+    next.onclick = () => {
+      date.setMonth(date.getMonth() + 1);
+      draw();
+    };
+    draw();
+  }
+
+  for (const slider of document.querySelectorAll('.compare-slider')) {
+    slider.addEventListener('input', () => {
+      slider
+        .closest('.comparison')
+        .querySelector('.compare-grid img:last-child').style.clipPath =
+        `inset(0 0 0 ${slider.valueAsNumber}%)`;
+    });
+  }
+
+  for (const button of document.querySelectorAll('.share-project')) {
+    button.addEventListener('click', async () => {
+      const url = document.querySelector('link[rel=canonical]').href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url });
+          return;
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        button.textContent = tr('Link kopyalandı', 'Ссылка скопирована');
+      } catch {
+        window.prompt(
+          tr(
+            'Paylaşmaq üçün linki kopyalayın',
+            'Скопируйте ссылку для публикации',
+          ),
+          url,
+        );
+      }
+    });
+  }
+
+  const analyticsId = document.documentElement.dataset.analytics;
+  if (analyticsId) {
+    const ask = make(
+      'button',
+      tr('Statistikaya razılıq ver', 'Разрешить статистику'),
+      'btn',
+    );
+    document.querySelector('footer .footer')?.append(ask);
+    ask.onclick = () => {
+      ask.disabled = true;
+      const script = make('script');
+      script.async = true;
+      script.src =
+        'https://www.googletagmanager.com/gtag/js?id=' +
+        encodeURIComponent(analyticsId);
+      window.dataLayer ||= [];
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('js', new Date());
+      window.gtag('config', analyticsId, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
+      script.onload = () => {
+        document.addEventListener('ahadalifilms:conversion', (event) => {
+          window.gtag('event', event.detail.name, {
+            platform: event.detail.platform,
+          });
+        });
+        ask.remove();
+      };
+      script.onerror = () => {
+        window.dataLayer.length = 0;
+        script.remove();
+        ask.textContent = tr(
+          'Statistika yüklənmədi. Yenidən cəhd et',
+          'Статистика недоступна. Повторить',
+        );
+        ask.disabled = false;
+      };
+      document.head.append(script);
+    };
+  }
 })();
-document.querySelectorAll('.compare-slider').forEach(slider=>slider.addEventListener('input',()=>{slider.closest('.comparison').querySelector('.compare-grid img:last-child').style.clipPath=`inset(0 0 0 ${Number(slider.value)}%)`}));
-document.querySelectorAll('.share-project').forEach(btn=>btn.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);btn.textContent=document.documentElement.lang==='ru'?'Ссылка скопирована':'Link kopyalandı'}}catch{}}));
+
+const studioRoom = document.querySelector('.studio-room');
+if (studioRoom && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
+  studioRoom.addEventListener('pointermove', event => {
+    const bounds = studioRoom.getBoundingClientRect();
+    studioRoom.style.setProperty('--ry', ((event.clientX - bounds.left) / bounds.width * 3 - 1.5) + 'deg');
+    studioRoom.style.setProperty('--rx', (1 - (event.clientY - bounds.top) / bounds.height * 2) + 'deg');
+  });
+  studioRoom.addEventListener('pointerleave', () => {
+    studioRoom.style.removeProperty('--ry');
+    studioRoom.style.removeProperty('--rx');
+  });
+}
+
+const reel = document.querySelector('.bench-reel');
+if (reel?.children.length) {
+  const controls = document.querySelector('.bench-controls');
+  const slides = Array.from(reel.children);
+  const counter = controls.querySelector('output');
+  const current = () => Math.max(0, Math.min(slides.length - 1, Math.round(reel.scrollLeft / reel.clientWidth)));
+  controls.hidden = false;
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button[data-step]');
+    if (!button) return;
+    const index = (current() + Number(button.dataset.step) + slides.length) % slides.length;
+    reel.scrollTo({left: index * reel.clientWidth, behavior: 'instant'});
+  });
+  reel.addEventListener('scroll', () => { counter.value = (current() + 1) + ' / ' + slides.length; });
+}

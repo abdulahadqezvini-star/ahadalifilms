@@ -629,8 +629,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-1.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-2",
@@ -641,8 +643,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-2.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-3",
@@ -650,11 +654,13 @@
       "name": "DJI Osmo Pocket 4P",
       "quantity": 1,
       "description": {
-        "az": "Model adı dəqiqləşdiriləcək.",
-        "ru": "Название модели уточняется."
+        "az": "BTS və gündəlik çəkilişlər üçün ikili obyektivli cib kamerası.",
+        "ru": "Карманная камера с двумя объективами для бэкстейджа и повседневной съёмки."
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-3.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-4",
@@ -665,8 +671,10 @@
         "az": "18–105 mm obyektiv ilə (model dəqiqləşdiriləcək).",
         "ru": "С объективом 18–105 мм (модель уточняется)."
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-4.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-5",
@@ -677,8 +685,10 @@
         "az": "Backstage / BTS",
         "ru": "Backstage / BTS"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-5.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-6",
@@ -689,8 +699,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-6.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-7",
@@ -701,8 +713,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-7.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-8",
@@ -713,8 +727,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-8.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-9",
@@ -725,8 +741,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-9.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-10",
@@ -737,8 +755,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-10.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-11",
@@ -749,8 +769,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-11.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-12",
@@ -761,8 +783,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-12.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-13",
@@ -773,8 +797,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-13.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-14",
@@ -785,8 +811,10 @@
         "az": "300W, softbox ilə tam komplekt",
         "ru": "300 Вт, комплект с софтбоксом"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-14.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-15",
@@ -797,8 +825,10 @@
         "az": "300W, softbox ilə tam komplekt",
         "ru": "300 Вт, комплект с софтбоксом"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-15.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-16",
@@ -809,8 +839,10 @@
         "az": "Grid softbox",
         "ru": "Софтбокс с сотами"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-16.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-17",
@@ -821,8 +853,10 @@
         "az": "Alüminium rəngli, model dəqiqləşdiriləcək",
         "ru": "Алюминиевый корпус, модель уточняется"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-17.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-18",
@@ -833,8 +867,10 @@
         "az": "Model dəqiqləşdiriləcək",
         "ru": "Модель уточняется"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-18.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-19",
@@ -845,8 +881,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-19.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-20",
@@ -857,8 +895,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-20.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-21",
@@ -869,8 +909,10 @@
         "az": "Model adı dəqiqləşdiriləcək",
         "ru": "Название модели уточняется"
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-21.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-22",
@@ -881,8 +923,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-22.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-23",
@@ -893,8 +937,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-23.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-24",
@@ -905,8 +951,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-24.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     },
     {
       "id": "gear-25",
@@ -917,8 +965,10 @@
         "az": "",
         "ru": ""
       },
-      "image": "",
-      "published": true
+      "image": "assets/equipment/render-25.webp",
+      "published": true,
+      "imageSource": "",
+      "imageCredit": ""
     }
   ],
   "services": [

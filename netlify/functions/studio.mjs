@@ -1,16 +1,355 @@
-import {scryptSync,timingSafeEqual} from 'node:crypto';
-const env=k=>process.env[k];
-const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'}});
-const limits=new Map();
-function authorized(req){const pass=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';if(!pass||pass.length>256)return false;const [salt,hash]=(env('STUDIO_PASSWORD_HASH')||'').split(':');if(!/^[a-f0-9]{32}$/.test(salt||'')||!/^[a-f0-9]{64}$/.test(hash||''))return false;return timingSafeEqual(scryptSync(pass,salt,32),Buffer.from(hash,'hex'))}
-const safeId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x);
-const safeUrl=x=>{try{return typeof x==='string'&&x.length<2000&&!/[\s<>"']/u.test(x)&&new URL(x).protocol==='https:'&&!new URL(x).username&&!new URL(x).password}catch{return false}};
-const asset=x=>typeof x==='string'&&(!x||safeUrl(x)||/^assets\/[\w/-]+\.(webp|jpg|jpeg|png|svg|mp4)$/i.test(x));
-const pair=x=>x&&typeof x==='object'&&['az','ru'].every(k=>typeof x[k]==='string'&&x[k].length<=8000);
-function validate(d,uploads){if(!d||typeof d!=='object'||!d.settings)throw Error('Məlumat formatı düzgün deyil.');const s=d.settings;if(!safeUrl(s.youtube)||!safeUrl(s.tiktok)||!pair(s.heroTitle)||!pair(s.heroText)||!pair(s.about)||!asset(s.portrait)||!safeId(s.showreel)||!Array.isArray(s.hiddenPages)||s.hiddenPages.some(x=>!['portfolio','music','shorts','services','equipment','studio','bts','about','booking','contact','reviews','search'].includes(x))||!/^$|^G-[A-Z0-9]+$/.test(s.analyticsId||''))throw Error('Sayt parametrləri düzgün deyil.');
-for(const key of ['projects','equipment','services','tools','reviews','comparisons','faq']){const rows=d[key];if(!Array.isArray(rows)||rows.length>500)throw Error('Siyahı limiti: '+key);const ids=new Set();for(const x of rows){if(!x||!safeId(x.id)||ids.has(x.id)||typeof x.published!=='boolean')throw Error('Qeyd ID və ya status xətası: '+key);ids.add(x.id);if(key==='projects'){if(!['youtube','tiktok','instagram','mp4','image'].includes(x.platform)||!['portfolio','music','shorts','bts'].includes(x.section)||!['16:9','9:16','1:1','4:5'].includes(x.ratio)||!safeUrl(x.url)||!asset(x.cover)||!asset(x.localVideo)||!pair(x.title)||!pair(x.description)||!pair(x.category)||typeof x.featured!=='boolean')throw Error('Portfolio məlumatı düzgün deyil.');if(x.platform==='youtube'&&!/^[\w-]{11}$/.test(x.id)||x.platform==='tiktok'&&!/^\d{8,30}$/.test(x.id))throw Error('Video ID düzgün deyil.');}else if(key==='equipment'||key==='tools'){if(typeof x.name!=='string'||!x.name.trim()||x.name.length>250||!pair(x.description)||!asset(x.image)||!((key==='equipment'?['camera','lens','drone','light','audio','gimbal']:['software','ai']).includes(x.category)))throw Error('Avadanlıq / proqram məlumatı düzgün deyil.');if(key==='equipment'&&(!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>1000))throw Error('Say düzgün deyil.');}else if(key==='comparisons'){if(!pair(x.title)||!x.before||!x.after||!asset(x.before)||!asset(x.after))throw Error('Müqayisə məlumatı düzgün deyil.');}else if(!pair(x.title)||!pair(x.description)||!asset(x.image||''))throw Error('Mətn məlumatı düzgün deyil.');}}
-if(!Array.isArray(d.calendar)||d.calendar.length>1000||d.calendar.some(x=>typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)))throw Error('Təqvim düzgün deyil.');if(!uploads||typeof uploads!=='object'||Array.isArray(uploads)||Object.keys(uploads).length>12)throw Error('Bir dəfəyə maksimum 12 şəkil.');for(const [path,b64] of Object.entries(uploads)){if(!/^assets\/uploads\/[a-f0-9-]{36}\.webp$/.test(path)||typeof b64!=='string'||b64.length>650000||!/^[A-Za-z0-9+/=]+$/.test(b64))throw Error('Şəkil formatı düzgün deyil.');const b=Buffer.from(b64,'base64');if(b.subarray(0,4).toString()!=='RIFF'||b.subarray(8,12).toString()!=='WEBP')throw Error('Yalnız WebP şəkil qəbul edilir.');}}
-function github(){const repo=env('STUDIO_GITHUB_REPO'),token=env('STUDIO_GITHUB_TOKEN'),branch=env('STUDIO_GITHUB_BRANCH')||'main';if(!/^[\w.-]+\/[\w.-]+$/.test(repo||'')||!token||!/^[\w./-]+$/.test(branch))throw Error('Server konfiqurasiyası tamamlanmayıb.');const root='https://api.github.com/repos/'+repo;async function gh(path,method='GET',body){const r=await fetch(root+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const e=Error('GitHub əməliyyatı uğursuz oldu ('+r.status+').');e.status=r.status;throw e}return r.json()}return {gh,branch}}
-export default async function handler(req,context){if(!['GET','POST'].includes(req.method))return reply({error:'Metod dəstəklənmir.'},405);if(!env('STUDIO_PASSWORD_HASH')||!env('STUDIO_GITHUB_TOKEN')||!env('STUDIO_GITHUB_REPO'))return reply({error:'Admin serveri qurulmayıb. README_AZ.md təlimatına baxın.'},503);
-const origin=req.headers.get('origin');if(req.method==='POST'&&origin!==new URL(req.url).origin)return reply({error:'Origin rədd edildi.'},403);const ip=context?.ip||'unknown';const now=Date.now();if(limits.size>1000)limits.clear();let entry=limits.get(ip);if(!entry||entry.until<now)entry={count:0,until:now+60000};if(entry.count>=8)return reply({error:'Çox sayda uğursuz giriş. Bir dəqiqə sonra cəhd edin.'},429);if(!authorized(req)){entry.count++;limits.set(ip,entry);return reply({error:'Parol düzgün deyil.'},401)}limits.delete(ip);
-try{const {gh,branch}=github();const ref=await gh('/git/ref/heads/'+encodeURIComponent(branch));const revision=ref.object.sha;if(req.method==='GET'){const file=await gh('/contents/data/content.json?ref='+revision);return reply({data:JSON.parse(Buffer.from(file.content,'base64').toString()),revision})}const text=await req.text();if(text.length>4_500_000)return reply({error:'Paket çox böyükdür. Daha az şəkillə saxlayın.'},413);let payload;try{payload=JSON.parse(text);validate(payload.data,payload.uploads)}catch(e){return reply({error:e.message},400)}if(payload.revision!==revision)return reply({error:'Repository dəyişib. Backup çıxarın, yenidən daxil olun və dəyişiklikləri birləşdirin.'},409);const commit=await gh('/git/commits/'+revision);const tree=[{path:'data/content.json',mode:'100644',type:'blob',content:JSON.stringify(payload.data,null,2)+'\n'}];for(const [path,content] of Object.entries(payload.uploads)){const b=await gh('/git/blobs','POST',{content,encoding:'base64'});tree.push({path,mode:'100644',type:'blob',sha:b.sha})}const t=await gh('/git/trees','POST',{base_tree:commit.tree.sha,tree});const next=await gh('/git/commits','POST',{message:'Studio Admin: update content',tree:t.sha,parents:[revision]});await gh('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:next.sha,force:false});return reply({revision:next.sha});}catch(e){return reply({error:e.status===422?'Repository yenilənib və ya branch qorunur. Yenidən daxil olun.':e.message||'Server xətası.'},502)}}
+import { scryptSync, timingSafeEqual } from 'node:crypto';
+import sharp from 'sharp';
+import {
+  MAX_REQUEST_BYTES,
+  MAX_IMAGE_EDGE,
+  assetReferences,
+  validateContent,
+  validateUploads,
+} from '../../js/studio-content.mjs';
+
+const limits = new Map();
+const windowMs = 60_000;
+const maxAttempts = 8;
+const oversized = Symbol();
+const functionHeaders = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Robots-Tag': 'noindex',
+};
+const reply = (body, status = 200, headers = {}) =>
+  Response.json(body, {
+    status,
+    headers: { ...functionHeaders, ...headers },
+  });
+
+function configuration() {
+  const {
+    STUDIO_PASSWORD_HASH: passwordHash,
+    STUDIO_GITHUB_REPO: repo,
+    STUDIO_GITHUB_TOKEN: token,
+  } = process.env;
+  const branch = process.env.STUDIO_GITHUB_BRANCH || 'main';
+  if (
+    !/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(passwordHash || '') ||
+    !/^[\w.-]+\/[\w.-]+$/.test(repo || '') ||
+    !token ||
+    !/^[\w./-]+$/.test(branch) ||
+    branch
+      .split('/')
+      .some(
+        (part) =>
+          !part ||
+          part.startsWith('.') ||
+          part.endsWith('.') ||
+          part.endsWith('.lock') ||
+          part.includes('..'),
+      )
+  ) {
+    return null;
+  }
+  return { passwordHash, repo, token, branch };
+}
+
+function authorized(req, passwordHash) {
+  const header = req.headers.get('authorization');
+  if (!header || header.length > 1400) return false;
+  let password;
+  if (header.startsWith('Studio ')) {
+    const encoded = header.slice(7);
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length % 4 !== 0)
+      return false;
+    try {
+      password = new TextDecoder('utf-8', { fatal: true }).decode(
+        Buffer.from(encoded, 'base64'),
+      );
+    } catch {
+      return false;
+    }
+  } else if (header.startsWith('Bearer ')) password = header.slice(7);
+  if (!password || password.length > 256) return false;
+  const [salt, hash] = passwordHash.split(':');
+  return timingSafeEqual(
+    scryptSync(password, salt, 32),
+    Buffer.from(hash, 'hex'),
+  );
+}
+
+function checkAccess(req, context, passwordHash) {
+  const now = Date.now();
+  const ip = context?.ip || 'unknown';
+  if (limits.size >= 1000) {
+    for (const [key, entry] of limits)
+      if (entry.until <= now) limits.delete(key);
+  }
+  let entry = limits.get(ip);
+  if (entry?.until <= now) {
+    limits.delete(ip);
+    entry = undefined;
+  }
+  if (entry?.count >= maxAttempts || (!entry && limits.size >= 1000)) {
+    const wait = entry ? Math.ceil((entry.until - now) / 1000) : 60;
+    return reply(
+      { error: 'Çox sayda uğursuz giriş. Bir dəqiqə sonra cəhd edin.' },
+      429,
+      { 'Retry-After': String(wait) },
+    );
+  }
+  if (authorized(req, passwordHash)) {
+    limits.delete(ip);
+    return null;
+  }
+  entry ||= { count: 0, until: now + windowMs };
+  entry.count++;
+  limits.set(ip, entry);
+  return reply({ error: 'Parol düzgün deyil.' }, 401);
+}
+
+async function readPayload(req) {
+  if (Number(req.headers.get('content-length')) > MAX_REQUEST_BYTES)
+    return oversized;
+  if (!req.body) throw Error('Məlumat paketi boşdur.');
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let size = 0;
+  let text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(text + decoder.decode());
+      size += value.byteLength;
+      if (size > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        return oversized;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function prepareImages(uploads) {
+  const images = [];
+  for (const [path, content] of Object.entries(uploads)) {
+    try {
+      const bytes = Buffer.from(content, 'base64');
+      if (
+        bytes.toString('base64') !== content ||
+        bytes.length < 20 ||
+        bytes.toString('ascii', 0, 4) !== 'RIFF' ||
+        bytes.toString('ascii', 8, 12) !== 'WEBP' ||
+        bytes.readUInt32LE(4) !== bytes.length - 8
+      )
+        throw Error();
+      const input = sharp(bytes, {
+        limitInputPixels: MAX_IMAGE_EDGE ** 2,
+        failOn: 'warning',
+      });
+      const { format, width, height, pages } = await input.metadata();
+      if (
+        format !== 'webp' ||
+        !width ||
+        !height ||
+        Math.max(width, height) > MAX_IMAGE_EDGE ||
+        (pages && pages !== 1)
+      )
+        throw Error();
+      const image = await input.webp({ quality: 87 }).toBuffer();
+      images.push({ path, content: image.toString('base64') });
+    } catch {
+      throw Error(
+        'Şəkil açılmadı və ya ölçü limitini keçdi. Şəkli yenidən seçin.',
+      );
+    }
+  }
+  return images;
+}
+
+function github({ repo, token }) {
+  const root = 'https://api.github.com/repos/' + repo;
+  return async (path, method = 'GET', body) => {
+    const response = await fetch(root + path, {
+      method,
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!response.ok) {
+      const error = Error(
+        'GitHub əməliyyatı uğursuz oldu (' + response.status + ').',
+      );
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  };
+}
+
+export default async function handler(req, context) {
+  const { method } = req;
+  if (!['GET', 'POST'].includes(method))
+    return reply({ error: 'Metod dəstəklənmir.' }, 405, { Allow: 'GET, POST' });
+  const config = configuration();
+  if (!config)
+    return reply(
+      { error: 'Admin serveri qurulmayıb. README_AZ.md təlimatına baxın.' },
+      503,
+    );
+  if (
+    method === 'POST' &&
+    req.headers.get('origin') !== new URL(req.url).origin
+  ) {
+    return reply({ error: 'Origin rədd edildi.' }, 403);
+  }
+  const denied = checkAccess(req, context, config.passwordHash);
+  if (denied) return denied;
+
+  let payload;
+  if (method === 'POST') {
+    if (
+      !/^application\/json(?:\s*;|$)/i.test(
+        req.headers.get('content-type') || '',
+      )
+    ) {
+      return reply({ error: 'JSON məlumatı tələb olunur.' }, 415);
+    }
+    try {
+      payload = await readPayload(req);
+    } catch {
+      return reply({ error: 'JSON məlumatı oxunmadı.' }, 400);
+    }
+    if (payload === oversized) {
+      return reply(
+        { error: 'Paket çox böyükdür. Daha az şəkillə saxlayın.' },
+        413,
+      );
+    }
+    try {
+      validateContent(payload?.data);
+      validateUploads(payload.data, payload.uploads);
+      if (
+        typeof payload.revision !== 'string' ||
+        !/^[a-f0-9]{40,64}$/.test(payload.revision)
+      )
+        throw Error('Versiya nömrəsi düzgün deyil.');
+    } catch (error) {
+      return reply({ error: error.message }, 400);
+    }
+  }
+
+  const gh = github(config);
+  const refPath =
+    'heads/' + config.branch.split('/').map(encodeURIComponent).join('/');
+  try {
+    const ref = await gh('/git/ref/' + refPath);
+    const revision = ref.object.sha;
+    if (method === 'GET') {
+      const file = await gh(
+        '/contents/data/content.json?ref=' + encodeURIComponent(revision),
+      );
+      return reply({
+        data: JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')),
+        revision,
+      });
+    }
+    if (payload.revision !== revision) {
+      return reply(
+        {
+          error:
+            'Repository dəyişib. Backup çıxarın, yenidən daxil olun və dəyişiklikləri birləşdirin.',
+        },
+        409,
+      );
+    }
+    let images;
+    try {
+      images = await prepareImages(payload.uploads);
+    } catch (error) {
+      return reply({ error: error.message }, 400);
+    }
+    const commit = await gh('/git/commits/' + revision);
+    const currentTree = await gh(
+      '/git/trees/' + commit.tree.sha + '?recursive=1',
+    );
+    if (currentTree.truncated)
+      return reply(
+        {
+          error: 'GitHub fayl siyahısı tam alınmadı. Dəyişikliklər saxlanmadı.',
+        },
+        502,
+      );
+    const files = new Set(
+      currentTree.tree
+        .filter((item) => item.type === 'blob')
+        .map((item) => item.path),
+    );
+    for (const { path } of images) files.add(path);
+    for (const path of assetReferences(payload.data)) {
+      if (!files.has(path))
+        return reply({ error: 'Media faylı tapılmadı: ' + path }, 400);
+    }
+    const tree = [
+      {
+        path: 'data/content.json',
+        mode: '100644',
+        type: 'blob',
+        content: JSON.stringify(payload.data, null, 2) + '\n',
+      },
+    ];
+    const blobs = await Promise.all(
+      images.map(async ({ path, content }) => {
+        const blob = await gh('/git/blobs', 'POST', {
+          content,
+          encoding: 'base64',
+        });
+        return { path, mode: '100644', type: 'blob', sha: blob.sha };
+      }),
+    );
+    const nextTree = await gh('/git/trees', 'POST', {
+      base_tree: commit.tree.sha,
+      tree: [...tree, ...blobs],
+    });
+    const next = await gh('/git/commits', 'POST', {
+      message: 'Studio Admin: update content',
+      tree: nextTree.sha,
+      parents: [revision],
+    });
+    try {
+      await gh('/git/refs/' + refPath, 'PATCH', {
+        sha: next.sha,
+        force: false,
+      });
+    } catch (error) {
+      if ([409, 422].includes(error.status))
+        return reply(
+          {
+            error:
+              'Repository yenilənib və ya branch qorunur. Backup çıxarıb yenidən daxil olun.',
+          },
+          409,
+        );
+      throw error;
+    }
+    return reply({ revision: next.sha });
+  } catch (error) {
+    return reply(
+      {
+        error: error.status
+          ? error.message
+          : 'GitHub ilə əlaqə və ya server cavabı xətası.',
+      },
+      502,
+    );
+  }
+}
+
+export const config = {
+  rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

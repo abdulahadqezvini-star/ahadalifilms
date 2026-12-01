@@ -7,3 +7,16 @@
 - Lokal demo, WhatsApp forması, məşğul tarix təqvimi, FAQ, paylaşım, axtarış və Before/After.
 - Build output təmizlənməsi, CSP hash generatoru, sitemap, canonical, hreflang, Netlify / GitHub Pages konfiqurasiyası.
 - Canlı yayım yalnız xidmət mətnindədir.
+
+## V13 düzəlişləri
+
+- Studio Admin-də şəkil seçimi, kəsmə, ləğv, backup və qaralama saxlanması yeniləndi.
+- Studio API eyni mənbəni, məzmun sxemini və şəkil limitlərini yoxlayır. WebP serverdə açılıb yenidən kodlanır. GitHub yeniləməsi versiya uyğunsuzluğunu göstərir.
+- Dil seçimi, fokus, mobil menyu, pleyer ölçüləri, axtarış nəticələri, təqvim, paylaşım və indeksləmə düzəldildi.
+- Netlify funksiya paketi, HTTPS başlıqları və preview indeksləməsi yerli mühitdə yoxlandı.
+
+## GitHub üçün avadanlıq yeniləməsi
+
+- AZ/RU avadanlıq kataloquna üç çəkiliş ssenarisi, kateqoriya keçidləri və model detalları əlavə edildi.
+- 18 real model fotosu WebP formatında yerli saxlanılır. Foto müəllifi və mənbə linki Studio Admin-dən redaktə olunur.
+- Manrope və DM Sans şriftləri yerli fayllardan yüklənir.

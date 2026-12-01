@@ -41,7 +41,6 @@ let lang=document.documentElement.lang==='ru'?'ru':'az';
 const el=id=>document.getElementById(id);
 const tr=k=>I18N[lang][k]||I18N.az[k]||k;
 const asset=file=>document.documentElement.dataset.base+file;
-function safe(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const copy={
  az:{loading:'Yüklənir…',retry:'Yenidən cəhd et',failed:'Paylaşım yüklənmədi.',close:'Videonu bağla',phone:'Düzgün telefon nömrəsi daxil edin (məsələn, +994 50 000 00 00).',date:'Keçmiş tarix seçilə bilməz.',results:n=>`${n} paylaşım göstərilir.`},
  ru:{loading:'Загрузка…',retry:'Повторить',failed:'Не удалось загрузить публикацию.',close:'Закрыть видео',phone:'Введите корректный номер телефона (например, +994 50 000 00 00).',date:'Нельзя выбрать прошедшую дату.',results:n=>`Показано публикаций: ${n}.`}
@@ -102,14 +101,14 @@ if('IntersectionObserver' in window){
  document.querySelectorAll('.social-cover-host').forEach(host=>playbackObserver.observe(host));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTikTok();});
-let lastTrigger=null,modalTimer=null;
+window.addEventListener('pagehide',()=>stopTikTok());
+let lastTrigger=null;
 let inertRecords=[];
 function setBackgroundInert(on){
  if(on){inertRecords=Array.from(document.body.children).filter(n=>n!==el('videoModal')&&n.tagName!=='SCRIPT').map(n=>[n,n.inert]);inertRecords.forEach(([n])=>n.inert=true);}
  else{inertRecords.forEach(([n,was])=>n.inert=was);inertRecords=[];}
 }
 function closeModal(){
- clearTimeout(modalTimer);
  const video=el('modalMedia').querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}
  el('modalMedia').replaceChildren();el('videoModal').setAttribute('aria-hidden','true');document.body.style.overflow='';setBackgroundInert(false);
  if(lastTrigger?.isConnected)lastTrigger.focus();lastTrigger=null;
@@ -117,13 +116,14 @@ function closeModal(){
 function openModal(button){
  stopTikTok();if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
  const {platform,id,title,url,ratio,local,cover}=button.dataset;
+ const mediaRatio=['16:9','9:16','4:5','1:1'].includes(ratio)?ratio:'16:9';
  lastTrigger=button;el('modalTitle').textContent=title;el('modalPlatform').textContent=platform.toUpperCase();
  el('modalExternal').href=url||'https://youtu.be/'+id;el('modalHint').textContent=platform==='youtube'?tr('youtubeHint'):platform==='instagram'?tr('instagramHint'):tr('openOriginal');
- const media=el('modalMedia');media.className='modal-media '+(ratio==='9:16'||ratio==='4:5'||ratio==='1:1'||(!ratio&&platform==='instagram')?'ratio-short':'ratio-wide');media.replaceChildren();
+ el('closeModal').setAttribute('aria-label',copy[lang].close);
+ const media=el('modalMedia');media.className='modal-media '+(mediaRatio==='16:9'?'ratio-wide':'ratio-short');media.style.setProperty('--media-aspect',mediaRatio.replace(':','/'));media.replaceChildren();
  let frame;
  if(local||platform==='mp4'){
-  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';frame.poster=cover||'';frame.src=local||url;frame.setAttribute('aria-label',title);
-  frame.addEventListener('error',()=>{el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');});
+  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||url;frame.setAttribute('aria-label',title);
  }else if(platform==='image'||platform==='instagram'){
   frame=document.createElement('img');frame.src=platform==='image'?url:(cover||url);frame.alt=title;
   if(platform==='instagram')el('modalHint').textContent=lang==='ru'?'Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.':'Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.';
@@ -132,7 +132,7 @@ function openModal(button){
   frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
  }
  media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';el('closeModal').focus();
- if(platform==='youtube')modalTimer=setTimeout(()=>{el('modalHint').textContent=tr('youtubeHint')+' '+tr('openOriginal');},18000);
+
  // iframe load does not prove playback succeeded; keep external fallback visible.
  frame.addEventListener('error',()=>el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal'),{once:true});
  if(frame.tagName==='VIDEO'){el('modalHint').textContent=lang==='ru'?'Нажмите кнопку воспроизведения, чтобы посмотреть видео.':'Videonu izləmək üçün oynatma düyməsinə basın.';frame.play().catch(()=>{});}
@@ -147,10 +147,12 @@ function setFilter(value){
 }
 function closeMenu(){el('mainNav').classList.remove('open');el('menuBtn').setAttribute('aria-expanded','false');el('menuBtn').setAttribute('aria-label',tr('menuOpen'));}
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const blockedDates=new Set(JSON.parse(el('availabilityCalendar')?.dataset.dates || '[]'));
 function validateBooking(){
  const phone=el('phone'),date=el('date'),raw=phone.value.trim(),digits=raw.replace(/\D/g,'');
  const valid=/^\+?[\d\s().-]+$/.test(raw)&&digits.length>=7&&digits.length<=15&&(!digits.startsWith('994')||digits.length===12)&&(!/^0/.test(digits)||digits.length===10);
- phone.setCustomValidity(valid||!raw?'':copy[lang].phone);date.min=localDate();date.setCustomValidity(date.value&&date.value<date.min?copy[lang].date:'');
+ phone.setCustomValidity(valid||!raw?'':copy[lang].phone);date.min=localDate();date.setCustomValidity(date.value&&date.value<date.min?copy[lang].date
+  :blockedDates.has(date.value)?(lang==='ru'?'Эта дата занята. Выберите другую дату.':'Bu tarix məşğuldur. Başqa tarix seçin.'):'');
 }
 const draftFields=['service','date'];
 function saveDraft(){try{const values=Object.fromEntries(draftFields.map(id=>[id,el(id).value]));sessionStorage.setItem('ahadalifilms-draft',JSON.stringify({time:Date.now(),values}));}catch{}}
@@ -161,25 +163,40 @@ function bookOnWhatsapp(e){
  measure('whatsapp_form_open','whatsapp');window.location.href='https://wa.me/994513387100?text='+encodeURIComponent(lines.join('\n'));
 }
 function imageFallback(event){
- const img=event.target;if(!(img instanceof HTMLImageElement))return;
- if(img.src.includes('i.ytimg.com/')&&!img.dataset.hq){img.dataset.hq='1';img.src=img.src.replace('/maxresdefault.jpg','/hqdefault.jpg');}
- else if(img.src.includes('i.ytimg.com/'))img.src=asset('assets/video-preview.svg');
- else if(!img.dataset.fallback && !img.src.endsWith('video-preview.svg')){img.dataset.fallback='1';img.src=asset('assets/video-preview.svg');}
+ const img=event.target;
+ if(!(img instanceof HTMLImageElement)||img.dataset.fallback)return;
+ if(img.hasAttribute('data-gear-image')){
+  img.hidden=true;
+  img.nextElementSibling.hidden=false;
+  return;
+ }
+ const source=new URL(img.currentSrc||img.src,location.href);
+ if(source.hostname==='i.ytimg.com'&&source.pathname.endsWith('/maxresdefault.jpg')&&!img.dataset.hq){
+  img.dataset.hq='1';
+  img.src=source.href.replace('/maxresdefault.jpg','/hqdefault.jpg');
+ }else if(!source.pathname.endsWith('/video-preview.svg')){
+  img.dataset.fallback='1';
+  img.src=asset('assets/video-preview.svg');
+ }
 }
 document.addEventListener('error',imageFallback,true);
-document.querySelectorAll('img').forEach(img=>{if(img.complete&&img.naturalWidth===0)imageFallback({target:img});});
+document.querySelectorAll('img[src]').forEach(img=>{if(img.complete&&img.naturalWidth===0)imageFallback({target:img});});
 el('year').textContent=String(new Date().getFullYear());
 el('menuBtn').addEventListener('click',()=>{const open=el('mainNav').classList.toggle('open');el('menuBtn').setAttribute('aria-expanded',String(open));el('menuBtn').setAttribute('aria-label',tr(open?'menuClose':'menuOpen'));});
 el('mainNav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+matchMedia('(max-width: 1320px)').addEventListener('change',closeMenu);
+document.addEventListener('click',event=>{
+ if(el('mainNav').classList.contains('open')&&!event.target.closest('#mainNav, #menuBtn'))closeMenu();
+});
 
 document.addEventListener('click',e=>{
- const button=e.target.closest('.media-play');if(button){if(button.dataset.platform==='tiktok')playTikTok(button);else openModal(button);}
+ const button=e.target.closest('.media-play');if(button){if(button.dataset.platform==='tiktok'&&!button.dataset.local)playTikTok(button);else openModal(button);}
  const wa=e.target.closest('a[href^="https://wa.me/"]');if(wa)measure('whatsapp_link_open','whatsapp');
 });
 el('shortFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)setFilter(b.dataset.filter);});
 el('closeModal').addEventListener('click',closeModal);document.querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else{closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
+ if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else if(el('mainNav').classList.contains('open')){closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
  if(e.key==='Tab'&&el('videoModal').getAttribute('aria-hidden')==='false'){
   const first=el('closeModal'),last=el('modalExternal');
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}

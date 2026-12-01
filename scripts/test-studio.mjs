@@ -1,4 +1,96 @@
-import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {scryptSync} from 'node:crypto';import handler from '../netlify/functions/studio.mjs';
-const data=JSON.parse(readFileSync(new URL('../data/content.json',import.meta.url)));const password='test-only-long-password';const salt='a'.repeat(32);const base='https://example.netlify.app/.netlify/functions/studio';const req=(method,pass,body,origin='https://example.netlify.app')=>new Request(base,{method,headers:{Authorization:'Bearer '+pass,Origin:origin},...(body?{body:JSON.stringify(body)}:{})});
-delete process.env.STUDIO_PASSWORD_HASH;assert.equal((await handler(req('GET',password),{ip:'1'})).status,503);process.env.STUDIO_PASSWORD_HASH=salt+':'+scryptSync(password,salt,32).toString('hex');process.env.STUDIO_GITHUB_REPO='example/test';process.env.STUDIO_GITHUB_TOKEN='mock-not-real';let calls=[];global.fetch=async(url,opts)=>{const path=new URL(url).pathname;calls.push([path,opts.method]);let o;if(path.includes('/git/ref/heads/'))o={object:{sha:'base'}};else if(path.includes('/contents/'))o={content:Buffer.from(JSON.stringify(data)).toString('base64')};else if(path.endsWith('/git/commits/base'))o={tree:{sha:'tree-base'}};else if(path.endsWith('/git/trees'))o={sha:'tree-new'};else if(path.endsWith('/git/commits'))o={sha:'commit-new'};else if(path.includes('/git/refs/heads/'))o={object:{sha:'commit-new'}};else throw Error('unexpected mock request '+path);return Response.json(o)};
-assert.equal((await handler(req('GET','wrong'),{ip:'2'})).status,401);assert.equal(calls.length,0);assert.equal((await handler(req('POST',password,{},'https://evil.test'),{ip:'3'})).status,403);let r=await handler(req('GET',password),{ip:'4'});assert.equal(r.status,200);assert.equal((await r.json()).data.projects.length,26);r=await handler(req('POST',password,{data,uploads:{},revision:'stale'}),{ip:'4'});assert.equal(r.status,409);r=await handler(req('POST',password,{data:{...data,projects:[{id:'../../evil'}]},uploads:{},revision:'base'}),{ip:'4'});assert.equal(r.status,400);r=await handler(req('POST',password,{data,uploads:{},revision:'base'}),{ip:'4'});assert.equal(r.status,200);assert.equal((await r.json()).revision,'commit-new');assert(calls.some(([p,m])=>p.includes('/git/refs/heads/')&&m==='PATCH'));console.log('PASS: missing configuration, authentication, same-origin, GET, stale revision, invalid payload, mock Git commit. Real GitHub/Netlify not contacted.');
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { scryptSync } from 'node:crypto';
+import sharp from 'sharp';
+import handler from '../netlify/functions/studio.mjs';
+
+const data = JSON.parse(readFileSync(new URL('../data/content.json', import.meta.url)));
+const revision = 'a'.repeat(40);
+const nextRevision = 'b'.repeat(40);
+const password = 'Test üçün uzun nümunə';
+const salt = 'a'.repeat(32);
+const origin = 'https://example.netlify.app';
+const url = origin + '/.netlify/functions/studio';
+const request = (method, body, options = {}) => new Request(url, {
+  method,
+  headers: {
+    Authorization: 'Studio ' + Buffer.from(options.password ?? password).toString('base64'),
+    Origin: options.origin ?? origin,
+    'Content-Type': options.type ?? 'application/json',
+  },
+  ...(body !== undefined ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}),
+});
+
+const unchanged = { data, uploads: {}, revision };
+delete process.env.STUDIO_PASSWORD_HASH;
+assert.equal((await handler(request('GET'), { ip: 'unconfigured' })).status, 503);
+process.env.STUDIO_PASSWORD_HASH = salt + ':' + scryptSync(password, salt, 32).toString('hex');
+process.env.STUDIO_GITHUB_REPO = 'example/test';
+process.env.STUDIO_GITHUB_TOKEN = 'mock-not-real';
+process.env.STUDIO_GITHUB_BRANCH = 'preview/qa';
+const assets = fileURLToPath(new URL('../assets', import.meta.url));
+const tree = readdirSync(assets, { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(entry => ({ path: 'assets/' + (entry.parentPath + '/' + entry.name).slice(assets.length + 1).replaceAll('\\', '/'), type: 'blob' }));
+const calls = [];
+let conflict = false;
+let lastUpload;
+global.fetch = async (url, options) => {
+  const path = new URL(url).pathname.slice('/repos/example/test'.length);
+  calls.push([path, options.method]);
+  const body = options.body && JSON.parse(options.body);
+  if (path === '/git/ref/heads/preview/qa') return Response.json({ object: { sha: revision } });
+  if (path === '/contents/data/content.json') return Response.json({ content: Buffer.from(JSON.stringify(data)).toString('base64') });
+  if (path === '/git/commits/' + revision) return Response.json({ tree: { sha: 'tree-base' } });
+  if (path === '/git/trees/tree-base') return Response.json({ tree, truncated: false });
+  if (path === '/git/blobs') {
+    lastUpload = Buffer.from(body.content, 'base64');
+    return Response.json({ sha: 'new-image' });
+  }
+  if (path === '/git/trees') return Response.json({ sha: 'tree-new' });
+  if (path === '/git/commits') return Response.json({ sha: nextRevision });
+  if (path === '/git/refs/heads/preview/qa') {
+    assert.equal(body.force, false);
+    return Response.json({}, { status: conflict ? 422 : 200 });
+  }
+  throw Error('Unexpected mock request ' + path);
+};
+
+for (let i = 0; i < 8; i++) {
+  assert.equal((await handler(request('GET', undefined, { password: 'wrong' }), { ip: 'invalid-password' })).status, 401);
+}
+const limited = await handler(request('GET'), { ip: 'invalid-password' });
+assert.equal(limited.status, 429);
+assert(Number(limited.headers.get('Retry-After')) > 0);
+assert.equal((await handler(request('POST', unchanged, { origin: 'https://other.example' }), { ip: 'origin' })).status, 403);
+assert.equal(calls.length, 0);
+const context = { ip: 'editor' };
+let response = await handler(request('GET'), context);
+assert.equal(response.status, 200);
+assert.equal(response.headers.get('Cache-Control'), 'no-store');
+assert.deepEqual(await response.json(), { data, revision });
+assert.equal((await handler(request('POST', unchanged, { type: 'text/plain' }), context)).status, 415);
+assert.equal((await handler(request('POST', 'a'.repeat(4_500_001)), context)).status, 413);
+assert.equal((await handler(request('POST', 'null'), context)).status, 400);
+assert.equal((await handler(request('POST', { ...unchanged, revision: 'c'.repeat(40) }), context)).status, 409);
+assert.equal((await handler(request('POST', { ...unchanged, data: { ...data, calendar: ['2026-02-30'] } }), context)).status, 400);
+response = await handler(request('POST', unchanged), context);
+assert.equal(response.status, 200);
+assert.equal((await response.json()).revision, nextRevision);
+
+const path = 'assets/uploads/10000000-1000-4000-8000-100000000000.webp';
+const imageData = { ...data, settings: { ...data.settings, portrait: path } };
+assert.equal((await handler(request('POST', { ...unchanged, data: imageData }), context)).status, 400);
+const image = await sharp({
+  create: { width: 80, height: 100, channels: 3, background: '#cfab66' },
+}).webp().toBuffer();
+const broken = image.subarray(0, 28);
+const withImage = content => ({ data: imageData, revision, uploads: { [path]: content.toString('base64') } });
+assert.equal((await handler(request('POST', withImage(broken)), context)).status, 400);
+assert.equal((await handler(request('POST', withImage(image)), context)).status, 200);
+const { format, width, height } = await sharp(lastUpload).metadata();
+assert.deepEqual([format, width, height], ['webp', 80, 100]);
+conflict = true;
+assert.equal((await handler(request('POST', unchanged), context)).status, 409);
+console.log('PASS: auth, rate limit, origin, size, JSON, revision, validation, decoded upload and non-force Git updates (mock).');
