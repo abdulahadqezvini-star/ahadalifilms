@@ -9,6 +9,7 @@ const sections = ['portfolio', 'music', 'shorts', 'bts'];
 const hideablePages = [
   ...sections,
   'services',
+  'gallery',
   'equipment',
   'studio',
   'about',
@@ -112,6 +113,7 @@ export function validateContent(data) {
     'projects',
     'equipment',
     'services',
+  'gallery',
     'tools',
     'reviews',
     'comparisons',
@@ -149,7 +151,7 @@ export function validateContent(data) {
   )
     throw Error('Sayt parametrləri düzgün deyil.');
   for (const group of groups) {
-    const rows = data[group];
+    const rows = group === 'gallery' && data.gallery === undefined ? [] : data[group];
     if (!Array.isArray(rows) || rows.length > 500)
       throw Error('Siyahı formatı və ya limiti: ' + group);
     const ids = new Set();
@@ -267,9 +269,10 @@ function validateItem(group, item) {
       throw Error('Müqayisə üçün iki düzgün şəkil seçin.');
     }
   } else if (
-    !keys('title', 'description', ...(group === 'reviews' ? ['image'] : [])) ||
+    !keys('title', 'description', ...(['gallery', 'services', 'reviews'].includes(group) ? ['image'] : [])) ||
     !pair(item.title) ||
     !pair(item.description) ||
+    (group === 'gallery' && !item.image) ||
     !isImage(item.image ?? '')
   )
     throw Error('Mətn məlumatı düzgün deyil.');
@@ -279,7 +282,7 @@ export function assetReferences(data) {
   const paths = [
     data.settings.portrait,
     ...data.projects.flatMap((item) => [item.cover, item.localVideo]),
-    ...[...data.equipment, ...data.tools, ...data.reviews].map(
+    ...[...data.equipment, ...data.tools, ...data.reviews, ...data.services, ...(data.gallery || [])].map(
       (item) => item.image,
     ),
     ...data.comparisons.flatMap((item) => [item.before, item.after]),
