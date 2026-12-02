@@ -55,7 +55,7 @@ let activeTikTok=null;
 function stopTikTok(restoreFocus=false){
  if(!activeTikTok)return;
  const state=activeTikTok;activeTikTok=null;clearTimeout(state.timer);
- state.frame.remove();state.status.remove();state.close.remove();state.button.hidden=false;
+ state.frame.remove();state.status.remove();state.original.remove();state.close.remove();state.button.hidden=false;
  state.host.classList.remove('is-playing');state.host.removeAttribute('aria-busy');
  if(restoreFocus)state.button.focus();
 }
@@ -76,21 +76,26 @@ function playTikTok(button){
  frame.className='tiktok-direct-iframe';frame.title=button.dataset.title+' — TikTok';
  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.src='https://www.tiktok.com/player/v1/'+encodeURIComponent(button.dataset.id)+'?autoplay=1&controls=1&music_info=0&description=0&rel=0';
+ frame.src='https://www.tiktok.com/player/v1/'+encodeURIComponent(button.dataset.id)+'?autoplay=1&muted=1&controls=1&music_info=0&description=0&rel=0';
  const status=document.createElement('div');status.className='player-status';status.setAttribute('role','status');status.textContent=copy[lang].loading;
  const close=document.createElement('button');close.type='button';close.className='tiktok-inline-close';close.textContent='✕';close.setAttribute('aria-label',copy[lang].close);close.addEventListener('click',()=>stopTikTok(true));
+ const original=document.createElement('a');original.className='player-original-link';original.href=button.dataset.url;original.target='_blank';original.rel='noopener noreferrer';original.textContent=tr('viewTikTok');
+ host.append(original);
  button.hidden=true;host.classList.add('is-playing');host.setAttribute('aria-busy','true');host.append(frame,status,close);
- const state={host,frame,status,close,button,timer:null};activeTikTok=state;
- state.timer=setTimeout(()=>showPlayerError(state),20000);
+ const state={host,frame,status,original,close,button,timer:null};activeTikTok=state;
+ state.timer=setTimeout(()=>showPlayerError(state),9000);
  frame.addEventListener('error',()=>showPlayerError(state));close.focus();measure('video_open','tiktok');
 }
 window.addEventListener('message',event=>{
  const state=activeTikTok;
  if(!state||event.origin!=='https://www.tiktok.com'||event.source!==state.frame.contentWindow)return;
  const data=event.data;if(!data||typeof data!=='object'||data['x-tiktok-player']!==true)return;
+ if((data.type==='onStateChange' && Number(data.value)===1) || (data.type==='onCurrentTime' && Number(data.value?.currentTime)>0)){clearTimeout(state.timer);state.status.hidden=true;state.frame.classList.add('is-ready');state.host.setAttribute('aria-busy','false');}
  if(data.type==='onPlayerReady'){
-  clearTimeout(state.timer);state.status.hidden=true;state.frame.classList.add('is-ready');state.host.setAttribute('aria-busy','false');
- }else if(data.type==='onPlayerError'){
+  if(state.button.dataset.url.includes('/photo/'))clearTimeout(state.timer);
+  state.frame.contentWindow.postMessage({'x-tiktok-player':true,type:'play'},'https://www.tiktok.com');
+  state.status.hidden=true;state.frame.classList.add('is-ready');state.host.setAttribute('aria-busy','false');
+ }else if(data.type==='onPlayerError'||data.type==='onError'){
   // A browser may decline autoplay; keep manual playback available in that case.
   if(Number(data.value?.errorCode||data.errorCode)===3002){clearTimeout(state.timer);state.status.hidden=true;state.frame.classList.add('is-ready');state.host.setAttribute('aria-busy','false');}
   else showPlayerError(state);

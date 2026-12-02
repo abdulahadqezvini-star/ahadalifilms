@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 R=Path(__file__).resolve().parents[1]
 OUT=R/'dist'
 D=json.loads((R/'data/content.json').read_text(encoding='utf-8'))
+D.setdefault('gallery', [])
 S=D['settings']
 BASE=(os.getenv('SITE_URL') or os.getenv('URL') or 'https://ahadalifilms.netlify.app').rstrip('/')
 parsed=urlsplit(BASE)
@@ -36,7 +37,7 @@ if any(p['id']==S['showreel'] and not p['published'] for p in D['projects']):
 
 media = [S['portrait']]
 media += [p[field] for p in public['projects'] for field in ('cover','localVideo')]
-media += [x.get('image','') for group in ('equipment','tools','reviews') for x in public[group]]
+media += [x.get('image','') for group in ('equipment','tools','reviews','services','gallery') for x in public[group]]
 media += [x[field] for x in public['comparisons'] for field in ('before','after')]
 used_assets={path for path in media if path.startswith('assets/')}
 for name in used_assets:
@@ -47,7 +48,7 @@ for f in (OUT/UPLOAD_PREFIX).iterdir() if (OUT/UPLOAD_PREFIX).is_dir() else ():
 def h(s):return E(str(s),quote=True)
 def path(s):return s if s.startswith('https://') else PREFIX+s.removeprefix('../').lstrip('/')
 def t(obj,l):return obj.get(l) or obj.get('az','') if isinstance(obj,dict) else str(obj or '')
-labels={'home':('Ana səhifə','Главная'),'portfolio':('Portfolio','Портфолио'),'music':('Musiqi klipləri','Клипы'),'shorts':('Qısa videolar','Короткие видео'),'services':('Xidmətlər','Услуги'),'equipment':('Avadanlıqlar','Оборудование'),'studio':('Post-production & AI','Постпродакшн и AI'),'bts':('Backstage / BTS','Backstage / BTS'),'about':('Haqqımda','Обо мне'),'booking':('Sifariş','Заказать'),'contact':('Əlaqə','Контакты'),'reviews':('Rəylər','Отзывы'),'search':('Axtarış','Поиск'),'privacy':('Məxfilik','Конфиденциальность')}
+labels={'home':('Ana səhifə','Главная'),'portfolio':('Portfolio','Портфолио'),'music':('Musiqi klipləri','Клипы'),'shorts':('Qısa videolar','Короткие видео'),'services':('Xidmətlər','Услуги'),'gallery':('Foto qalereya','Фотогалерея'),'equipment':('Avadanlıqlar','Оборудование'),'studio':('Post-production & AI','Постпродакшн и AI'),'bts':('Backstage / BTS','Backstage / BTS'),'about':('Haqqımda','Обо мне'),'booking':('Sifariş','Заказать'),'contact':('Əlaqə','Контакты'),'reviews':('Rəylər','Отзывы'),'search':('Axtarış','Поиск'),'privacy':('Məxfilik','Конфиденциальность')}
 catlabels={'camera':('Kameralar və BTS','Камеры и BTS'),'lens':('Obyektivlər','Объективы'),'drone':('Dronlar','Дроны'),'light':('İşıq sistemləri','Освещение'),'audio':('Səs sistemləri','Звук'),'gimbal':('Stabilizatorlar','Стабилизаторы'),'software':('Montaj proqramları','Программы монтажа'),'ai':('AI alətləri','AI-инструменты')}
 section_descriptions={
  'home':('Toy və tədbir çəkilişi, musiqi klipləri, reklam, dron və post-production. Masallı, Bakı və Azərbaycan.',
@@ -61,7 +62,7 @@ section_descriptions={
  'booking':('Çəkiliş üçün tarixi seçin və AHADALIFILMS-ə WhatsApp ilə müraciət edin.','Выберите дату съёмки и отправьте заявку AHADALIFILMS через WhatsApp.'),
  'contact':('AHADALIFILMS-in telefonu, sosial profilləri və Masallı, Qəzvinobada ünvanı.','Телефон, социальные сети и адрес AHADALIFILMS в Газвинобе, Масаллы.'),
 }
-nav=['home','portfolio','music','shorts','services','equipment','studio','bts','about','booking','contact','reviews','search']; hidden=set(S.get('hiddenPages',[]))
+nav=['home','portfolio','music','shorts','gallery','services','equipment','studio','bts','about','booking','contact','reviews','search']; hidden=set(S.get('hiddenPages',[]))
 def loc(l,key='home'):return (('ru/' if l=='ru' else '')+('' if key=='home' else key+'/'))
 def link(l,key):return PREFIX+loc(l,key)
 def tr(l,a,r):return a if l=='az' else r
@@ -153,7 +154,7 @@ def gear_card(item, lang):
 
 SECTION_ART = {key: 'assets/scenes/'+key+'.webp' for key in
                ('portfolio','music','shorts','bts','studio','services','booking','contact','reviews')}
-SECTION_ART.update(equipment='assets/equipment/studio-room.webp', about=S['portrait'])
+SECTION_ART.update(equipment='assets/equipment/studio-room.webp', about=S['portrait'], gallery='assets/scenes/photo-service.webp')
 
 def visual_link(lang, key):
  art = SECTION_ART.get(key)
@@ -161,23 +162,21 @@ def visual_link(lang, key):
  return (f'<a class="section-link scene-link" href="{link(lang,key)}">{picture}'
          f'<h3>{label(lang,key)}</h3><span aria-hidden="true">↗</span></a>')
 
+def picture_dialog(lang):
+ return (f'<dialog class="picture-dialog"><button type="button">{tr(lang,"Bağla ×","Закрыть ×")}</button>'
+         '<img alt=""><h2></h2><p></p></dialog>')
+
 def gear_room(lang, indexed):
- slides = []
- for item in indexed.values():
-  slides.append(f'<a class="bench-slide" href="{link(lang,"gear/"+item["id"])}">'
-                +gear_photo(item,lang,eager=not slides)
-                +f'<div><small>{catlabels[item["category"]][lang=="ru"]}</small>'
-                 f'<strong>{h(item["name"])}</strong></div></a>')
- wheel = (f'<div class="bench"><div class="bench-reel" tabindex="0" aria-label="{label(lang,"equipment")}">'
-          + ''.join(slides) + '</div><div class="bench-controls" hidden>'
-          + f'<button type="button" data-step="-1" aria-label="{tr(lang,"Əvvəlki","Назад")}">‹</button>'
-            f'<output aria-live="polite">1 / {len(slides)}</output>'
-            f'<button type="button" data-step="1" aria-label="{tr(lang,"Növbəti","Далее")}">›</button></div></div>') if slides else ''
- return (f'<section class="studio-room"><img class="room-scene" src="{path("assets/equipment/studio-room.webp")}" '
-         'width="1774" height="887" alt="" fetchpriority="high">'
-         f'<header class="room-title"><h1>{tr(lang,"Çəkiliş studiyası","Съёмочная студия")}</h1>'
-         f'<p>{tr(lang,"Vitrini sürüşdür, çəkiliş avadanlığını yaxından gör.","Листайте витрину, чтобы рассмотреть технику.")}</p></header>'
-         f'{wheel}</section>')
+ shelves=[]
+ for category in GEAR_CATEGORIES:
+  models=[item for item in indexed.values() if item['category']==category]
+  if not models:continue
+  objects=''.join(f'<a class="shelf-object" data-detail="{h(gear_description(item,lang))}" href="{link(lang,"gear/"+item["id"])}">'
+                  +gear_photo(item,lang)+f'<strong>{h(item["name"])}</strong></a>' for item in models)
+  shelves.append(f'<section class="shelf"><h2>{catlabels[category][lang=="ru"]}</h2><div>{objects}</div></section>')
+ return (f'<section class="shelf-room"><header><h1>{tr(lang,"Çəkiliş studiyası","Съёмочная студия")}</h1>'
+         f'<p>{tr(lang,"Rəfdəki avadanlığa toxunaraq yaxından bax.","Выберите технику на полке, чтобы рассмотреть её.")}</p></header>'
+         +''.join(shelves)+'</section>'+picture_dialog(lang))
 
 def gear_catalog(lang, items):
  locale = lang == 'ru'
@@ -228,7 +227,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None):
  soup.html['data-base']=PREFIX
  soup.body['data-page']=key
  soup.main.clear();soup.main.append(B(main,'html.parser')); soup.main['id']='main';skip=soup.select_one('.skip')
- art=SECTION_ART.get(key) or (SECTION_ART.get(parent) if parent=='services' else None)
+ art=SECTION_ART.get(key) or ((image or SECTION_ART.get(parent)) if parent=='services' else None)
  page_head=soup.select_one('.page-heading')
  if page_head and art:
   page_head['class'].append('scene-heading')
@@ -316,7 +315,7 @@ for l in ['az','ru']:
   hero.select_one('.hero-visual').append(no_script)
  elif btn:
   hero.select_one('.hero-visual').decompose()
- quick=''.join(visual_link(l,k) for k in ['portfolio','music','shorts','bts','equipment','studio','services','about','booking','contact','reviews'] if k not in hidden)
+ quick=''.join(visual_link(l,k) for k in ['portfolio','music','shorts','gallery','bts','equipment','studio','services','about','booking','contact','reviews'] if k not in hidden)
  render(l,'home',str(hero)+wrap(f'<p class="eyebrow">SELECTED WORKS</p><h2>{tr(l,"Seçilmiş layihələr","Избранные проекты")}</h2>'+grid([x for x in p if x.get('featured')],l)+f'<a class="btn btn-gold" href="{link(l,"portfolio")}">{label(l,"portfolio")} ↗</a>')+wrap('<div class="services-grid">'+quick+'</div>'),title=tr(l,'Film və video istehsalı','Кино и видеопроизводство'))
  for k in ['portfolio','music','shorts','bts']:
   items=[x for x in p if x['section']==k]; filters=''
@@ -337,10 +336,23 @@ for l in ['az','ru']:
  render(l,'studio',heading(l,label(l,'studio'))+content)
  for x in visible('equipment'):
   render(l,'gear/'+x['id'],heading(l,x['name'])+gear_detail(x,l),x['name'],gear_description(x,l),x.get('image'),parent='equipment')
+ def service_art(x):
+  return x.get('image') or 'assets/scenes/services.webp'
+ service_cards=[]
  for x in visible('services'):
+  service_link=link(l,'booking' if x['id']=='live-info' else 'service/'+x['id'])
+  gallery_link=f'<a class="text-link" href="{link(l,"gallery")}">{label(l,"gallery")} →</a>' if x['id']=='photo' else ''
+  service_cards.append(f'<article class="service-scene"><img alt="" loading="lazy" src="{h(path(service_art(x)))}"><div><h3><a href="{service_link}">{h(t(x["title"],l))}</a></h3><p>{h(t(x["description"],l))}</p>{gallery_link}</div></article>')
   if x['id']=='live-info':continue
-  render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+wrap(f'<a class="btn btn-gold" href="{link(l,"booking")}">{label(l,"booking")} ↗</a>'),t(x['title'],l),t(x['description'],l),parent='services')
- render(l,'services',heading(l,label(l,'services'))+wrap(cards(visible('services'),l,'services')+''.join(f'<p><a class="text-link" href="{link(l,"service/"+x["id"])}">{h(t(x["title"],l))} ↗</a></p>' for x in visible('services') if x['id']!='live-info')+'<h2>FAQ</h2>'+''.join(f'<details><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq'))))
+  photo_button=f'<a class="btn" href="{link(l,"gallery")}">{label(l,"gallery")}</a>' if x['id']=='photo' else ''
+  render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+wrap(f'<a class="btn btn-gold" href="{link(l,"booking")}">{label(l,"booking")} ↗</a>'+photo_button),t(x['title'],l),t(x['description'],l),image=service_art(x),parent='services')
+ render(l,'services',heading(l,label(l,'services'))+wrap('<div class="services-grid">'+''.join(service_cards)+'</div><h2>FAQ</h2>'+''.join(f'<details><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq'))))
+ photos=[]
+ for x in visible('gallery'):
+  image=h(path(x['image'])); title=h(t(x['title'],l)); desc=h(t(x['description'],l))
+  photos.append(f'<a class="gallery-photo" href="{image}" data-detail="{desc}"><img src="{image}" alt="{title}" loading="lazy" decoding="async"><strong>{title}</strong><p>{desc}</p></a>')
+ photo_grid='<div class="photo-grid">'+''.join(photos)+'</div>'+picture_dialog(l) if photos else empty(l)
+ render(l,'gallery',heading(l,tr(l,'Foto çəkilişlərimiz','Наши фотосъёмки'))+wrap(photo_grid))
  about=original(l,'#about');about.select_one('[data-i18n=aboutOne]').string=t(S['about'],l);render(l,'about',heading(l,label(l,'about'))+str(about))
  booking=original(l,'#booking');render(l,'booking',heading(l,label(l,'booking'))+str(booking)+wrap(f'<h2>{tr(l,"Məşğul tarixlər","Занятые даты")}</h2><p>{tr(l,"Tarix yalnız əlaqədən sonra təsdiqlənir.","Дата подтверждается после связи.")}</p><div id="availabilityCalendar" data-dates="{h(json.dumps(D["calendar"]))}"></div>'))
  render(l,'contact',heading(l,label(l,'contact'))+str(original(l,'#contact'))+str(original(l,'#map')))
@@ -353,6 +365,8 @@ search=[dict(title=x['title'], url='project/'+x['id'], description=x['descriptio
 if 'services' not in hidden:
  search.extend(dict(title=x['title'],url='services' if x['id']=='live-info' else 'service/'+x['id'],description=x['description'])
                for x in visible('services'))
+if 'gallery' not in hidden:
+ search.extend(dict(title=x['title'],url='gallery',description=x['description']) for x in visible('gallery'))
 if 'equipment' not in hidden:
  search.extend(dict(title={'az':x['name'],'ru':x['name']},url='gear/'+x['id'],description=x['description'])
                for x in visible('equipment'))

@@ -24,6 +24,7 @@ let editing = null;
 const tabs = {
   projects: 'Portfolio / media',
   equipment: 'Avadanlıqlar',
+  gallery: 'Foto qalereya',
   services: 'Xidmətlər',
   tools: 'Proqramlar və AI',
   reviews: 'Müştəri rəyləri',
@@ -66,7 +67,14 @@ const schemas = {
     ['imageCredit', 'Şəklin müəllifi və ya mənbə adı', 'text'],
     ['published', 'Yayımla', 'checkbox'],
   ],
+  gallery: [
+    ['image', 'Çəkiliş fotosu', 'image'],
+    ['title', 'Foto adı', 'pair'],
+    ['description', 'Açıqlama', 'pair'],
+    ['published', 'Qalereyada göstər', 'checkbox'],
+  ],
   services: [
+    ['image', 'Xidmətin fon şəkli', 'image'],
     ['title', 'Başlıq', 'pair'],
     ['description', 'Məlumat', 'pair'],
     ['published', 'Yayımla', 'checkbox'],
@@ -159,7 +167,7 @@ async function call(method, body) {
     result = await response.json();
   } catch {
     throw Error(
-      'Serverin JSON cavabı alınmadı. Netlify Functions konfiqurasiyasını yoxlayın.',
+      'Server girişi açılmadı. Netlify-da GitHub-a bağlı TAM-LAYIHE versiyasını istifadə edin. Netlify Drop-da lokal önizləmə işləyir.',
     );
   }
   if (!response.ok) throw Error(result.error || 'Server xətası.');
@@ -180,7 +188,7 @@ function checkedDraft(draft) {
     throw Error('Backup şəkil məlumatı düzgün deyil.');
   const referenced = usedUploads(draft.data, images);
   validateUploads(draft.data, referenced);
-  return { data: draft.data, uploads: referenced };
+  return { data: { ...draft.data, gallery: draft.data.gallery ?? [] }, uploads: referenced };
 }
 
 function draftStorage(mode, value) {
@@ -209,6 +217,7 @@ function draftStorage(mode, value) {
 }
 
 function enter() {
+  data.gallery ??= [];
   tab = 'projects';
   $('login').hidden = true;
   $('studio').hidden = false;

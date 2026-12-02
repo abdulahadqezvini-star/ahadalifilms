@@ -76,3 +76,10 @@ Statik variant üçün build-dən sonra `dist/` qovluğu istifadə olunur. Bu va
 - Canlı yayım saytın xidmət siyahısında təsvir edilir. Avadanlıq adları, portret və media V13 mənbəyindən götürülüb.
 
 `scripts/seed.py` ilkin V12 migrasiyasını təkrar yaradır və `data/content.json` faylını əvəz edir.
+
+
+## Son vizual versiyanın mənbəyə inteqrasiyası
+
+Yeni hazır sayt paketindəki CSS, JS, məlumat və media mənbə layihəsinə uyğunlaşdırılıb. `scripts/build.py` foto qalereyanı, rəf görünüşünü və xidmət fonlarını hər build zamanı yenidən yaradır. Admin panelində Foto qalereya və xidmət fonu redaktə edilir. Foto qalereya ilkin olaraq boşdur.
+
+GitHub-a yalnız bu mənbə qovluğunun içindəkiləri göndərin. `.git/`, `dist/`, `.env`, `MENIM-ADMIN-GIRISIM.txt` və token/parol saxlayan faylları göndərməyin. Mövcud Netlify `netlify-admin` branch-i və Production Functions dəyişənləri saxlanıla bilər.

@@ -202,31 +202,22 @@
   }
 })();
 
-const studioRoom = document.querySelector('.studio-room');
-if (studioRoom && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
-  studioRoom.addEventListener('pointermove', event => {
-    const bounds = studioRoom.getBoundingClientRect();
-    studioRoom.style.setProperty('--ry', ((event.clientX - bounds.left) / bounds.width * 3 - 1.5) + 'deg');
-    studioRoom.style.setProperty('--rx', (1 - (event.clientY - bounds.top) / bounds.height * 2) + 'deg');
+const pictureDialog = document.querySelector('.picture-dialog');
+if (pictureDialog && typeof pictureDialog.showModal === 'function') {
+  document.addEventListener('click', event => {
+    const item = event.target.closest('.shelf-object,.gallery-photo');
+    if (!item || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const source = item.querySelector('img');
+    if (!source) return;
+    event.preventDefault();
+    const name = item.querySelector('strong').textContent;
+    const image = pictureDialog.querySelector('img');
+    image.src = source.currentSrc || source.src;
+    image.alt = name;
+    pictureDialog.querySelector('h2').textContent = name;
+    pictureDialog.setAttribute('aria-label',name);
+    pictureDialog.querySelector('p').textContent = item.dataset.detail;
+    pictureDialog.showModal();
   });
-  studioRoom.addEventListener('pointerleave', () => {
-    studioRoom.style.removeProperty('--ry');
-    studioRoom.style.removeProperty('--rx');
-  });
-}
-
-const reel = document.querySelector('.bench-reel');
-if (reel?.children.length) {
-  const controls = document.querySelector('.bench-controls');
-  const slides = Array.from(reel.children);
-  const counter = controls.querySelector('output');
-  const current = () => Math.max(0, Math.min(slides.length - 1, Math.round(reel.scrollLeft / reel.clientWidth)));
-  controls.hidden = false;
-  controls.addEventListener('click', event => {
-    const button = event.target.closest('button[data-step]');
-    if (!button) return;
-    const index = (current() + Number(button.dataset.step) + slides.length) % slides.length;
-    reel.scrollTo({left: index * reel.clientWidth, behavior: 'instant'});
-  });
-  reel.addEventListener('scroll', () => { counter.value = (current() + 1) + ' / ' + slides.length; });
+  pictureDialog.querySelector('button').addEventListener('click', () => pictureDialog.close());
 }
