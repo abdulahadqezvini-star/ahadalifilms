@@ -986,6 +986,19 @@
       "image": "assets/scenes/service-1-service.webp"
     },
     {
+      "id": "photo",
+      "title": {
+        "az": "Foto çəkilişi",
+        "ru": "Фотосъёмка"
+      },
+      "description": {
+        "az": "Tədbir və layihələr üçün foto çəkilişi.",
+        "ru": "Фотосъёмка мероприятий и проектов."
+      },
+      "published": true,
+      "image": "assets/scenes/photo-service.webp"
+    },
+    {
       "id": "service-2",
       "title": {
         "az": "Reklam və biznes çəkilişi",
@@ -1062,19 +1075,6 @@
       },
       "published": true,
       "image": "assets/scenes/live-info-service.webp"
-    },
-    {
-      "id": "photo",
-      "title": {
-        "az": "Foto çəkilişi",
-        "ru": "Фотосъёмка"
-      },
-      "description": {
-        "az": "Tədbir və layihələr üçün foto çəkilişi.",
-        "ru": "Фотосъёмка мероприятий и проектов."
-      },
-      "published": true,
-      "image": "assets/scenes/photo-service.webp"
     }
   ],
   "tools": [
@@ -1180,7 +1180,12 @@
   ],
   "reviews": [],
   "comparisons": [],
-  "calendar": [],
+  "calendar": [
+    "2026-12-04",
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-27"
+  ],
   "faq": [
     {
       "id": "faq-1",
