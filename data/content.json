@@ -1288,6 +1288,19 @@
       "published": true
     },
     {
+      "id": "3f7b7720-3a38-4254-92dc-1f49bc1759d2",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276943/Spiral_Atriumda_Z%C9%99rif_Toy_C%C3%BCtl%C3%BCy%C3%BC.webp",
+      "title": {
+        "az": "Sevgiyə fərqli baxış",
+        "ru": "Любовь с нового ракурса"
+      },
+      "description": {
+        "az": "Spiral pilləkənin memarlıq xətləri və yuxarıdan görünən cütlüklə yaradılmış fərqli toy kompozisiyası.",
+        "ru": "Необычная свадебная композиция с видом на пару сверху и выразительной геометрией винтовой лестницы."
+      },
+      "published": true
+    },
+    {
       "id": "d33b34b9-2943-4660-90ab-0ca247d0a49d",
       "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274318/AHADALIFILMS-gelin-001.webp",
       "title": {
@@ -1353,19 +1366,6 @@
       "published": true
     },
     {
-      "id": "2684caec-7f95-4e86-819d-41a95355e8eb",
-      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Q%C4%B1rm%C4%B1z%C4%B1_Fanl%C4%B1_Tacl%C4%B1_Z%C9%99rif_Portret.webp",
-      "title": {
-        "az": "Qırmızının sehri",
-        "ru": "Магия красного"
-      },
-      "description": {
-        "az": "Monoxrom kompozisiyada seçilən al qırmızı yelpik. Rəng kontrastı və klassik portret estetikasının harmoniyası.",
-        "ru": "Ярко-красный веер в монохромной композиции. Гармония цветового контраста и классической портретной эстетики."
-      },
-      "published": true
-    },
-    {
       "id": "0f14baa3-3f4b-477c-b57a-f5fde4f22710",
       "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274321/G%C9%99linlik_Studiyas%C4%B1nda_Z%C9%99rif_Anlar.webp",
       "title": {
@@ -1375,6 +1375,19 @@
       "description": {
         "az": "Gəlinlik hazırlığının zərif atmosferi, yumşaq işıq və xüsusi günün incə detalları.",
         "ru": "Утончённая атмосфера свадебных приготовлений, мягкий свет и изящные детали особенного дня."
+      },
+      "published": true
+    },
+    {
+      "id": "2684caec-7f95-4e86-819d-41a95355e8eb",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Q%C4%B1rm%C4%B1z%C4%B1_Fanl%C4%B1_Tacl%C4%B1_Z%C9%99rif_Portret.webp",
+      "title": {
+        "az": "Qırmızının sehri",
+        "ru": "Магия красного"
+      },
+      "description": {
+        "az": "Monoxrom kompozisiyada seçilən al qırmızı yelpik. Rəng kontrastı və klassik portret estetikasının harmoniyası.",
+        "ru": "Ярко-красный веер в монохромной композиции. Гармония цветового контраста и классической портретной эстетики."
       },
       "published": true
     },
@@ -1453,6 +1466,149 @@
       "description": {
         "az": "Doymuş qırmızı tonlar, təbii fon və klassik yan profil kompozisiyasında zərifliyin ifadəsi.",
         "ru": "Выражение элегантности в насыщенных красных тонах, на естественном фоне и в классической профильной композиции."
+      },
+      "published": true
+    },
+    {
+      "id": "4a4d3d09-398c-4605-b4d8-326c3b24a4fb",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276948/Z%C9%99rif_Lavanda_Buketli_G%C9%99lin_Portreti.webp",
+      "title": {
+        "az": "Çiçəklərin zərifliyi",
+        "ru": "Нежность цветов"
+      },
+      "description": {
+        "az": "Lavanda və pastel çalarlı buket, krujevalı gəlinlik və yumşaq işıqla tamamlanan zərif portret.",
+        "ru": "Изящный портрет невесты с букетом в лавандовых и пастельных тонах, кружевным платьем и мягким светом."
+      },
+      "published": true
+    },
+    {
+      "id": "4314b4bb-7984-4e61-bef9-a461151f46ad",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276949/Z%C9%99rif_Memarl%C4%B1q_Fonunda_Romantik_Toy_Portreti.webp",
+      "title": {
+        "az": "Küləyin qanadlarında",
+        "ru": "На крыльях ветра"
+      },
+      "description": {
+        "az": "Klassik memarlıq fonunda dalğalanan ağ duvaq və romantik cütlük kompozisiyası.",
+        "ru": "Романтичная композиция с парой и развевающейся белой фатой на фоне классической архитектуры."
+      },
+      "published": true
+    },
+    {
+      "id": "ab2a9d14-e39a-42ad-a5f9-1238282ac25e",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276950/Z%C9%99rif_Monoxrom_Toy_Portreti.webp",
+      "title": {
+        "az": "Səssiz yaxınlıq",
+        "ru": "Тихая близость"
+      },
+      "description": {
+        "az": "Pəncərə işığı və monoxrom tonlarda bir-birinə yaxınlaşan iki siluetin romantik harmoniyası.",
+        "ru": "Романтичная гармония двух близких силуэтов в свете окна и монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "1c47f487-ff91-41d4-8247-d63a7642dbd3",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276951/Z%C9%99rif_%C5%9Eampan_G%C9%99linliyi_Portreti.webp",
+      "title": {
+        "az": "Şampan çalarlarında zəriflik",
+        "ru": "Элегантность в оттенках шампанского"
+      },
+      "description": {
+        "az": "Şampan rəngli libasın parlaq detalları və təbii fonun harmoniyası ilə yaradılmış eleqant portret.",
+        "ru": "Элегантный портрет, в котором сияющие детали платья цвета шампанского гармонируют с естественным фоном."
+      },
+      "published": true
+    },
+    {
+      "id": "ad05ed87-68e9-4e2a-9310-04540b09ef00",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276942/Q%C4%B1rm%C4%B1z%C4%B1_Taxtda_Sar%C4%B1%C5%9F%C4%B1n_Z%C9%99riflik.webp",
+      "title": {
+        "az": "Al rəngin ehtişamı",
+        "ru": "Алое великолепие"
+      },
+      "description": {
+        "az": "Qırmızı libas, çiçəkli dekor və qızılı işıqla tamamlanan sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны с алым платьем, цветочным декором и золотистым светом."
+      },
+      "published": true
+    },
+    {
+      "id": "2ba1e432-b491-4920-a03c-2494977f7b33",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276942/Q%C4%B1rm%C4%B1z%C4%B1_Z%C9%99rifliyin_Tacl%C4%B1_Portreti.webp",
+      "title": {
+        "az": "Xına gecəsinin tacı",
+        "ru": "Корона вечера хны"
+      },
+      "description": {
+        "az": "Al duvaq, zəngin qırmızı tonlar və isti işığın birləşdiyi ənənəvi mərasim kompozisiyası.",
+        "ru": "Композиция традиционного вечера хны, объединяющая алую фату, насыщенные красные оттенки и тёплый свет."
+      },
+      "published": true
+    },
+    {
+      "id": "7267280b-0708-4512-bcd7-61fb437b08be",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276943/Terrasada_k%C3%BCl%C9%99kl%C9%99_s%C3%BCz%C3%BCl%C9%99n_g%C9%99linlik.webp",
+      "title": {
+        "az": "Küləklə rəqs edən duvaq",
+        "ru": "Танец фаты на ветру"
+      },
+      "description": {
+        "az": "Dağ mənzərəsi, ağ çiçəklər və küləkdə süzülən duvağın romantik harmoniyası.",
+        "ru": "Романтичная гармония горного пейзажа, белых цветов и развевающейся на ветру фаты."
+      },
+      "published": true
+    },
+    {
+      "id": "92821478-2244-4baa-8750-5e0fa9f101bd",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276944/Z%C9%99rif_G%C9%99lin_Haz%C4%B1rl%C4%B1%C4%9F%C4%B1_v%C9%99_%C6%8Ftir_Duman%C4%B1.webp",
+      "title": {
+        "az": "Ətirin səssiz izi",
+        "ru": "Тихий шлейф аромата"
+      },
+      "description": {
+        "az": "Ətir dumanı, atlas libas və dramatik işıqla tamamlanan ağ-qara gəlin hazırlığı portreti.",
+        "ru": "Чёрно-белый портрет свадебных приготовлений с облаком аромата, атласным нарядом и выразительным светом."
+      },
+      "published": true
+    },
+    {
+      "id": "0dadb688-436b-4122-bcb6-65cecac1f578",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276945/Z%C9%99rif_g%C9%99lin_v%C9%99_d%C9%99mir_m%C9%99h%C9%99cc%C9%99r.webp",
+      "title": {
+        "az": "Zərif addımlar",
+        "ru": "Изящные шаги"
+      },
+      "description": {
+        "az": "Klassik pilləkən, naxışlı məhəccər və təbii işığın harmoniyasında ağ gəlinliyin zərifliyi.",
+        "ru": "Изящество белого свадебного платья в гармонии классической лестницы, узорных перил и естественного света."
+      },
+      "published": true
+    },
+    {
+      "id": "1e413848-4cbf-4952-bd7b-c3907153ce8a",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276946/Z%C9%99rif_G%C3%BCn_%C4%B0%C5%9F%C4%B1%C4%9F%C4%B1nda_Toy_Qucaqlamas%C4%B1.webp",
+      "title": {
+        "az": "Günəş işığında sevgi",
+        "ru": "Любовь в солнечном свете"
+      },
+      "description": {
+        "az": "Yumşaq gün işığı, romantik qucaqlaşma və ifadəli baxışlarla tamamlanan toy portreti.",
+        "ru": "Свадебный портрет с мягким солнечным светом, романтичными объятиями и выразительным взглядом."
+      },
+      "published": true
+    },
+    {
+      "id": "d56bd1fa-4692-434d-b9d5-97a684a3429b",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276947/Z%C9%99rif_%C4%B0%C5%9F%C4%B1qda_G%C9%99lin_Portreti.webp",
+      "title": {
+        "az": "İşığın toxunuşu",
+        "ru": "Прикосновение света"
+      },
+      "description": {
+        "az": "İşıq və kölgənin kontrastı, incə krujeva və sakit kompozisiya ilə yaradılmış sinematik gəlin portreti.",
+        "ru": "Кинематографический портрет невесты, объединяющий контраст света и тени, нежное кружево и спокойную композицию."
       },
       "published": true
     }
