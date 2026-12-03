@@ -1,5 +1,6 @@
 import { scryptSync, timingSafeEqual } from 'node:crypto';
 import sharp from 'sharp';
+import { engagementUnavailable, studioEngagement } from '../lib/engagement.mjs';
 import {
   MAX_REQUEST_BYTES,
   MAX_IMAGE_EDGE,
@@ -210,6 +211,14 @@ export default async function handler(req, context) {
   }
   const denied = checkAccess(req, context, config.passwordHash);
   if (denied) return denied;
+  const dashboard = new URL(req.url).searchParams.get('dashboard');
+  if (dashboard) {
+    try {
+      return await studioEngagement(req, context, dashboard);
+    } catch {
+      return engagementUnavailable();
+    }
+  }
 
   let payload;
   if (method === 'POST') {
