@@ -1236,19 +1236,6 @@
       "published": true
     },
     {
-      "id": "c99cc1a1-5b6c-4f0a-bcf7-be8114bded7f",
-      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/Q%C4%B1rm%C4%B1z%C4%B1_tacl%C4%B1_z%C9%99rif_portret.webp",
-      "title": {
-        "az": "Qırmızı zəriflik",
-        "ru": "Элегантность в красном"
-      },
-      "description": {
-        "az": "Al qırmızı tonlar, incə işıqlandırma və zərif detalların yaratdığı sinematik xınayaxdı portreti.",
-        "ru": "Кинематографический портрет в атмосфере вечера хны, наполненный алыми оттенками и изящными деталями."
-      },
-      "published": true
-    },
-    {
       "id": "d8096992-cc27-4e94-84c4-5650f64491f0",
       "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-03.webp",
       "title": {
@@ -1258,6 +1245,19 @@
       "description": {
         "az": "İşıq və kölgə arasında sevginin səssiz ifadəsi. Bir-birinə uzanan iki əl, birləşən iki həyat.",
         "ru": "Романтичное выражение любви и преданности в монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "c99cc1a1-5b6c-4f0a-bcf7-be8114bded7f",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/Q%C4%B1rm%C4%B1z%C4%B1_tacl%C4%B1_z%C9%99rif_portret.webp",
+      "title": {
+        "az": "Qırmızı zəriflik",
+        "ru": "Элегантность в красном"
+      },
+      "description": {
+        "az": "Al qırmızı tonlar, incə işıqlandırma və zərif detalların yaratdığı sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны, наполненный алыми оттенками и изящными деталями."
       },
       "published": true
     },
