@@ -1197,15 +1197,262 @@
   ],
   "gallery": [
     {
+      "id": "8c0df474-c4aa-47f9-9233-040bd2ac4250",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/P%C9%99rd%C9%99_Alt%C4%B1nda_Romantik_Toy_Portreti.webp",
+      "title": {
+        "az": "Bir duvaq, iki ürək",
+        "ru": "Одна фата — два сердца"
+      },
+      "description": {
+        "az": "Şəffaf duvağın altında birləşən baxışlar və monoxrom tonlarda sevginin zərif ifadəsi.",
+        "ru": "Встреча взглядов под прозрачной фатой и утончённое выражение любви в монохромных тонах."
+      },
+      "published": true
+    },
+    {
       "id": "5b997f29-054b-4bbc-921d-21d141262243",
       "image": "https://res.cloudinary.com/novusio8/image/upload/v1796273730/G%C3%BCzg%C3%BC_Yan%C4%B1nda_Z%C9%99rif_G%C9%99linlik_Haz%C4%B1rl%C4%B1%C4%9F%C4%B1.webp",
       "title": {
-        "az": "Çiynində tapılan hüzur",
-        "ru": "Уют в твоих объятиях"
+        "az": "Nağılın başlanğıcı",
+        "ru": "Начало сказки"
       },
       "description": {
-        "az": "Sevginin ən saf ifadəsi, sözlərə ehtiyac duymayan bir an. Təbii duyğular və sinematik kompozisiyanın harmoniyası.",
-        "ru": "Самое искреннее проявление любви — мгновение, не требующее слов. Гармония естественных эмоций и кинематографической композиции."
+        "az": "Ağ atlas, zərif krujeva və qızılı detallar arasında toy gününə hazırlığın gözəlliyi.",
+        "ru": "Красота свадебных приготовлений среди белого атласа, нежного кружева и золотистых деталей."
+      },
+      "published": true
+    },
+    {
+      "id": "b988808f-506d-4081-95db-0d0f4d8ae345",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-01.webp",
+      "title": {
+        "az": "Zərifliyin incə detalları",
+        "ru": "Элегантность в деталях"
+      },
+      "description": {
+        "az": "Gəlin aksesuarları, ağ çiçəklər və qızılı işığın harmoniyası. Böyük günün unudulmaz detalları.",
+        "ru": "Гармония свадебных аксессуаров, белых цветов и золотистого света. Незабываемые детали большого дня."
+      },
+      "published": true
+    },
+    {
+      "id": "c99cc1a1-5b6c-4f0a-bcf7-be8114bded7f",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/Q%C4%B1rm%C4%B1z%C4%B1_tacl%C4%B1_z%C9%99rif_portret.webp",
+      "title": {
+        "az": "Qırmızı zəriflik",
+        "ru": "Элегантность в красном"
+      },
+      "description": {
+        "az": "Al qırmızı tonlar, incə işıqlandırma və zərif detalların yaratdığı sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны, наполненный алыми оттенками и изящными деталями."
+      },
+      "published": true
+    },
+    {
+      "id": "d8096992-cc27-4e94-84c4-5650f64491f0",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-03.webp",
+      "title": {
+        "az": "İlk toxunuşa doğru",
+        "ru": "Навстречу первому прикосновению"
+      },
+      "description": {
+        "az": "İşıq və kölgə arasında sevginin səssiz ifadəsi. Bir-birinə uzanan iki əl, birləşən iki həyat.",
+        "ru": "Романтичное выражение любви и преданности в монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "2a85b62b-8f3b-4cf3-a467-9cb859779067",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-04.webp",
+      "title": {
+        "az": "Bir ömür əl-ələ",
+        "ru": "Рука об руку на всю жизнь"
+      },
+      "description": {
+        "az": "Sevginin və bağlılığın monoxrom tonlarda əks olunan romantik ifadəsi.",
+        "ru": "Романтичное выражение любви и преданности в монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "43a278c0-0d0a-40b5-bd0e-bd9b9b4c761e",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-02.webp",
+      "title": {
+        "az": "Əbədiyyətin simvolu",
+        "ru": "Символ вечности"
+      },
+      "description": {
+        "az": "Bir üzük, bir vəd və birlikdə yazılacaq yeni həyat hekayəsi.",
+        "ru": "Одно кольцо, одно обещание и новая история совместной жизни."
+      },
+      "published": true
+    },
+    {
+      "id": "d33b34b9-2943-4660-90ab-0ca247d0a49d",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274318/AHADALIFILMS-gelin-001.webp",
+      "title": {
+        "az": "Bir baxışda sevgi",
+        "ru": "Любовь в одном взгляде"
+      },
+      "description": {
+        "az": "Təbii işıq, zərif detallar və duyğulu baxışların sinematik portretdə birləşməsi.",
+        "ru": "Естественный свет, изящные детали и выразительный взгляд в кинематографическом портрете."
+      },
+      "published": true
+    },
+    {
+      "id": "773155e4-aa92-451b-a11e-c58b26c26905",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274319/Balkonda_z%C9%99rif_toy_portreti.webp",
+      "title": {
+        "az": "İki baxış, bir hekayə",
+        "ru": "Два взгляда — одна история"
+      },
+      "description": {
+        "az": "Dağ mənzərəsi fonunda klassik zəriflik və romantikanı birləşdirən toy kompozisiyası.",
+        "ru": "Свадебная композиция на фоне горного пейзажа, объединяющая классическую элегантность и романтику."
+      },
+      "published": true
+    },
+    {
+      "id": "f1f76d4d-7fc6-422e-b329-195eabc38b37",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274320/%C3%87iyinind%C9%99_Dinclik_Tapan_G%C9%99lin.webp",
+      "title": {
+        "az": "Çiynində tapılan hüzur",
+        "ru": "Покой на твоём плече"
+      },
+      "description": {
+        "az": "Sevginin ən saf ifadəsi, sözlərə ehtiyac duymayan bir an. Duyğular və sinematik kompozisiyanın harmoniyası.",
+        "ru": "Самое искреннее проявление любви — мгновение, не требующее слов. Гармония эмоций и кинематографической композиции."
+      },
+      "published": true
+    },
+    {
+      "id": "28897852-3141-4a34-80d5-61f6a8648197",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274320/B%C9%99n%C3%B6v%C5%9F%C9%99yi_%C5%9Fall%C4%B1_%C3%A7ay_portreti.webp",
+      "title": {
+        "az": "Ənənələrin zərifliyi",
+        "ru": "Изящество традиций"
+      },
+      "description": {
+        "az": "Milli naxışlı kəlağayı və çay mərasiminin özünəməxsus gözəlliyini əks etdirən portret.",
+        "ru": "Портрет, передающий красоту национального кялагаи и традиционной чайной церемонии."
+      },
+      "published": true
+    },
+    {
+      "id": "d04dc2a0-71fa-40fe-8133-9697f8791394",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274320/D%C9%99bd%C9%99b%C9%99li_pill%C9%99k%C9%99nd%C9%99_monoxrom_toy_%E0%A4%AA%E0%A5%8B%E1%83%9D%E1%83%A0%E1%83%A2reti.webp",
+      "title": {
+        "az": "Zamana sığmayan sevgi",
+        "ru": "Любовь вне времени"
+      },
+      "description": {
+        "az": "Klassik memarlıq, dramatik kölgələr və monoxrom tonlarla yaradılmış romantik toy portreti.",
+        "ru": "Романтичный свадебный портрет, объединяющий классическую архитектуру, драматичные тени и монохромные оттенки."
+      },
+      "published": true
+    },
+    {
+      "id": "2684caec-7f95-4e86-819d-41a95355e8eb",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Q%C4%B1rm%C4%B1z%C4%B1_Fanl%C4%B1_Tacl%C4%B1_Z%C9%99rif_Portret.webp",
+      "title": {
+        "az": "Qırmızının sehri",
+        "ru": "Магия красного"
+      },
+      "description": {
+        "az": "Monoxrom kompozisiyada seçilən al qırmızı yelpik. Rəng kontrastı və klassik portret estetikasının harmoniyası.",
+        "ru": "Ярко-красный веер в монохромной композиции. Гармония цветового контраста и классической портретной эстетики."
+      },
+      "published": true
+    },
+    {
+      "id": "0f14baa3-3f4b-477c-b57a-f5fde4f22710",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274321/G%C9%99linlik_Studiyas%C4%B1nda_Z%C9%99rif_Anlar.webp",
+      "title": {
+        "az": "Ağ libasın sehrində",
+        "ru": "В очаровании белого платья"
+      },
+      "description": {
+        "az": "Gəlinlik hazırlığının zərif atmosferi, yumşaq işıq və xüsusi günün incə detalları.",
+        "ru": "Утончённая атмосфера свадебных приготовлений, мягкий свет и изящные детали особенного дня."
+      },
+      "published": true
+    },
+    {
+      "id": "133898e3-73a3-4bcb-8145-3891f3588ba3",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274315/G%C3%BCzg%C3%BC_qar%C5%9F%C4%B1s%C4%B1nda_z%C9%99riflik.webp",
+      "title": {
+        "az": "Bəyin son hazırlığı",
+        "ru": "Последние приготовления жениха"
+      },
+      "description": {
+        "az": "Klassik kişi üslubu, güzgü kompozisiyası və dramatik ağ-qara işıqlandırma.",
+        "ru": "Классический мужской стиль, зеркальная композиция и выразительное чёрно-белое освещение."
+      },
+      "published": true
+    },
+    {
+      "id": "bc535143-3dd5-4de7-8d7d-229d6ba6150f",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Me%C5%9F%C9%99likd%C9%99_ya%C4%9F%C4%B1%C5%9Fl%C4%B1_romantika.webp",
+      "title": {
+        "az": "Yağış altında romantika",
+        "ru": "Романтика под дождём"
+      },
+      "description": {
+        "az": "Təbiətin sakitliyi, şəffaf çətirlər və dərin sinematik tonlarla romantik toy kompozisiyası.",
+        "ru": "Романтичная свадебная композиция среди тишины природы, прозрачных зонтов и глубоких кинематографических оттенков."
+      },
+      "published": true
+    },
+    {
+      "id": "0ef3c048-65dc-4eeb-9bc3-2e8183ede265",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Pay%C4%B1z_ba%C4%9F%C4%B1nda_z%C9%99rif_g%C9%99lin_portreti.webp",
+      "title": {
+        "az": "Payızın gəlin nağılı",
+        "ru": "Осенняя сказка невесты"
+      },
+      "description": {
+        "az": "Payızın isti rəngləri, ağ gəlinlik və çiçəklərin harmoniyası ilə yaradılmış zərif portret.",
+        "ru": "Утончённый портрет в гармонии тёплых осенних красок, белого свадебного платья и цветов."
+      },
+      "published": true
+    },
+    {
+      "id": "dc86f4ac-2706-4dfa-9886-f7ddcb7617f3",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/P%C9%99nc%C9%99r%C9%99_%C4%B0%C5%9F%C4%B1%C4%9F%C4%B1nda_Z%C9%99rif_Toy_Portreti.webp",
+      "title": {
+        "az": "İşığın səssiz hekayəsi",
+        "ru": "Безмолвная история света"
+      },
+      "description": {
+        "az": "Pəncərədən süzülən işıq, romantik siluetlər və ağ-qara fotoqrafiyanın klassik estetikası.",
+        "ru": "Свет из окна, романтичные силуэты и классическая эстетика чёрно-белой фотографии."
+      },
+      "published": true
+    },
+    {
+      "id": "45c9f958-74e8-40e3-b3ba-d7285253a039",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Q%C4%B1rm%C4%B1z%C4%B1_libasl%C4%B1_xan%C4%B1m_v%C9%99_%C3%A7i%C3%A7%C9%99kl%C9%99r.webp",
+      "title": {
+        "az": "Günbatımının al çalarları",
+        "ru": "Алые оттенки заката"
+      },
+      "description": {
+        "az": "Qızılı günbatımı, qırmızı libas və çiçəklərlə tamamlanan sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны, дополненный золотистым закатом, красным платьем и цветами."
+      },
+      "published": true
+    },
+    {
+      "id": "c501bf68-2230-438c-98b1-ed4594cbd5f9",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/Q%C4%B1rm%C4%B1z%C4%B1_tacl%C4%B1_z%C9%99rif_portret_1.webp",
+      "title": {
+        "az": "Zərifliyin silueti",
+        "ru": "Силуэт элегантности"
+      },
+      "description": {
+        "az": "Doymuş qırmızı tonlar, təbii fon və klassik yan profil kompozisiyasında zərifliyin ifadəsi.",
+        "ru": "Выражение элегантности в насыщенных красных тонах, на естественном фоне и в классической профильной композиции."
       },
       "published": true
     }
