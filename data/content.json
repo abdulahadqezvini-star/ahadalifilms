@@ -21,26 +21,49 @@
   },
   "projects": [
     {
-      "id": "_UyseScmQWY",
+      "id": "I5CH23PC7Ww",
       "platform": "youtube",
       "section": "portfolio",
       "ratio": "16:9",
-      "url": "https://youtu.be/_UyseScmQWY",
-      "cover": "https://i.ytimg.com/vi/_UyseScmQWY/maxresdefault.jpg",
+      "url": "https://youtu.be/I5CH23PC7Ww",
+      "cover": "https://i.ytimg.com/vi/I5CH23PC7Ww/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Qəsəbəmizdə Belə Toy Görülməyib! | Boradigahda Film Kimi Toy Çəkdik (Afiq Bəyin Toyu) 2026",
-        "ru": "Qəsəbəmizdə Belə Toy Görülməyib! | Boradigahda Film Kimi Toy Çəkdik (Afiq Bəyin Toyu) 2026"
+        "az": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video",
+        "ru": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video"
       },
       "description": {
         "az": "",
         "ru": ""
       },
       "category": {
-        "az": "Toy mərasimi",
-        "ru": "Свадьба"
+        "az": "Dron çəkilişi",
+        "ru": "Аэросъёмка"
       },
-      "featured": true,
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "2vj5O-jU7KI",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/2vj5O-jU7KI",
+      "cover": "https://i.ytimg.com/vi/2vj5O-jU7KI/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "^Babies are Angels^",
+        "ru": "^Babies are Angels^"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "Körpə çəkilişi",
+        "ru": "Съёмка малыша"
+      },
+      "featured": false,
       "published": true
     },
     {
@@ -54,6 +77,29 @@
       "title": {
         "az": "Masalli Qezvinoba Kendi Palatka Toyu 2024",
         "ru": "Masalli Qezvinoba Kendi Palatka Toyu 2024"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "Toy mərasimi",
+        "ru": "Свадьба"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "_UyseScmQWY",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/_UyseScmQWY",
+      "cover": "https://i.ytimg.com/vi/_UyseScmQWY/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Qəsəbəmizdə Belə Toy Görülməyib! | Boradigahda Film Kimi Toy Çəkdik (Afiq Bəyin Toyu) 2026",
+        "ru": "Qəsəbəmizdə Belə Toy Görülməyib! | Boradigahda Film Kimi Toy Çəkdik (Afiq Bəyin Toyu) 2026"
       },
       "description": {
         "az": "",
@@ -108,52 +154,6 @@
       "category": {
         "az": "Musiqi ifası",
         "ru": "Музыкальное выступление"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "I5CH23PC7Ww",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/I5CH23PC7Ww",
-      "cover": "https://i.ytimg.com/vi/I5CH23PC7Ww/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video",
-        "ru": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "Dron çəkilişi",
-        "ru": "Аэросъёмка"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "2vj5O-jU7KI",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/2vj5O-jU7KI",
-      "cover": "https://i.ytimg.com/vi/2vj5O-jU7KI/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "^Babies are Angels^",
-        "ru": "^Babies are Angels^"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "Körpə çəkilişi",
-        "ru": "Съёмка малыша"
       },
       "featured": false,
       "published": true
