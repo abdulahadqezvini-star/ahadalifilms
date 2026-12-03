@@ -19,9 +19,9 @@
       "ru": "Меня зовут Эхад Алиев. С 2022 года я занимаюсь видеографией под брендом AHADALIFILMS. Снимаю свадьбы, помолвки, семейные торжества, мероприятия, рекламные, бизнес- и музыкальные проекты."
     },
     "featuredIds": [
-      "_UyseScmQWY",
-      "Mfu_AdxfcmY",
-      "I5CH23PC7Ww"
+      "I5CH23PC7Ww",
+      "2vj5O-jU7KI",
+      "Nyrnf3fzpP8"
     ]
   },
   "projects": [
@@ -68,7 +68,7 @@
         "az": "Körpə çəkilişi",
         "ru": "Съёмка малыша"
       },
-      "featured": false,
+      "featured": true,
       "published": true
     },
     {
@@ -91,7 +91,7 @@
         "az": "Toy mərasimi",
         "ru": "Свадьба"
       },
-      "featured": false,
+      "featured": true,
       "published": true
     },
     {
@@ -114,7 +114,7 @@
         "az": "Toy mərasimi",
         "ru": "Свадьба"
       },
-      "featured": true,
+      "featured": false,
       "published": true
     },
     {
@@ -183,7 +183,7 @@
         "az": "MUSİQİ KLİPİ",
         "ru": "МУЗЫКАЛЬНЫЙ КЛИП"
       },
-      "featured": true,
+      "featured": false,
       "published": true
     },
     {
