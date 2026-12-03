@@ -1195,5 +1195,19 @@
       "published": true
     }
   ],
-  "gallery": []
+  "gallery": [
+    {
+      "id": "5b997f29-054b-4bbc-921d-21d141262243",
+      "image": "assets/uploads/fed0c1b9-8aad-4da9-9a9e-662f17f73455.webp",
+      "title": {
+        "az": "Çiynində tapılan hüzur",
+        "ru": "Уют в твоих объятиях"
+      },
+      "description": {
+        "az": "Sevginin ən saf ifadəsi, sözlərə ehtiyac duymayan bir an. Təbii duyğular və sinematik kompozisiyanın harmoniyası.",
+        "ru": "Самое искреннее проявление любви — мгновение, не требующее слов. Гармония естественных эмоций и кинематографической композиции."
+      },
+      "published": true
+    }
+  ]
 }
