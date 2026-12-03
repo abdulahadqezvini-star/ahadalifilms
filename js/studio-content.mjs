@@ -108,12 +108,23 @@ function onlyKeys(value, allowed) {
   return Object.keys(value).every((key) => allowed.includes(key));
 }
 
+function siteCopy(value) {
+  return record(value) && onlyKeys(value, ['menu', 'titles', 'sections']) &&
+    Object.values(value).every(group =>
+      record(group) && Object.keys(group).length <= 40 &&
+      Object.entries(group).every(([key, text]) =>
+        /^[a-zA-Z][a-zA-Z0-9]{0,35}$/.test(key) && pair(text) &&
+        Object.values(text).every(label => label.length <= 72 && !/[<>\r\n]/u.test(label))
+      )
+    );
+}
+
 export function validateContent(data) {
   const groups = [
     'projects',
     'equipment',
     'services',
-  'gallery',
+    'gallery',
     'tools',
     'reviews',
     'comparisons',
@@ -134,7 +145,10 @@ export function validateContent(data) {
       'showreel',
       'hiddenPages',
       'analyticsId',
+      'featuredIds',
+      'copy',
     ]) ||
+    (s.copy !== undefined && !siteCopy(s.copy)) ||
     !httpsUrl(s.youtube) ||
     !httpsUrl(s.tiktok) ||
     !pair(s.heroTitle) ||
@@ -147,7 +161,12 @@ export function validateContent(data) {
     s.hiddenPages.length > hideablePages.length ||
     s.hiddenPages.some((key) => !hideablePages.includes(key)) ||
     typeof s.analyticsId !== 'string' ||
-    !/^(?:G-[A-Z0-9]{1,32})?$/.test(s.analyticsId)
+    !/^(?:G-[A-Z0-9]{1,32})?$/.test(s.analyticsId) ||
+    (s.featuredIds !== undefined && (
+      !Array.isArray(s.featuredIds) || s.featuredIds.length > 3 ||
+      new Set(s.featuredIds).size !== s.featuredIds.length ||
+      s.featuredIds.some(id => typeof id !== 'string' || !projectIdPattern.test(id))
+    ))
   )
     throw Error('Sayt parametrləri düzgün deyil.');
   for (const group of groups) {

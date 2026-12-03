@@ -35,6 +35,7 @@
         const index = items.map((item) => ({
           title: translate(item.title),
           url: item.url,
+          fragment: item.fragment,
           text: normalize(
             [item.title, item.description, item.category]
               .map(translate)
@@ -55,7 +56,7 @@
           output.replaceChildren(
             ...matches.map((item) => {
               const link = make('a', item.title, 'search-item');
-              link.href = base + tr('', 'ru/') + item.url + '/';
+              link.href = base + tr('', 'ru/') + item.url + '/' + (item.fragment ? '#' + encodeURIComponent(item.fragment) : '');
               return link;
             }),
           );
@@ -84,10 +85,9 @@
     const grid = make('div', undefined, 'calendar-grid');
     calendar.append(header, grid);
     function draw() {
-      label.textContent = date.toLocaleDateString(locale, {
-        month: 'long',
-        year: 'numeric',
-      });
+      const monthName = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avqust','sentyabr','oktyabr','noyabr','dekabr'][date.getMonth()];
+      label.textContent = lang === 'az' ? monthName + ' ' + date.getFullYear() :
+        date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
       const weekdays = tr('BE,ÇA,Ç,CA,C,Ş,B', 'Пн,Вт,Ср,Чт,Пт,Сб,Вс').split(
         ',',
       );
@@ -204,15 +204,18 @@
 
 const pictureDialog = document.querySelector('.picture-dialog');
 if (pictureDialog && typeof pictureDialog.showModal === 'function') {
+  let opener;
   document.addEventListener('click', event => {
     const item = event.target.closest('.shelf-object,.gallery-photo');
     if (!item || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const source = item.querySelector('img');
-    if (!source) return;
+    if (!source || pictureDialog.open) return;
     event.preventDefault();
     const name = item.querySelector('strong').textContent;
     const image = pictureDialog.querySelector('img');
-    image.src = source.currentSrc || source.src;
+    opener = item;
+    image.src = item.classList.contains('gallery-photo') ? item.href :
+      item.dataset.photo || source.currentSrc || source.src;
     image.alt = name;
     pictureDialog.querySelector('h2').textContent = name;
     pictureDialog.setAttribute('aria-label',name);
@@ -220,4 +223,8 @@ if (pictureDialog && typeof pictureDialog.showModal === 'function') {
     pictureDialog.showModal();
   });
   pictureDialog.querySelector('button').addEventListener('click', () => pictureDialog.close());
+  pictureDialog.addEventListener('close', () => {
+    pictureDialog.querySelector('img').removeAttribute('src');
+    opener?.focus({ preventScroll: true });
+  });
 }

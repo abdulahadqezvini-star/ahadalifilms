@@ -23,6 +23,10 @@ let publishedPreviews = {};
 let editing = null;
 const tabs = {
   projects: 'Portfolio / media',
+  featured: 'Seçilmiş layihələr',
+  siteCopy: 'Bölmə adları və menyu',
+  stats: 'Ziyarət statistikası',
+  inbox: 'Göndərilən rəylər',
   equipment: 'Avadanlıqlar',
   gallery: 'Foto qalereya',
   services: 'Xidmətlər',
@@ -49,7 +53,6 @@ const schemas = {
     ['category', 'Kateqoriya (AI, toy, reklam və s.)', 'pair'],
     ['cover', 'Örtük şəkli', 'image'],
     ['localVideo', 'Lokal video yolu (mövcuddursa)', 'text'],
-    ['featured', 'Ana səhifədə göstər', 'checkbox'],
     ['published', 'Yayımla', 'checkbox'],
   ],
   equipment: [
@@ -149,11 +152,13 @@ function showImage(image, path, pending) {
   else image.removeAttribute('src');
 }
 
-async function call(method, body) {
+async function call(method, body, query = {}) {
+  const url = new URL(api);
+  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
   const encoded = btoa(
     String.fromCharCode(...new TextEncoder().encode(password)),
   );
-  const response = await fetch(api, {
+  const response = await fetch(url, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -335,9 +340,23 @@ function render() {
     $('tabs').append(button);
   }
   $('sectionTitle').textContent = tabs[tab];
-  $('add').hidden = tab === 'settings';
+  $('add').hidden = ['settings', 'featured', 'stats', 'inbox', 'siteCopy'].includes(tab);
   const list = $('list');
   list.replaceChildren();
+  if (tab === 'siteCopy') {
+    renderSiteCopy(list);
+    return;
+  }
+  if (tab === 'featured') {
+    renderFeatured(list);
+    return;
+  }
+  if (tab === 'stats' || tab === 'inbox') {
+    if (local) list.append(el('p', 'Bu bölmə Netlify server girişində işləyir.'));
+    else if (tab === 'stats') renderStats(list);
+    else renderInbox(list);
+    return;
+  }
   if (tab === 'settings') {
     edit(data.settings, null);
     return;
@@ -429,6 +448,7 @@ $('add').onclick = () => {
   }
   if (!confirmDiscard()) return;
   const item = { id: crypto.randomUUID() };
+  if (tab === 'projects') item.featured = false;
   for (const [key, , type, options] of schemas[tab]) {
     if (type === 'pair') item[key] = { az: '', ru: '' };
     else if (type === 'checkbox') item[key] = key === 'published';
@@ -852,3 +872,223 @@ $('import').onchange = async () => {
     $('logout').disabled = false;
   }
 };
+
+function renderFeatured(list) {
+  const projects = data.projects.filter(project => project.published);
+  const ids = data.settings.featuredIds ?? projects.filter(project => project.featured).slice(0, 3).map(project => project.id);
+  list.append(el('p', 'Layihələri seç və sırasını təyin et. Yuxarıdakı əsas video ayrıca idarə olunur.'));
+  const form = el('form');
+  form.className = 'featured-editor';
+  const selectors = Array.from({ length: 3 }, (_, index) => {
+    const row = el('label', (index + 1) + '-ci layihə');
+    const select = el('select');
+    row.append(select);
+    select.add(new Option('Boş', ''));
+    for (const project of projects) select.add(new Option(title(project), project.id));
+    select.value = ids[index] || '';
+    const cover = el('img');
+    cover.alt = '';
+    const update = () => {
+      const project = projects.find(item => item.id === select.value);
+      cover.hidden = !project?.cover;
+      showImage(cover, project?.cover || '');
+    };
+    select.onchange = update;
+    update();
+    form.append(row, cover);
+    return select;
+  });
+  const submit = el('button', 'Seçimi hazırla');
+  submit.type = 'submit';
+  form.append(submit);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const picked = selectors.map(select => select.value).filter(Boolean);
+    if (new Set(picked).size !== picked.length) {
+      status('Eyni layihəni bir dəfə seç.');
+      return;
+    }
+    checkpoint();
+    data.settings.featuredIds = picked;
+    data.projects.forEach(project => { project.featured = picked.includes(project.id); });
+    status('Sıra hazırlandı. Yayımlamaq üçün yuxarıdakı düyməni bas.');
+    render();
+  };
+  list.append(form);
+}
+
+async function renderStats(list) {
+  const panel = el('div');
+  panel.append(el('p', 'Statistika yüklənir…'));
+  list.append(panel);
+  try {
+    const { days } = await call('GET', undefined, { dashboard: 'stats' });
+    const today = days.at(-1);
+    const summary = el('p', 'Bu gün · ' + today.visitors + ' ziyarətçi · ' + today.sessions + ' giriş', 'visit-today');
+    const table = el('table', undefined, 'visit-table');
+    const caption = el('caption', 'Son 7 gün · Bakı vaxtı');
+    const header = el('tr');
+    for (const label of ['Tarix', 'Ziyarətçi', 'Giriş']) {
+      const cell = el('th', label);
+      cell.scope = 'col';
+      header.append(cell);
+    }
+    const head = el('thead');
+    const body = el('tbody');
+    head.append(header);
+    const max = Math.max(1, ...days.map(day => day.sessions));
+    for (const { date, visitors, sessions } of days) {
+      const row = el('tr');
+      const day = el('th', date);
+      day.scope = 'row';
+      const count = el('td', String(sessions));
+      const bar = el('meter');
+      bar.max = max;
+      bar.value = sessions;
+      bar.setAttribute('aria-hidden', 'true');
+      count.append(bar);
+      row.append(day, el('td', String(visitors)), count);
+      body.append(row);
+    }
+    table.append(caption, head, body);
+    panel.replaceChildren(summary, table, el('p', 'Say aktivləşdiyi tarixdən başlayır. Ziyarətçilər brauzer üzrə təxmini hesablanır.'));
+  } catch (error) {
+    panel.replaceChildren(el('p', error.message));
+  }
+}
+
+function renderInbox(list) {
+  const states = { pending: 'Gözləyən', published: 'Yayımlanan', hidden: 'Gizlədilən' };
+  const field = el('label', 'Rəy statusu');
+  const select = el('select');
+  for (const [key, label] of Object.entries(states)) select.add(new Option(label, key));
+  field.append(select);
+  const panel = el('div');
+  panel.setAttribute('aria-live', 'polite');
+  list.append(field, panel);
+  let request = 0;
+  async function load() {
+    const sequence = ++request;
+    const state = select.value;
+    panel.replaceChildren(el('p', 'Rəylər yüklənir…'));
+    try {
+      const { reviews } = await call('GET', undefined, { dashboard: 'reviews', state });
+      if (sequence !== request) return;
+      panel.replaceChildren();
+      if (!reviews.length) panel.append(el('p', 'Bu statusda rəy yoxdur.'));
+      for (const review of reviews) {
+        const record = el('article', undefined, 'record review-record');
+        const actions = el('div');
+        for (const [next, label] of Object.entries({ published: 'Yayımla', hidden: 'Gizlət', delete: 'Sil' })) {
+          if (next === state) continue;
+          actions.append(btn(label, async () => {
+            if (next === 'delete' && !confirm('Bu rəy birdəfəlik silinsin?')) return;
+            record.inert = true;
+            try {
+              await call('POST', JSON.stringify({ id: review.id, from: state, to: next }), { dashboard: 'reviews' });
+              status(next === 'delete' ? 'Rəy silindi.' : 'Rəyin statusu dəyişdi.');
+              await load();
+            } catch (error) {
+              status(error.message);
+              record.inert = false;
+            }
+          }));
+        }
+        const date = new Intl.DateTimeFormat('az-AZ', { timeZone: 'Asia/Baku', dateStyle: 'medium' });
+        record.append(el('strong', review.name), el('small', date.format(new Date(review.date))), el('p', review.text), actions);
+        panel.append(record);
+      }
+    } catch (error) {
+      if (sequence === request) panel.replaceChildren(el('p', error.message));
+    }
+  }
+  select.onchange = load;
+  load();
+}
+
+let siteLabelDefaults;
+
+async function renderSiteCopy(list) {
+  const container = el('div');
+  container.append(el('p', 'Bölmə adları yüklənir…'));
+  list.append(container);
+  try {
+    if (!siteLabelDefaults) {
+      const response = await fetch(new URL('data/site-labels.json', base));
+      if (!response.ok) throw Error('Bölmə adları yüklənmədi. Səhifəni yenilə.');
+      siteLabelDefaults = await response.json();
+    }
+    if (tab !== 'siteCopy' || !container.isConnected) return;
+    const current = data.settings.copy ?? {};
+    const form = el('form', undefined, 'site-copy-editor');
+    const scopedNames = {
+      menu: 'Menyudakı adlar',
+      titles: 'Səhifə başlıqları',
+      sections: 'Səhifə daxilindəki bölmələr',
+    };
+    const hideable = ['portfolio', 'music', 'shorts', 'bts', 'services', 'gallery',
+      'equipment', 'studio', 'about', 'booking', 'contact', 'reviews', 'search'];
+    const visibility = new Map();
+    const inputs = [];
+
+    for (const [scope, groups] of Object.entries(siteLabelDefaults)) {
+      const panel = el('details');
+      panel.open = scope === 'menu';
+      panel.append(el('summary', scopedNames[scope]));
+      for (const [key, defaults] of Object.entries(groups)) {
+        const row = el('fieldset');
+        row.append(el('legend', key === 'home' ? 'Ana səhifənin brauzer başlığı' : defaults.az));
+        const labels = {};
+        for (const language of ['az', 'ru']) {
+          const input = el('input');
+          input.type = 'text';
+          input.maxLength = 72;
+          input.placeholder = defaults[language];
+          input.value = current[scope]?.[key]?.[language] ?? '';
+          input.lang = language;
+          row.append(labelInput(language.toUpperCase(), input));
+          labels[language] = input;
+        }
+        if (scope === 'titles' && hideable.includes(key)) {
+          const checkbox = el('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = data.settings.hiddenPages.includes(key);
+          row.append(labelInput('Menyudan və axtarış siyahısından gizlət', checkbox));
+          visibility.set(key, checkbox);
+        }
+        inputs.push({ scope, key, labels });
+        panel.append(row);
+      }
+      form.append(panel);
+    }
+    const apply = el('button', 'Dəyişiklikləri hazırla');
+    apply.type = 'submit';
+    form.append(apply, btn('Ləğv et', render));
+    container.replaceChildren(el('p', 'AZ və RU adlarını ayrı redaktə et. Boş saxlanan sahədə standart ad göstərilir. Ana səhifənin böyük başlığı «Sayt / sosial linklər» bölməsindədir.'), form);
+    const editor = { dirty: false, dispose: [], loading: 0 };
+    editing = editor;
+    form.oninput = () => { editor.dirty = true; };
+    form.onsubmit = event => {
+      event.preventDefault();
+      const copy = {};
+      for (const { scope, key, labels } of inputs) {
+        const az = labels.az.value.trim();
+        const ru = labels.ru.value.trim();
+        if (az || ru) (copy[scope] ??= {})[key] = { az, ru };
+      }
+      const hiddenPages = [...visibility].filter(([, control]) => control.checked).map(([key]) => key);
+      const next = { ...data, settings: { ...data.settings, copy, hiddenPages } };
+      try {
+        validateContent(next);
+        checkpoint();
+        data = next;
+        render();
+        status('Bölmə adları hazırdır. Dərc etmək üçün «Yadda saxla və yayımla» düyməsini bas.');
+      } catch (error) {
+        status(error.message);
+      }
+    };
+  } catch (error) {
+    container.replaceChildren(el('p', error.message));
+  }
+}

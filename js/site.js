@@ -151,7 +151,10 @@ function setFilter(value){
  el('filterStatus').textContent=copy[lang].results(count);
 }
 function closeMenu(){el('mainNav').classList.remove('open');el('menuBtn').setAttribute('aria-expanded','false');el('menuBtn').setAttribute('aria-label',tr('menuOpen'));}
-function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const bookingDateFormat = new Intl.DateTimeFormat('en-CA', {
+ timeZone:'Asia/Baku', year:'numeric', month:'2-digit', day:'2-digit'
+});
+function localDate(){return bookingDateFormat.format(new Date());}
 const blockedDates=new Set(JSON.parse(el('availabilityCalendar')?.dataset.dates || '[]'));
 function validateBooking(){
  const phone=el('phone'),date=el('date'),raw=phone.value.trim(),digits=raw.replace(/\D/g,'');
@@ -189,7 +192,7 @@ document.querySelectorAll('img[src]').forEach(img=>{if(img.complete&&img.natural
 el('year').textContent=String(new Date().getFullYear());
 el('menuBtn').addEventListener('click',()=>{const open=el('mainNav').classList.toggle('open');el('menuBtn').setAttribute('aria-expanded',String(open));el('menuBtn').setAttribute('aria-label',tr(open?'menuClose':'menuOpen'));});
 el('mainNav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
-matchMedia('(max-width: 1320px)').addEventListener('change',closeMenu);
+matchMedia('(max-width: 1000px)').addEventListener('change',closeMenu);
 document.addEventListener('click',event=>{
  if(el('mainNav').classList.contains('open')&&!event.target.closest('#mainNav, #menuBtn'))closeMenu();
 });

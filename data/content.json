@@ -17,7 +17,12 @@
     "about": {
       "az": "Mən Əhəd Əliyev, AHADALIFILMS adı ilə 2022-ci ildən videografiya sahəsində fəaliyyət göstərirəm. Toy, nişan, xına, müxtəlif tədbirlər, reklam, biznes və musiqi layihələri üçün video çəkilişləri həyata keçirirəm.",
       "ru": "Меня зовут Эхад Алиев. С 2022 года я занимаюсь видеографией под брендом AHADALIFILMS. Снимаю свадьбы, помолвки, семейные торжества, мероприятия, рекламные, бизнес- и музыкальные проекты."
-    }
+    },
+    "featuredIds": [
+      "_UyseScmQWY",
+      "Mfu_AdxfcmY",
+      "I5CH23PC7Ww"
+    ]
   },
   "projects": [
     {
@@ -33,14 +38,14 @@
         "ru": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Masallının Qəzvinoba kəndində gecə mənzərələri. Kəndin görünüşü 4K formatında dron kamerasından təqdim olunur.",
+        "ru": "Ночные виды села Газвиноба в Масаллинском районе. Панорама снята с дрона в формате 4K."
       },
       "category": {
         "az": "Dron çəkilişi",
         "ru": "Аэросъёмка"
       },
-      "featured": false,
+      "featured": true,
       "published": true
     },
     {
@@ -79,14 +84,14 @@
         "ru": "Masalli Qezvinoba Kendi Palatka Toyu 2024"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş palatka toyu. Video kənd toyunun ab-havasını və mərasimdən seçilmiş anları göstərir.",
+        "ru": "Палаточная свадьба в селе Газвиноба Масаллинского района, снятая в 2024 году. Видео передаёт атмосферу сельской свадьбы."
       },
       "category": {
         "az": "Toy mərasimi",
         "ru": "Свадьба"
       },
-      "featured": true,
+      "featured": false,
       "published": true
     },
     {
@@ -98,12 +103,12 @@
       "cover": "https://i.ytimg.com/vi/_UyseScmQWY/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Qəsəbəmizdə Belə Toy Görülməyib! | Boradigahda Film Kimi Toy Çəkdik (Afiq Bəyin Toyu) 2026",
-        "ru": "Qəsəbəmizdə Belə Toy Görülməyib! | Boradigahda Film Kimi Toy Çəkdik (Afiq Bəyin Toyu) 2026"
+        "az": "Boradigahda Afiq bəyin toy filmi",
+        "ru": "Свадебный фильм Афига в Борадигяхе"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Boradigahda Afiq bəyin toy günü. Mərasimin əsas anlarının çəkilişi və montajı AHADALIFILMS tərəfindən hazırlanıb.",
+        "ru": "Свадебный фильм Афига из Борадигяха. Съёмка и монтаж основных моментов свадьбы выполнены AHADALIFILMS."
       },
       "category": {
         "az": "Toy mərasimi",
@@ -125,14 +130,14 @@
         "ru": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş toy videosunda Emin Məhərrəmovun ifasından kadrlar.",
+        "ru": "Фрагменты выступления Эмина Магеррамова на свадьбе в селе Газвиноба Масаллинского района в 2024 году."
       },
       "category": {
         "az": "Toy mərasimi",
         "ru": "Свадьба"
       },
-      "featured": true,
+      "featured": false,
       "published": true
     },
     {
@@ -171,14 +176,14 @@
         "ru": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Ekrem Qulami və Şamxal Canın “Çoknə Bəbe” mahnısının klipi. AHADALIFILMS-in musiqi klipi portfoliəsindən 2025-ci il nümunəsi.",
+        "ru": "Клип Экрама Гулами и Шамхала Джана на песню «Çoknə Bəbe». Работа 2025 года из портфолио музыкальных клипов AHADALIFILMS."
       },
       "category": {
         "az": "MUSİQİ KLİPİ",
         "ru": "МУЗЫКАЛЬНЫЙ КЛИП"
       },
-      "featured": false,
+      "featured": true,
       "published": true
     },
     {
