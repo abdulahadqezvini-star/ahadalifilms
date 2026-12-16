@@ -1,14 +1,24 @@
+import {openVideoFolder} from './video-folder.js';
+import {setupCover18} from './cover18.js';
+import {photoSrc,isPhotoLink} from '../js/photo18.mjs';
+import {renderGallery} from './gallery18.js';
+import {reviewBadge18,renderInbox18} from './reviews18.js';
+import { setupMedia } from './media11.js';
 import {
   MAX_REQUEST_BYTES,
   MAX_IMAGE_BASE64,
   MAX_IMAGE_EDGE,
   assetReferences,
+  entranceMotions,
   httpsUrl,
   isImage,
+  isPhotoSource,
   projectMediaId,
   validateContent,
   validateUploads,
+  videoOnlySections,
 } from '../js/studio-content.mjs';
+import { fillYouTube } from '../js/youtube10.js';
 
 const $ = (id) => document.getElementById(id);
 const base = new URL('../', import.meta.url);
@@ -22,13 +32,15 @@ let uploads = {};
 let publishedPreviews = {};
 let editing = null;
 const tabs = {
-  projects: 'Portfolio / media',
-  featured: 'Seçilmiş layihələr',
+  projects: 'Videolar',
+  gallery: 'Foto çəkilişlərimiz',
+  backgrounds: 'Fon və örtük şəkilləri',
+  adminNames: 'Panel adları',
   siteCopy: 'Bölmə adları və menyu',
+  design: 'Saytın dizaynı',
   stats: 'Ziyarət statistikası',
   inbox: 'Göndərilən rəylər',
   equipment: 'Avadanlıqlar',
-  gallery: 'Foto qalereya',
   services: 'Xidmətlər',
   tools: 'Proqramlar və AI',
   reviews: 'Müştəri rəyləri',
@@ -37,6 +49,64 @@ const tabs = {
   faq: 'FAQ',
   settings: 'Sayt / sosial linklər',
 };
+const musicLabel = {az:'Musiqi klipləri',ru:'Клипы'};
+// AHADALIFILMS contact defaults (settings tab and old drafts/backups).
+const brandDefaults = {
+  phone: '+994513387100',
+  whatsapp: 'https://wa.me/994513387100',
+  instagram: 'https://www.instagram.com/ahadalifilms/',
+};
+// Sections that no longer exist here. Old drafts/backups are converted on load:
+// the reference 'singer-clips' section is our 'music'; 'love-story' (Toy klipləri)
+// was removed, its videos go to 'portfolio' and extra placements there are dropped.
+const legacySections = { 'singer-clips': 'music', 'love-story': 'portfolio' };
+const droppedPages = new Set(['love-story']);
+function normalizeLegacy(content) {
+  if (!content || typeof content !== 'object' || !content.settings) return content;
+  const settings = { ...brandDefaults, ...content.settings };
+  delete settings.featuredIds;
+  if (settings.adminNames) {
+    settings.adminNames = { ...settings.adminNames };
+    delete settings.adminNames.featured;
+  }
+  const page = key => droppedPages.has(key) ? null : key === 'singer-clips' ? 'music' : key;
+  if (Array.isArray(settings.hiddenPages))
+    settings.hiddenPages = [...new Set(settings.hiddenPages.map(page).filter(Boolean))];
+  if (settings.copy && typeof settings.copy === 'object') {
+    settings.copy = { ...settings.copy };
+    for (const [group, labels] of Object.entries(settings.copy)) {
+      if (!labels || typeof labels !== 'object') continue;
+      const next = { ...labels };
+      if (Object.hasOwn(next, 'singer-clips')) next.music ??= next['singer-clips'];
+      delete next['singer-clips'];
+      for (const key of droppedPages) delete next[key];
+      settings.copy[group] = next;
+    }
+  }
+  if (settings.backgrounds && typeof settings.backgrounds === 'object') {
+    const backgrounds = {};
+    for (const [key, value] of Object.entries(settings.backgrounds)) {
+      const wall = key.startsWith('wall-'), mapped = page(wall ? key.slice(5) : key);
+      if (mapped) backgrounds[(wall ? 'wall-' : '') + mapped] ??= value;
+    }
+    settings.backgrounds = backgrounds;
+  }
+  const project = item => {
+    if (!item || typeof item !== 'object') return item;
+    const next = { ...item };
+    if (Object.hasOwn(legacySections, next.section)) next.section = legacySections[next.section];
+    if (Array.isArray(next.alsoIn)) {
+      const extra = [...new Set(next.alsoIn.map(page).filter(key => key && key !== next.section))];
+      if (extra.length) next.alsoIn = extra; else delete next.alsoIn;
+    }
+    return next;
+  };
+  return {
+    ...content,
+    settings,
+    projects: Array.isArray(content.projects) ? content.projects.map(project) : content.projects,
+  };
+}
 const schemas = {
   projects: [
     [
@@ -47,12 +117,13 @@ const schemas = {
     ],
     ['url', 'Video / şəkil linki', 'url'],
     ['section', 'Bölmə', 'select', ['portfolio', 'music', 'shorts', 'bts']],
-    ['ratio', 'Format', 'select', ['16:9', '9:16', '1:1', '4:5']],
+    // 'auto' (Orijinal) is only valid for direct MP4 / Yandex Disk files; media11 hides it otherwise.
+    ['ratio', 'Format', 'select', ['auto', '16:9', '9:16', '1:1', '3:4', '4:5']],
     ['title', 'Başlıq', 'pair'],
     ['description', 'Açıqlama', 'pair'],
     ['category', 'Kateqoriya (AI, toy, reklam və s.)', 'pair'],
     ['cover', 'Örtük şəkli', 'image'],
-    ['localVideo', 'Lokal video yolu (mövcuddursa)', 'text'],
+    ['localVideo', 'Təmiz 9:16 player üçün Yandex Disk MP4 linki (istəyə bağlı)', 'text'],
     ['published', 'Yayımla', 'checkbox'],
   ],
   equipment: [
@@ -107,20 +178,29 @@ const schemas = {
     ['published', 'Yayımla', 'checkbox'],
   ],
   settings: [
+    ['wfolio', 'Açıq Wfolio portfolionuzun linki (istəyə görə)', 'url'],
+    ['phone', 'Əlaqə nömrəsi (+994...)', 'tel'],
+    ['whatsapp', 'WhatsApp linki (wa.me)', 'url'],
     ['youtube', 'YouTube profil linki', 'url'],
     ['tiktok', 'TikTok profil linki', 'url'],
+    ['instagram', 'Instagram profil linki', 'url'],
     ['heroTitle', 'Ana səhifə başlığı', 'pair'],
     ['heroText', 'Ana səhifə mətni', 'pair'],
     ['about', 'Haqqımda', 'pair'],
-    ['portrait', 'Portret', 'image'],
-    ['showreel', 'Hero video ID-si (YouTube)', 'text'],
-    ['hiddenPages', 'Menyudan gizlədiləcək səhifələr (vergüllə)', 'csv'],
+    ['portrait', 'Haqqımda portreti', 'image'],
+    ['showreel', 'Arxivdəki giriş videosu · YouTube ID (hazırkı dizaynda gizlidir)', 'text'],
+
+
     ['analyticsId', 'GA4 ID (istəyə görə)', 'text'],
   ],
 };
 
+let statusTimer;
 const status = (text) => {
+  clearTimeout(statusTimer);
   $('status').textContent = text;
+  if(['Giriş uğurludur.','Lokal demo açıldı.'].includes(text))
+    statusTimer=setTimeout(()=>{$('status').textContent=''},2400);
 };
 function checkpoint() {
   history.push({ data: structuredClone(data), uploads: { ...uploads } });
@@ -133,6 +213,8 @@ function usedUploads(content, images) {
   );
 }
 function title(record) {
+  if (record.platform && record.platform !== 'image' && !record.title?.az?.trim())
+    return record.title?.ru?.trim() || 'Video · ' + record.id.slice(0, 8);
   return record.title?.az || record.name || record.id || 'Yeni';
 }
 function imageUrl(path, pending = {}) {
@@ -142,8 +224,8 @@ function imageUrl(path, pending = {}) {
   const encoded = images?.[path];
   return encoded
     ? 'data:image/webp;base64,' + encoded
-    : path && isImage(path)
-      ? new URL(path, base).href
+    : isPhotoLink(path) ? photoSrc(path,640) : path && isImage(path)
+      ? imageSource11(path)
       : '';
 }
 function showImage(image, path, pending) {
@@ -186,6 +268,7 @@ function setLoading(loading) {
 }
 
 function checkedDraft(draft) {
+  draft = { ...draft, data: normalizeLegacy(draft?.data) };
   validateContent(draft?.data);
   const images = draft.uploads ?? {};
   // Old drafts could contain unused images after a canceled edit.
@@ -242,6 +325,7 @@ $('loginForm').onsubmit = async (event) => {
   status('Giriş yoxlanılır…');
   try {
     const result = await call('GET');
+    result.data = normalizeLegacy(result.data);
     validateContent(result.data);
     data = result.data;
     revision = result.revision;
@@ -270,7 +354,7 @@ $('preview').onclick = async () => {
       const response = await fetch(new URL('data/content.json', base));
       if (!response.ok)
         throw Error('Lokal məzmun yüklənmədi. Saytı HTTP server ilə açın.');
-      data = await response.json();
+      data = normalizeLegacy(await response.json());
       validateContent(data);
     }
     local = true;
@@ -330,35 +414,76 @@ function render() {
   closeEditor();
   $('tabs').replaceChildren();
   for (const [key, name] of Object.entries(tabs)) {
-    const button = btn(name, () => {
-      if (tab === key || !confirmDiscard()) return;
+    const button = btn(panelName(key), () => {
+      if (tab === key) {
+        $('sectionTitle').scrollIntoView({block:'start'});
+        return;
+      }
+      if (!confirmDiscard()) return;
       tab = key;
       render();
+      if (matchMedia('(max-width: 900px)').matches) $('sectionTitle').scrollIntoView({block:'start'});
     });
     button.setAttribute('aria-pressed', String(key === tab));
     if (key === tab) button.className = 'active';
+    if(key!=='projects' && key!=='gallery')button.classList.add('other-tab');
     $('tabs').append(button);
+    if(key==='inbox')reviewBadge18(button,{local,call,settings:data.settings});
   }
-  $('sectionTitle').textContent = tabs[tab];
-  $('add').hidden = ['settings', 'featured', 'stats', 'inbox', 'siteCopy'].includes(tab);
+  const menu=$('tabs');
+  menu.classList.remove('show-tabs');
+  const more=btn('Digər bölmələr ▾',()=>{
+    const expanded=menu.classList.toggle('show-tabs');
+    more.setAttribute('aria-expanded',String(expanded));
+    more.textContent=expanded?'Bölmələri yığ ▴':'Digər bölmələr ▾';
+  });
+  more.className='more-tabs';
+  more.setAttribute('aria-expanded','false');
+  menu.insertBefore(more,menu.children[2]);
+  $('sectionTitle').textContent = panelName(tab);
+  $('addFolder').hidden = tab!=='projects';
+  $('add').textContent = tab==='projects' ? '+ Video əlavə et' : '+ Əlavə et';
+  $('add').classList.toggle('video-add',tab==='projects');
+  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds'].includes(tab);
   const list = $('list');
   list.replaceChildren();
+  if(tab==='inbox')return renderInbox18(list,{local,call,status,settings:data.settings,projects:data.projects,gallery:data.gallery,siteBase:base,commit:options=>{
+    const next={...data,settings:{...data.settings,reviewOptions:options}};
+    validateContent(next);checkpoint();data=next;render();
+  }});
+  if(tab==='gallery'){
+    const files=el('details',undefined,'file-options18');
+    files.append(el('summary','Cihazdan foto yüklə'));
+    files.append(el('p','Yalnız burada seçdiyiniz fayllar yayımlananda saytda saxlanılır. Linklə əlavə etdiyiniz fotolar mənbədən açılır.'));
+    files.append(btn('Tək foto seç və redaktə et',()=>{$('add').onclick()}));
+    batchPhotos11(files);
+    const container=el('div');
+    list.append(el('p','Yandex Disk qovluğunun açıq linkini daxil edin. Önizləmədə fotoları seçin və albomun adını yazın. Alt qovluqları ayrı linklərlə əlavə edin. Fotolar Yandex Disk-də qalır.','gallery-guide'),files,container);
+    return renderGallery(container,{getData:()=>data,call,status,local,
+      resolvePhoto:value=>isPhotoLink(value)?photoSrc(value,640):imageUrl(value),
+      editPhoto:index=>{if(confirmDiscard())edit(data.gallery[index],index)},
+      commit:gallery=>{
+        const next={...data,gallery};
+        validateContent(next);checkpoint();uploads=usedUploads(next,uploads);data=next;render();
+      }});
+  }
+  if(tab==='adminNames') return editNames11(list);
+  if(tab==='backgrounds') return covers11(list);
+  if (tab === 'design') {
+    renderDesign(list);
+    return;
+  }
   if (tab === 'siteCopy') {
     renderSiteCopy(list);
     return;
   }
-  if (tab === 'featured') {
-    renderFeatured(list);
-    return;
-  }
-  if (tab === 'stats' || tab === 'inbox') {
+  if (tab === 'stats') {
     if (local) list.append(el('p', 'Bu bölmə Netlify server girişində işləyir.'));
-    else if (tab === 'stats') renderStats(list);
-    else renderInbox(list);
+    else renderStats(list);
     return;
   }
   if (tab === 'settings') {
-    edit(data.settings, null);
+    edit({...brandDefaults,...data.settings}, null);
     return;
   }
   if (tab === 'calendar') {
@@ -400,10 +525,12 @@ function render() {
     }
     return;
   }
+  const refreshRows=tools11(list);
   for (const [index, item] of data[tab].entries()) {
     const row = el('div', undefined, 'record');
     if (item.cover || item.image) {
       const image = el('img');
+      image.addEventListener('error',()=>{image.src=imageSource11('assets/video-preview.svg')},{once:true});
       showImage(image, item.cover || item.image);
       image.alt = '';
       image.loading = 'lazy';
@@ -411,8 +538,8 @@ function render() {
     }
     const up = btn('↑', () => move(index, -1), title(item) + ' yuxarı');
     const down = btn('↓', () => move(index, 1), title(item) + ' aşağı');
-    up.disabled = index === 0;
-    down.disabled = index === data[tab].length - 1;
+    up.disabled = moveTarget(index,-1)<0;
+    down.disabled = moveTarget(index,1)<0;
     row.append(
       el('strong', title(item)),
       el('small', item.published ? 'Aktiv' : 'Qaralama'),
@@ -430,17 +557,180 @@ function render() {
         render();
       }),
     );
+    if(tab==='projects'){
+      const peers=data.projects.filter(p=>p.section===item.section);
+      const position=peers.indexOf(item)+1;
+      row.querySelector('small').textContent+=' · '+sectionName(item.section)+' · '+position+' / '+peers.length+
+        (item.alsoIn?.length?' · həm də: '+item.alsoIn.map(sectionName).join(', '):'');
+      const order=el('div',undefined,'video-order');
+      const number=el('input');
+      number.type='number';number.min=1;number.max=peers.length;number.value=position;
+      number.setAttribute('aria-label',title(item)+' · sıra nömrəsi');
+      const place=btn('Yerini dəyiş',()=>{
+        if(!number.value || !number.reportValidity())return;
+        reorderProject(index,Number(number.value)-1);
+      });
+      number.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();place.click()}};
+      order.append(number,place);
+      row.append(order);
+      up.classList.add('rank-up');down.classList.add('rank-down');
+      row.classList.add('video-record');
+      transferControls15(row,item,index);
+    }
+    row.dataset.row = index;
     list.append(row);
   }
+  refreshRows();
 }
 
+const destinations15={
+  portfolio:{az:'Portfolio',ru:'Портфолио'},
+  music:musicLabel,
+  shorts:{az:'Qısa videolar',ru:'Короткие видео'},
+  bts:{az:'Backstage / BTS',ru:'Backstage / BTS'}
+};
+// Section names inside the panel; a section without a public page is marked.
+function sectionName(key){
+  const name=destinations15[key]?.az||key;
+  return data?.settings?.hiddenPages?.includes(key)?name+' (səhifə gizlidir)':name;
+}
+function destinationAllowed15(item,key){
+  if(!Object.hasOwn(destinations15,key))return false;
+  return !isPhotoSource(item.platform,item.url);
+}
+// Extra placements without the primary section; empty list → field removed.
+function cleanAlsoIn15(item){
+  const extra=[...new Set(item.alsoIn||[])].filter(key=>key!==item.section && Object.hasOwn(destinations15,key));
+  const next={...item};
+  if(extra.length && !isPhotoSource(item.platform,item.url))next.alsoIn=extra; else delete next.alsoIn;
+  return next;
+}
+function transfer15(previous,item){
+  if(!previous||previous.section===item.section)return cleanAlsoIn15(item);
+  item=cleanAlsoIn15(item);
+  if(!destinationAllowed15(item,item.section))throw Error('Bu bölməyə yalnız video əlavə etmək olar.');
+  const old=destinations15[previous.section];
+  const defaults=previous.section==='music'?{az:'Musiqi klipi',ru:'Музыкальный клип'}:old;
+  const category={...item.category};
+  const same=(a,b)=>String(a).toLocaleUpperCase('az')===String(b).toLocaleUpperCase('az');
+  for(const l of ['az','ru']){
+    if(category[l]===previous.category[l] && [old[l],defaults[l],''].some(v=>same(v,category[l])))
+      category[l]=destinations15[item.section][l];
+  }
+  return {...item,category};
+}
+function transferControls15(row,item,index){
+  if(isPhotoSource(item.platform,item.url))return;
+  const select=el('select');
+  select.setAttribute('aria-label',title(item)+' üçün bölmə (köçür və ya burada da göstər)');
+  select.add(new Option('Bölmə seçin…',''));
+  for(const [key,label] of Object.entries(destinations15)){
+    if(key!==item.section && destinationAllowed15(item,key))select.add(new Option(sectionName(key),key));
+  }
+  const after=local?'Bu brauzerdə yadda saxlayın.':'“Yadda saxla və yayımla” düyməsinə basın.';
+  // One undoable step: replace this project, validate, keep search/filter.
+  function apply15(changed,message){
+    if(!confirmDiscard())return;
+    try{
+      const next={...data,projects:[...data.projects]};
+      next.projects[index]=changed;
+      validateContent(next);
+      const query=$('find11').value,filter=$('filter11').value;
+      checkpoint();
+      data=next;
+      render();
+      $('find11').value=query;
+      $('filter11').value=filter;
+      $('filter11').onchange();
+      status(message+' '+after);
+    }catch(error){status(error.message)}
+  }
+  const extra=item.alsoIn||[];
+  // Köçür: the video leaves its section and appears only in the target.
+  const button=btn('Köçür',()=>{
+    if(!select.value)return;
+    const moved=transfer15(item,{...item,section:select.value});
+    apply15(moved,'“'+title(item)+'” → '+destinations15[moved.section].az+'.');
+  },title(item)+' videosunu köçür');
+  // Burada da göstər: the video stays where it is and is also listed there.
+  const also=btn('Burada da göstər',()=>{
+    if(!select.value||extra.includes(select.value))return;
+    apply15(cleanAlsoIn15({...item,alsoIn:[...extra,select.value]}),
+      '“'+title(item)+'” həm də '+destinations15[select.value].az+' bölməsində göstəriləcək.');
+  },title(item)+' videosunu seçilən bölmədə də göstər');
+  button.disabled=also.disabled=true;
+  select.onchange=()=>{button.disabled=!select.value;also.disabled=!select.value||extra.includes(select.value)};
+  const group=el('div',undefined,'transfer15');
+  group.append(select,button,also);
+  if(extra.length){
+    const chips=el('div',undefined,'also-in15');
+    chips.append(el('small','Həm də burada:'));
+    for(const key of extra){
+      const chip=el('span',sectionName(key),'chip15');
+      chip.append(btn('×',()=>apply15(cleanAlsoIn15({...item,alsoIn:extra.filter(k=>k!==key)}),
+        '“'+title(item)+'” artıq '+destinations15[key].az+' bölməsində göstərilməyəcək.'),
+        sectionName(key)+' bölməsindən çıxar'));
+      chips.append(chip);
+    }
+    group.append(chips);
+  }
+  row.insertBefore(group,row.querySelector('button'));
+}
+
+function moveTarget(index, direction) {
+  for(let i=index+direction; i>=0 && i<data[tab].length; i+=direction){
+    if(tab!=='projects'||data.projects[i].section===data.projects[index].section)return i;
+  }
+  return -1;
+}
+function reorderProject(index,position){
+  const item=data.projects[index];
+  const slots=[];
+  data.projects.forEach((p,i)=>{if(p.section===item.section)slots.push(i)});
+  if(!Number.isInteger(position)||position<0||position>=slots.length||slots[position]===index||!confirmDiscard())return;
+  const arranged=slots.map(i=>data.projects[i]);
+  arranged.splice(slots.indexOf(index),1);
+  arranged.splice(position,0,item);
+  const query=$('find11').value, filter=$('filter11').value;
+  checkpoint();
+  slots.forEach((i,n)=>{data.projects[i]=arranged[n]});
+  render();
+  $('find11').value=query;
+  $('filter11').value=filter;
+  $('filter11').onchange();
+  $('list').querySelector('[data-row="'+slots[position]+'"]')?.scrollIntoView({block:'nearest'});
+  status(destinations15[item.section].az+' · Yeni sıra '+(position+1)+'. '+(local?'Bu brauzerdə saxlayın.':'Yadda saxla və yayımla düyməsinə basın.'));
+}
 function move(index, direction) {
-  const next = index + direction;
+  const next = moveTarget(index,direction);
+  if(tab==='projects'){
+    if(next>=0)reorderProject(index,data.projects.slice(0,next).filter(p=>p.section===data.projects[index].section).length);
+    return;
+  }
   if (next < 0 || next >= data[tab].length || !confirmDiscard()) return;
   checkpoint();
   [data[tab][index], data[tab][next]] = [data[tab][next], data[tab][index]];
   render();
 }
+$('addFolder').onclick=()=>{
+  if(tab!=='projects'||!confirmDiscard())return;
+  closeEditor();
+  const selected=$('filter11')?.value;
+  openVideoFolder({
+    section:Object.hasOwn(destinations15,selected)?selected:'portfolio',
+    destinations:Object.fromEntries(Object.entries(destinations15).map(([key,label])=>[key,{...label,az:sectionName(key)}])),
+    local, call, projects:data.projects, status,
+    commit(videos){
+      if(!videos.length)throw Error('Ən azı bir video seçin.');
+      const next={...data,projects:data.projects.concat(videos)};
+      validateContent(next);
+      checkpoint();data=next;render();
+      $('filter11').value=videos[0].section;
+      $('filter11').onchange();
+      status(videos.length+' video əlavə olundu. '+(local?'Bu brauzerdə saxlayın.':'Yadda saxla və yayımla düyməsinə basın.'));
+    }
+  });
+};
 $('add').onclick = () => {
   if (tab === 'calendar') {
     $('list').querySelector('input').focus();
@@ -456,6 +746,10 @@ $('add').onclick = () => {
     else if (type === 'number') item[key] = 1;
     else item[key] = '';
   }
+  if (tab === 'projects') {
+    const selected = $('filter11')?.value;
+    if (Object.hasOwn(destinations15, selected)) item.section = selected;
+  }
   edit(item, -1);
 };
 
@@ -466,7 +760,7 @@ function labelInput(text, input) {
 }
 function optionList(input, values) {
   for (const value of values) {
-    const option = el('option', value === 'auto' ? 'Orijinal nisbət' : value);
+    const option = el('option', value === 'auto' ? 'Orijinal' : value);
     option.value = value;
     input.append(option);
   }
@@ -533,6 +827,7 @@ function cropImage(bitmap, ratio, x, y) {
 function imageField(form, editor, key, label) {
   const wrapper = el('div', undefined, 'wide');
   const input = el('input');
+  input.placeholder='https://…  ·  Yandex Disk linki də qəbul edilir';
   const preview = el('img', undefined, 'preview-image');
   preview.alt = label + ' · önizləmə';
   input.value = editor.target[key] || '';
@@ -540,12 +835,13 @@ function imageField(form, editor, key, label) {
   input.oninput = () => {
     editor.target[key] = input.value.trim();
     showImage(preview, editor.target[key], editor.pending);
+    if(/^(https:\/\/)(disk\.|yadi\.)/i.test(editor.target[key]))status('Yalnız bir şəkil üçün açıq Yandex Disk linki istifadə edin. Önizləmə canlı server tələb edir.');
   };
   const file = el('input');
   file.type = 'file';
   file.accept = 'image/jpeg,image/png,image/webp';
   const crop = el('select');
-  optionList(crop, ['auto', '16:9', '9:16', '1:1', '4:5']);
+  optionList(crop, ['auto', '16:9', '9:16', '1:1', '3:4', '4:5']);
   crop.value = editor.target.ratio || 'auto';
   const axes = [el('input'), el('input')];
   for (const axis of axes) {
@@ -642,16 +938,21 @@ function prepareProject(item, previous) {
     if (
       item.platform === 'youtube' &&
       (!item.cover ||
-        item.cover ===
-          'https://i.ytimg.com/vi/' + previous?.id + '/maxresdefault.jpg')
+        ['maxresdefault','hqdefault'].some(size => item.cover ===
+          'https://i.ytimg.com/vi/' + previous?.id + '/' + size + '.jpg'))
     ) {
       item.cover = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
     }
   }
-  if (!item.cover)
+  if (!item.cover && !(previous && item.platform==='instagram' && previous.id===item.id && previous.cover===''))
     item.cover =
       item.platform === 'image' ? item.url : 'assets/video-preview.svg';
-  if (!item.title.az.trim()) throw Error('Azərbaycan dilində başlıq yazın.');
+  if (isPhotoSource(item.platform, item.url)) delete item.alsoIn;
+  if (item.platform === 'image') {
+    delete item.hideInfo;
+    delete item.textMode;
+    if (!item.title.az.trim()) throw Error('Azərbaycan dilində başlıq yazın.');
+  }
 }
 
 function edit(record, index) {
@@ -673,11 +974,12 @@ function edit(record, index) {
     el(
       'h2',
       index === -1
-        ? 'Yeni qeyd'
+        ? (tab === 'projects' ? 'Yeni video' : 'Yeni qeyd')
         : 'Redaktə: ' + (tab === 'settings' ? 'Parametrlər' : title(record)),
     ),
   );
   form.hidden = false;
+  if(tab==='settings')form.append(el('p','Yalnız ictimai portfolio linki əlavə edin. Wfolio linki Portfolio və Foto qalereya səhifələrində görünəcək. Müştəriyə məxsus gizli qalereya linkini daxil etməyin.','wide'));
   form.oninput = () => {
     editor.dirty = true;
   };
@@ -729,11 +1031,49 @@ function edit(record, index) {
   const actions = el('div', undefined, 'editor-actions');
   actions.append(apply, btn('Ləğv et', render));
   form.append(actions);
+  if(tab==='projects'){
+    const oldField=[...form.querySelectorAll('input[type=text]')].find(i=>i.parentElement.textContent.includes('Lokal video yolu'));
+    if(oldField&&!oldField.value)oldField.parentElement.hidden=true;
+  }
+  if (tab === 'projects') {
+    setupMedia(form,editor,local,call,status);
+    setupCover18(form,editor,local,call);
+    const [platform,section,ratio]=form.querySelectorAll('select');
+    for (const option of section.options) option.textContent = sectionName(option.value);
+    const upload = form.querySelector('.project-media-upload');
+    const linkField = form.querySelector('input[type=url]').parentElement;
+    platform.parentElement.before(linkField);
+    linkField.classList.add('wide');
+    if (upload) {
+      const fromDevice=el('details',undefined,'file-options18');
+      fromDevice.append(el('summary','Cihazdan MP4 yüklə · istəyə bağlı'), upload.children[0], upload.children[1]);
+      upload.prepend(fromDevice);
+      form.querySelector('.video-text-mode').after(upload);
+    }
+    const imageOption=platform.querySelector('option[value=image]');
+    const link=form.querySelector('input[type=url]');
+    const updateVideoSection=()=>{
+      const videoOnly=videoOnlySections.includes(section.value);
+      imageOption.hidden=imageOption.disabled=videoOnly;
+      if(videoOnly && platform.value==='image'){
+        platform.value='mp4';
+        platform.dispatchEvent(new Event('input',{bubbles:true}));
+        return;
+      }
+      link.setCustomValidity(videoOnly && isPhotoSource(platform.value,link.value.trim())
+        ? 'Bu bölməyə yalnız video əlavə etmək olar.' : '');
+    };
+    section.addEventListener('input',()=>platform.dispatchEvent(new Event('input',{bubbles:true})));
+    platform.addEventListener('input',updateVideoSection);
+    link.addEventListener('input',updateVideoSection);
+    updateVideoSection();
+  }
   form.onsubmit = (event) => {
     event.preventDefault();
     if (editor.loading) return;
     try {
       if (tab === 'projects') {
+        if(videoOnlySections.includes(target.section) && !destinationAllowed15(target,target.section))throw Error('Bu bölməyə yalnız video əlavə etmək olar.');
         prepareProject(target, index >= 0 ? record : null);
         if (
           data.projects.some((item, i) => i !== index && item.id === target.id)
@@ -750,11 +1090,12 @@ function edit(record, index) {
         target.imageCredit = '';
       }
       const next = { ...data };
+      if(tab==='settings')target.phone=target.phone.replace(/[ ()-]/g,'');
       if (tab === 'settings') next.settings = target;
       else {
         next[tab] = [...data[tab]];
         if (index === -1) next[tab].push(target);
-        else next[tab][index] = target;
+        else next[tab][index] = tab==='projects'?transfer15(record,target):target;
       }
       validateContent(next);
       const images = usedUploads(next, { ...uploads, ...editor.pending });
@@ -773,6 +1114,7 @@ function edit(record, index) {
     }
   };
   if (tab !== 'settings') form.scrollIntoView({ block: 'start' });
+  if (tab === 'projects') form.querySelector('input[type=url]').focus({preventScroll:true});
 }
 
 $('undo').onclick = () => {
@@ -781,8 +1123,14 @@ $('undo').onclick = () => {
     return;
   }
   if (!confirmDiscard()) return;
+  const filter = $('filter11')?.value, query = $('find11')?.value;
   ({ data, uploads } = history.pop());
   render();
+  if (filter && $('filter11')) {
+    $('filter11').value=filter;
+    $('find11').value=query||'';
+    $('filter11').onchange();
+  }
   status('Son dəyişiklik geri alındı.');
 };
 
@@ -802,6 +1150,8 @@ $('save').onclick = async () => {
   $('save').disabled = true;
   $('logout').disabled = true;
   try {
+    if (!local && data.projects.some(p=>new URL(p.url).hostname==='local-video.invalid')) throw Error('Yerli sınaq videosunu canlı paneldə yenidən yükləyin.');
+    if(!local) await fillYouTube(data.projects);
     if (local) {
       await draftStorage('readwrite', { data, uploads });
       try {
@@ -838,6 +1188,7 @@ $('save').onclick = async () => {
 };
 
 $('export').onclick = () => {
+  if(data.projects.some(p=>p.url.startsWith('https://local-video.invalid/')))status('Ehtiyat nüsxə video fayllarını saxlamır. Orijinalları ayrıca saxlayın.');
   const link = el('a');
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify({ data, uploads }, null, 2)], {
@@ -861,6 +1212,7 @@ $('import').onchange = async () => {
   try {
     if (file.size > 16_000_000) throw Error('Backup faylı çox böyükdür.');
     const draft = checkedDraft(JSON.parse(await file.text()));
+    if(!local) await fillYouTube(draft.data.projects);
     checkpoint();
     ({ data, uploads } = draft);
     render();
@@ -872,50 +1224,6 @@ $('import').onchange = async () => {
     $('logout').disabled = false;
   }
 };
-
-function renderFeatured(list) {
-  const projects = data.projects.filter(project => project.published);
-  const ids = data.settings.featuredIds ?? projects.filter(project => project.featured).slice(0, 3).map(project => project.id);
-  list.append(el('p', 'Layihələri seç və sırasını təyin et. Yuxarıdakı əsas video ayrıca idarə olunur.'));
-  const form = el('form');
-  form.className = 'featured-editor';
-  const selectors = Array.from({ length: 3 }, (_, index) => {
-    const row = el('label', (index + 1) + '-ci layihə');
-    const select = el('select');
-    row.append(select);
-    select.add(new Option('Boş', ''));
-    for (const project of projects) select.add(new Option(title(project), project.id));
-    select.value = ids[index] || '';
-    const cover = el('img');
-    cover.alt = '';
-    const update = () => {
-      const project = projects.find(item => item.id === select.value);
-      cover.hidden = !project?.cover;
-      showImage(cover, project?.cover || '');
-    };
-    select.onchange = update;
-    update();
-    form.append(row, cover);
-    return select;
-  });
-  const submit = el('button', 'Seçimi hazırla');
-  submit.type = 'submit';
-  form.append(submit);
-  form.onsubmit = event => {
-    event.preventDefault();
-    const picked = selectors.map(select => select.value).filter(Boolean);
-    if (new Set(picked).size !== picked.length) {
-      status('Eyni layihəni bir dəfə seç.');
-      return;
-    }
-    checkpoint();
-    data.settings.featuredIds = picked;
-    data.projects.forEach(project => { project.featured = picked.includes(project.id); });
-    status('Sıra hazırlandı. Yayımlamaq üçün yuxarıdakı düyməni bas.');
-    render();
-  };
-  list.append(form);
-}
 
 async function renderStats(list) {
   const panel = el('div');
@@ -957,56 +1265,18 @@ async function renderStats(list) {
   }
 }
 
-function renderInbox(list) {
-  const states = { pending: 'Gözləyən', published: 'Yayımlanan', hidden: 'Gizlədilən' };
-  const field = el('label', 'Rəy statusu');
-  const select = el('select');
-  for (const [key, label] of Object.entries(states)) select.add(new Option(label, key));
-  field.append(select);
-  const panel = el('div');
-  panel.setAttribute('aria-live', 'polite');
-  list.append(field, panel);
-  let request = 0;
-  async function load() {
-    const sequence = ++request;
-    const state = select.value;
-    panel.replaceChildren(el('p', 'Rəylər yüklənir…'));
-    try {
-      const { reviews } = await call('GET', undefined, { dashboard: 'reviews', state });
-      if (sequence !== request) return;
-      panel.replaceChildren();
-      if (!reviews.length) panel.append(el('p', 'Bu statusda rəy yoxdur.'));
-      for (const review of reviews) {
-        const record = el('article', undefined, 'record review-record');
-        const actions = el('div');
-        for (const [next, label] of Object.entries({ published: 'Yayımla', hidden: 'Gizlət', delete: 'Sil' })) {
-          if (next === state) continue;
-          actions.append(btn(label, async () => {
-            if (next === 'delete' && !confirm('Bu rəy birdəfəlik silinsin?')) return;
-            record.inert = true;
-            try {
-              await call('POST', JSON.stringify({ id: review.id, from: state, to: next }), { dashboard: 'reviews' });
-              status(next === 'delete' ? 'Rəy silindi.' : 'Rəyin statusu dəyişdi.');
-              await load();
-            } catch (error) {
-              status(error.message);
-              record.inert = false;
-            }
-          }));
-        }
-        const date = new Intl.DateTimeFormat('az-AZ', { timeZone: 'Asia/Baku', dateStyle: 'medium' });
-        record.append(el('strong', review.name), el('small', date.format(new Date(review.date))), el('p', review.text), actions);
-        panel.append(record);
-      }
-    } catch (error) {
-      if (sequence === request) panel.replaceChildren(el('p', error.message));
-    }
-  }
-  select.onchange = load;
-  load();
-}
-
 let siteLabelDefaults;
+const pagePairs = {
+  home:['Ana səhifə','Главная'],portfolio:['Portfolio','Портфолио'],music:['Musiqi klipləri','Клипы'],
+  shorts:['Qısa videolar','Короткие видео'],gallery:['Foto qalereya','Фотогалерея'],services:['Xidmətlər','Услуги'],
+  equipment:['Avadanlıqlar','Оборудование'],studio:['Post-production & AI','Постпродакшн и AI'],
+  bts:['Backstage / BTS','Backstage / BTS'],about:['Haqqımda','Обо мне'],booking:['Sifariş','Заказать'],
+  contact:['Əlaqə','Контакты'],reviews:['Rəylər','Отзывы'],search:['Axtarış','Поиск'],privacy:['Məxfilik','Конфиденциальность'],
+};
+const fallbackSiteLabels = {
+  menu: Object.fromEntries(Object.entries(pagePairs).map(([key,[az,ru]])=>[key,{az,ru}])),
+  titles: Object.fromEntries(Object.entries(pagePairs).map(([key,[az,ru]])=>[key,{az,ru}])),
+};
 
 async function renderSiteCopy(list) {
   const container = el('div');
@@ -1014,9 +1284,15 @@ async function renderSiteCopy(list) {
   list.append(container);
   try {
     if (!siteLabelDefaults) {
-      const response = await fetch(new URL('data/site-labels.json', base));
-      if (!response.ok) throw Error('Bölmə adları yüklənmədi. Səhifəni yenilə.');
-      siteLabelDefaults = await response.json();
+      const response = await fetch(new URL('data/site-labels.json', base)).catch(() => null);
+      // The generator writes data/site-labels.json; without it the panel uses
+      // the site's built-in names so this tab still works.
+      siteLabelDefaults = response?.ok ? await response.json() : structuredClone(fallbackSiteLabels);
+      for (const scope of ['menu','titles']) {
+        siteLabelDefaults[scope] ??= {};
+        siteLabelDefaults[scope].music ??= musicLabel;
+        for (const key of droppedPages) delete siteLabelDefaults[scope][key];
+      }
     }
     if (tab !== 'siteCopy' || !container.isConnected) return;
     const current = data.settings.copy ?? {};
@@ -1036,13 +1312,15 @@ async function renderSiteCopy(list) {
       panel.open = scope === 'menu';
       panel.append(el('summary', scopedNames[scope]));
       for (const [key, defaults] of Object.entries(groups)) {
+        if(['mapTitle','selected','allProjects'].includes(key))continue;
         const row = el('fieldset');
-        row.append(el('legend', key === 'home' ? 'Ana səhifənin brauzer başlığı' : defaults.az));
+        const labels11={heroClips:'Girişdə klip düyməsi',heroBook:'Girişdə tarix düyməsi',headerWhatsapp:'Yuxarı WhatsApp düyməsi',brandName:'Loqoda ad',brandSuffix:'Loqoda ikinci sətir',footerBrand:'Aşağı loqo',home:'Ana səhifənin brauzer başlığı',heroEyebrow:'Girişdə peşə adı',studioTitle:'Avadanlıq başlığı',studioHint:'Kataloq başlığının yanındakı yazı'};
+        row.append(el('legend', labels11[key] || defaults.az));
         const labels = {};
         for (const language of ['az', 'ru']) {
           const input = el('input');
           input.type = 'text';
-          input.maxLength = 72;
+          input.maxLength = key==='studioHint'?200:72;
           input.placeholder = defaults[language];
           input.value = current[scope]?.[key]?.[language] ?? '';
           input.lang = language;
@@ -1091,4 +1369,252 @@ async function renderSiteCopy(list) {
   } catch (error) {
     container.replaceChildren(el('p', error.message));
   }
+}
+
+function renderDesign(list) {
+  const defaults = { accentColor: '#cda66d', backgroundColor: '#090a0b', entranceMotion: 'fade' };
+  const form = el('form', undefined, 'design-editor');
+  const preview = el('div', undefined, 'design-preview');
+  const sample = el('div');
+  sample.append(
+    el('strong', data.settings.heroTitle.az || 'AHADALIFILMS'),
+    el('span', 'Portfolio'),
+  );
+  preview.append(sample);
+  const warning = el('small');
+  warning.setAttribute('role', 'status');
+  const inputs = {};
+  const codes = {};
+  const motion = el('select');
+  motion.name = 'entranceMotion';
+  for (const [value, label] of Object.entries(entranceMotions))
+    motion.add(new Option(label, value));
+  const editor = { dirty: false, dispose: [], loading: 0 };
+  editing = editor;
+
+  function luminance(hex) {
+    const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
+      const n = parseInt(pair, 16) / 255;
+      return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function refresh() {
+    const accent = inputs.accentColor.value;
+    const bg = inputs.backgroundColor.value;
+    preview.style.backgroundColor = bg;
+    preview.style.setProperty('--sample-accent', accent);
+    const dark = luminance(bg) + 0.05;
+    warning.textContent = (luminance(accent) + 0.05) / dark < 4.5 || 1 / dark < 4.5
+      ? 'Mətn çətin oxuna bilər. Daha tünd fon və ya daha açıq vurğu rəngi seçin.'
+      : '';
+  }
+  function play() {
+    sample.getAnimations().forEach(animation => animation.cancel());
+    if (motion.value === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = motion.value === 'slide' ? 'translateY(18px)' : 'none';
+    sample.animate([{ opacity: 0, transform: start }, { opacity: 1, transform: 'none' }],
+      { duration: 550, easing: 'ease-out' });
+  }
+  const labels = { accentColor: 'Vurğu rəngi', backgroundColor: 'Səhifənin fon rəngi' };
+  for (const [key, label] of Object.entries(labels)) {
+    const color = el('input');
+    color.type = 'color';
+    color.name = key;
+    const code = el('input');
+    code.type = 'text';
+    code.required = true;
+    code.pattern = '#[0-9a-fA-F]{6}';
+    code.maxLength = 7;
+    code.title = 'Məsələn, #cda66d';
+    code.setAttribute('aria-label', label + ' (HEX)');
+    color.oninput = () => { code.value = color.value; refresh(); };
+    code.oninput = () => {
+      if (code.validity.valid) { color.value = code.value; refresh(); }
+    };
+    inputs[key] = color;
+    codes[key] = code;
+    const pair = el('div', undefined, 'design-color');
+    pair.append(labelInput(label, color), code);
+    form.append(pair);
+  }
+  function load(settings) {
+    for (const [key, input] of Object.entries(inputs)) {
+      codes[key].value = input.value = settings[key] ?? defaults[key];
+    }
+    motion.value = settings.entranceMotion ?? defaults.entranceMotion;
+    refresh();
+    play();
+  }
+  motion.onchange = play;
+  const reset = btn('İlkin dizaynı bərpa et', () => {
+    editor.dirty = true;
+    load(defaults);
+  });
+  const apply = el('button', 'Dəyişiklikləri hazırla', 'gold');
+  apply.type = 'submit';
+  const actions = el('div', undefined, 'editor-actions');
+  actions.append(apply, reset, btn('Ləğv et', render));
+  form.append(labelInput('Giriş animasiyası', motion), btn('Animasiyanı sına', play),
+    preview, warning, actions);
+  list.append(form);
+  load(data.settings);
+  form.oninput = () => { editor.dirty = true; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const settings = { ...data.settings, ...Object.fromEntries(new FormData(form)) };
+    const next = { ...data, settings };
+    try {
+      validateContent(next);
+      checkpoint();
+      data = next;
+      render();
+      status(local ? 'Dizayn hazırdır. «Bu brauzerdə saxla» düyməsini basın.'
+        : 'Dizayn hazırdır. «Yadda saxla və yayımla» düyməsini basın.');
+    } catch (error) {
+      status(error.message);
+    }
+  };
+}
+
+function panelName(key){
+ const custom=data.settings.adminNames?.[key];
+ if((key==='projects' && custom==='Portfolio / media') || (key==='gallery' && custom==='Foto qalereya'))return tabs[key];
+ return custom || tabs[key];
+}
+function imageSource11(path){
+ if (/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\//i.test(path))
+   return local ? '' : '/.netlify/functions/yandex?url='+encodeURIComponent(path);
+ return new URL(path,base).href;
+}
+function editNames11(list){
+ const form=el('form',undefined,'site-copy-editor');
+ const editor=editing={dirty:false,loading:0,dispose:[]};
+ const inputs={};
+ list.append(el('p','Bu adlar yalnız idarəetmə panelində görünür. Saytdakı adlar üçün “Bölmə adları və menyu” bölməsini açın. Boş saxlasanız, ilkin ad bərpa olunur.'),form);
+ for(const [k,label] of Object.entries(tabs)){
+  const input=inputs[k]=el('input');input.placeholder=label;input.maxLength=48;
+  input.value=data.settings.adminNames?.[k]||'';
+  form.append(labelInput(label,input));
+ }
+ form.oninput=()=>editor.dirty=true;
+ const apply=el('button','Adları hazırla','gold');apply.type='submit';
+ form.append(apply,btn('İlkin adlar',()=>{for(const i of Object.values(inputs))i.value='';editor.dirty=true}));
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const names=Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value.trim()]).filter(([,v])=>v));
+  if(new Set(Object.keys(tabs).map(k=>(names[k]||tabs[k]).toLocaleLowerCase('az'))).size!==Object.keys(tabs).length)return status('İki panelə eyni ad verməyin.');
+  const next={...data,settings:{...data.settings,adminNames:names}};
+  try{validateContent(next);checkpoint();data=next;render();status('Panel adları hazırdır. Dəyişiklikləri yadda saxlayın.')}catch(error){status(error.message)}
+ };
+}
+// Page keys → [panel label, default banner/card art]. Every default exists in assets/.
+const coversMap11={
+ home:['Ana səhifə','assets/production.webp'],portfolio:['Portfolio','assets/scenes/portfolio.webp'],
+ music:[musicLabel.az,'assets/scenes/music.webp'],shorts:['Qısa videolar','assets/scenes/shorts.webp'],
+ bts:['Backstage / BTS','assets/scenes/bts.webp'],
+ gallery:['Foto qalereya','assets/scenes/photo-service.webp'],services:['Xidmətlər','assets/scenes/services.webp'],
+ equipment:['Avadanlıqlar','assets/equipment/studio-room.webp'],studio:['Post-production & AI','assets/scenes/studio.webp'],
+ about:['Haqqımda · ayrıca fon','P'],booking:['Sifariş','assets/scenes/booking.webp'],contact:['Əlaqə','assets/scenes/contact.webp'],
+ reviews:['Rəylər','assets/scenes/reviews.webp'],search:['Axtarış',''],privacy:['Məxfilik','']
+};
+
+const wallDefaults14={"home":"assets/scenes/studio.webp","about":"assets/scenes/contact.webp","portfolio":"assets/scenes/portfolio.webp","music":"assets/scenes/music.webp","studio":"assets/scenes/studio.webp","equipment":"assets/equipment/studio-room.webp","contact":"assets/scenes/contact.webp","booking":"assets/scenes/booking.webp","search":"assets/scenes/portfolio.webp","reviews":"assets/scenes/reviews.webp","privacy":"assets/scenes/contact.webp","bts":"assets/scenes/bts.webp","gallery":"assets/scenes/photo-service.webp","shorts":"assets/scenes/shorts.webp","services":"assets/scenes/services.webp"};
+let currentCover11='wall-equipment';
+function covers11(list){
+ const pick=el('select');
+ const wallpaper=el('optgroup'),banner=el('optgroup');
+ wallpaper.label='Tam səhifə fonları';
+ banner.label='Üst bannerlər və kart şəkilləri';
+ for(const [key,[label]] of Object.entries(coversMap11)){
+  const name=key==='about'?'Haqqımda':label;
+  wallpaper.append(new Option('Fon · '+(key==='home'?'Ana səhifənin aşağı hissəsi':name),'wall-'+key));
+  banner.append(new Option('Örtük · '+name,key));
+ }
+ pick.append(wallpaper,banner);
+ pick.value=currentCover11;
+ const isWall=currentCover11.startsWith('wall-');
+ const page=isWall?currentCover11.slice(5):currentCover11;
+ const [name,im]=coversMap11[page];
+ const label=pick.selectedOptions[0].textContent;
+ const fallback=isWall?wallDefaults14[page]:im==='P'?data.settings.portrait:im;
+ const form=el('form',undefined,'design-editor');
+ const apply=el('button','Fonu hazırla','gold');apply.type='submit';
+ const editor=editing={target:{picture:data.settings.backgrounds?.[currentCover11]||''},pending:{},loading:0,dispose:[],dirty:false,apply};
+ pick.onchange=()=>{if(editor.loading||!confirmDiscard()){pick.value=currentCover11;return}currentCover11=pick.value;render()};
+ list.append(labelInput('Şəklin yerini seçin',pick),el('p',isWall?'Şəkil bütün səhifənin fonunda görünəcək. Üst banner və portret dəyişməyəcək. Üfüqi şəkil seçin.':'Bu seçim üst banneri və bölmənin kartını dəyişir. Haqqımda portreti ayrıca saxlanılır.'),form);
+ imageField(form,editor,'picture',label);
+ const preview=form.querySelector('img');
+ if(!editor.target.picture)showImage(preview,fallback);
+ form.oninput=()=>editor.dirty=true;
+ function commit(path){
+  if(editor.loading)return;
+  if(path&&!isImage(path))return status('Şəklin tam HTTPS linkini daxil edin.');
+  const backgrounds={...data.settings.backgrounds};
+  if(path)backgrounds[currentCover11]=path;else delete backgrounds[currentCover11];
+  const next={...data,settings:{...data.settings,backgrounds}};
+  try{
+   const images=usedUploads(next,{...uploads,...editor.pending});validateContent(next);validateUploads(next,images);
+   checkpoint();data=next;uploads=images;render();status('Fon hazırdır. Yuxarıdakı saxlama düyməsini basın.');
+  }catch(error){status(error.message)}
+ }
+ form.append(apply,btn('İlkin fonu bərpa et',()=>commit('')),btn('Ləğv et',render));
+ form.onsubmit=e=>{e.preventDefault();commit(editor.target.picture)};
+}
+function tools11(list){
+ const bar=el('div',undefined,'tools11'),find=el('input'),filter=el('select'),counter=el('small');
+ find.id='find11';find.type='search';find.placeholder='Ad, mətn və ya link üzrə axtar';find.setAttribute('aria-label','Axtarış');
+ filter.id='filter11';filter.setAttribute('aria-label','Filtr');
+ const options={all:'Hamısı',published:'Aktiv',draft:'Qaralamalar'};
+ if(tab==='projects'){
+  for (const [key, label] of Object.entries(destinations15)) options[key]=label.az;
+  options.missing='Adı çatışmayan kliplər';
+ }
+ for(const [k,v] of Object.entries(options))filter.add(new Option(v,k));
+ bar.append(find,filter);list.append(bar,counter);
+ const shortcut = btn('', () => $('add').click());
+ if(tab==='projects'){
+  shortcut.className='video-add';
+  shortcut.hidden=true;
+  bar.append(shortcut);
+  list.append(el('small','Bölməni seçin və “Video əlavə et” düyməsinə basın. YouTube, TikTok, Instagram, MP4 və açıq Yandex Disk fayl linkləri dəstəklənir. Sıranı oxlarla və ya nömrə yazıb “Yerini dəyiş” ilə, bölməni “Köçür” ilə dəyişin.'));
+ }
+
+ function run(){
+  const q=find.value.toLocaleLowerCase('az').trim(),mode=filter.value;let n=0;
+  if(tab==='projects'){
+    shortcut.hidden=!Object.hasOwn(destinations15,mode);
+    shortcut.textContent=shortcut.hidden?'':'+ Video əlavə et · '+destinations15[mode].az;
+  }
+  for(const row of list.querySelectorAll('[data-row]')){
+   const r=data[tab][row.dataset.row];
+   const show=(mode==='all'||(mode==='draft'&&!r.published)||(mode==='published'&&r.published)||mode===(r.section??(tab==='gallery'?'gallery':null))||(tab==='projects'&&r.alsoIn?.includes(mode))||(mode==='missing'&&(!r.title?.az?.trim() || /^YouTube klipi \d+$/i.test(r.title?.az))))&&(!q||JSON.stringify(r).toLocaleLowerCase('az').includes(q));
+   row.hidden=!show;if(show)n++;
+  }
+  counter.textContent=n+' / '+data[tab].length+' qeyd';
+ }
+ find.oninput=filter.onchange=run;return run;
+}
+function batchPhotos11(list){
+ const file=el('input');file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';
+ list.append(labelInput('Bir neçə foto əlavə et · ən çox 12 şəkil, əvvəlcə qaralama kimi',file));
+ file.onchange=async()=>{
+  const files=Array.from(file.files);file.value='';
+  if(!files.length||!confirmDiscard())return;
+  if(files.length+Object.keys(uploads).length>12)return status('Əvvəlcə mövcud şəkilləri saxlayın. Bir dəfəyə 12 şəkil qəbul edilir.');
+  $('studio').inert=true;
+  try{
+   const images={...uploads}, gallery=[...data.gallery];
+   for(const [i,f] of files.entries()){
+    status((i+1)+' / '+files.length+' · '+f.name);
+    if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>20*1024*1024)throw Error(f.name+' üçün 20 MB-dək JPG, PNG və ya WebP seçin.');
+    const b=await createImageBitmap(f),path='assets/uploads/'+crypto.randomUUID()+'.webp';
+    try{if(b.width*b.height>40000000)throw Error('40 meqapikseldən kiçik şəkil seçin.');images[path]=cropImage(b,'auto',50,50)}finally{b.close()}
+    gallery.push({id:crypto.randomUUID(),image:path,title:{az:f.name.replace(/\.[^.]+$/,''),ru:''},description:{az:'',ru:''},published:false});
+   }
+   const next={...data,gallery};validateContent(next);validateUploads(next,images);
+   if(new TextEncoder().encode(JSON.stringify({data:next,uploads:images,revision})).length>MAX_REQUEST_BYTES)throw Error('Şəkilləri daha kiçik qruplarla əlavə edin.');
+   checkpoint();data=next;uploads=images;render();status('Fotolar hazırdır. Redaktə düyməsi ilə adları yoxlayıb “Qalereyada göstər” seçin.');
+  }catch(e){status(e.message)}finally{$('studio').inert=false}
+ };
 }

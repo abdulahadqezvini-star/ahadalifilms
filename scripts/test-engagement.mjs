@@ -82,4 +82,16 @@ assert.equal((await dashboard('reviews', { id: item.id, from: 'published', to: '
 assert.deepEqual(await rows(await engagement('reviews')), []);
 assert.equal((await dashboard('reviews', { id: item.id, from: 'hidden', to: 'delete' })).status, 200);
 assert.deepEqual(await rows(await dashboard('reviews&state=hidden')), []);
-console.log('Engagement tests passed: private moderation, publishing, hiding, deletion and deduplicated traffic.');
+
+// A comment for one project is moderated like a review but never shows on the site-wide list.
+const projectId = '_UyseScmQWY';
+const commentOn = (ip, body) => publicHandler(request('engagement?reviews=1', body), { ...context, ip });
+assert.equal((await commentOn('p0', { name: 'Test', text: 'Layihə üçün sınaq şərhi.', projectId: 'yoxdur' })).status, 400);
+assert.equal((await commentOn('p1', { name: 'Test', text: 'Layihə üçün sınaq şərhi.', projectId })).status, 202);
+const [comment] = await rows(await dashboard('reviews&scope=project'));
+assert.equal(comment.projectId, projectId);
+assert.equal((await dashboard('reviews', { id: comment.id, from: 'pending', to: 'published' })).status, 200);
+assert.deepEqual(await rows(await engagement('reviews')), []);
+assert.equal((await rows(await publicHandler(request('engagement?reviews=1&project=' + projectId), context))).length, 1);
+assert.equal((await dashboard('reviews', { id: comment.id, from: 'published', to: 'delete' })).status, 200);
+console.log('Engagement tests passed: private moderation, publishing, hiding, deletion, project comments and deduplicated traffic.');

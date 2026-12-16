@@ -49,14 +49,18 @@ Admin paneli server konfiqurasiyası olmadan yayımlaya bilməz; heç bir defaul
 
 ## 3. Admin istifadəsi
 
-- Portfolio / media → Əlavə et → platforma seç → tam HTTPS video və ya şəkil linki → format 16:9 / 9:16 / 1:1 / 4:5 → AZ/RU başlıq, açıqlama, kateqoriya → öz örtüyünü linklə və ya fayl seçərək əlavə et.
-- Yüklənən JPG, PNG, WebP şəkli WebP-yə çevrilir, kəsmə nisbəti və mərkəz seçilə bilir. Giriş limiti 20 MiB və 40 meqapikseldir. Hazırlanan WebP-nin ən uzun tərəfi 1280 piksel, brauzerdən göndərilən şəkil təxminən 487 KB-a qədərdir. Server faylı açıb yenidən WebP kimi kodlayır. Bir sorğu maksimum 4.5 MB və 12 şəkil daşıya bilər.
-- Yeni TikTok və Instagram üçün qısa yönləndirmə linki deyil, tam paylaşım linki tələb olunur. YouTube video ID linkdən çıxarılır. Instagram üçün lokal video yoxdursa orijinal link göstərilir. MP4 birbaşa HTTPS media URL tələb edir; MP4 faylları repository-yə ayrıca əlavə olunur.
-- Mövcud video ID-ləri, cover faylları və Instagram MP4-lər data/content.json-da saxlanılır. İki yerli Instagram videosu orijinal şəkildə saxlanıb. Üçüncüsü orijinal platformaya keçid verir.
-- Qaralama, aktiv/gizli, sıralama, silmə, ana səhifədə seçilmə, AZ/RU, avadanlıq, proqramlar, rəylər, FAQ, Before/After, məşğul tarixlər, sosial ünvanlar, ana səhifə mətni və portret idarə olunur.
-- Yayımdan əvvəl **Dəyişiklikləri hazırla**, sonra **Yadda saxla və yayımla**. Redaktə formundakı dəyişiklik öz-özünə yayımlanmır. Backup JSON hazırkı məlumatları və göndərilməmiş şəkilləri əhatə edir. Əvvəldən dərc olunmuş media fayllarının nüsxəsi repository-də saxlanılır. GitHub tarixçəsində server versiyaları görünür.
-- Rəylər, BTS, Before/After boşdur: real material əlavə edin; uydurma məzmun yaradılmayıb. Avadanlıq şəkilləri real fotolar təqdim olunanda admin vasitəsilə əlavə oluna bilər. Admin məlumatları açıq sayta göndərmək üçündür; şəxsi müştəri məlumatı, parol və məxfi sənəd daxil etməyin.
-- `hiddenPages` səhifəni menyu, axtarış və sitemap-dan çıxarır, müvafiq səhifələrə `noindex` əlavə edir. Səhifə birbaşa linklə açıq qalır. Qaralamalar və yalnız onlara bağlı yüklənmiş şəkillər statik build-ə daxil edilmir.
+Ətraflı təlimat: [docs/ADMIN_AZ.md](docs/ADMIN_AZ.md).
+
+- **Videolar** — bütün bölmələr üçün vahid forma: YouTube, TikTok, Instagram, birbaşa MP4/WebM və açıq Yandex Disk fayl linki. Format: Orijinal (Yandex Disk və birbaşa video faylı üçün), 16:9, 9:16, 1:1, 3:4, 4:5. Mətn rejimi: özüm yazım / paylaşımdan götür / mətn göstərmə. Örtük linklə, Yandex ilə və ya cihazdan kəsilərək əlavə olunur.
+- **+ Yandex qovluğundan əlavə et** — açıq qovluqdakı videoları toplu idxal edir (videolar Yandex-də qalır, təkrarlar ötürülür, limit 500).
+- Sıralama ↑/↓ və ya nömrə ilə **Yerini dəyiş**; **Köçür** videonu başqa bölməyə keçirir, **Geri al** qaytarır. Axtarış və filtr var.
+- Bölmələr: Portfolio (`/portfolio/`), Musiqi klipləri (`/music/`), Qısa videolar (`/shorts/`), Backstage / BTS (`/bts/`). “Toy klipləri” bölməsi yoxdur; köhnə nüsxələrdəki belə videolar açılanda Portfolio-ya keçirilir.
+- Digər tablar: Foto çəkilişlərimiz (albomlar, su nişanı), Fon və örtük şəkilləri, Bölmə adları və menyu, Saytın dizaynı (rəng, animasiya), Ziyarət statistikası və Göndərilən rəylər (Netlify Blobs, yalnız server rejimi), Avadanlıqlar, Xidmətlər, Proqramlar və AI, Müştəri rəyləri, Before / After, Sifariş təqvimi, FAQ, Sayt / sosial linklər (telefon, WhatsApp, YouTube, TikTok, Instagram), Panel adları, ehtiyat nüsxə və lokal demo.
+- “Seçilmiş layihələr” paneli yoxdur: ana səhifədəki həmin blok qəsdən çıxarılıb.
+- Bütün məlumat `js/studio-content.mjs` sxemi ilə həm brauzerdə, həm serverdə (`netlify/functions/studio.mjs`) yoxlanılır. Server funksiyaları: `studio`, `video`, `yandex`, `cover`, `youtube-meta`, `engagement` (`netlify/lib/*`).
+- Yüklənən şəkil WebP-yə çevrilir (20 MiB / 40 meqapiksel girişi, ən uzun tərəf 1280 px, sorğuda maksimum 4.5 MB və 12 şəkil). Cihazdan MP4 fayl başına 18 MiB-dir.
+- Yayımdan əvvəl **Dəyişiklikləri hazırla**, sonra **Yadda saxla və yayımla**. Admin məlumatları açıq sayt üçündür; şəxsi müştəri məlumatı, parol və məxfi sənəd daxil etməyin.
+- `hiddenPages` səhifəni menyu, axtarış və sitemap-dan çıxarır, müvafiq səhifələrə `noindex` əlavə edir. Qaralamalar statik build-ə daxil edilmir.
 
 ## 4. Sadə Netlify Drag & Drop
 
@@ -69,7 +73,7 @@ Statik variant üçün build-dən sonra `dist/` qovluğu istifadə olunur. Bu va
 ## 6. Testlər
 
 - `python scripts/test.py` ilə lokal HTML keçidlərini, ID-ləri, AZ/RU tərcümə istinadlarını, sitemap və CSP hash-lərini yoxlayın.
-- `npm ci` və `node scripts/test-studio.mjs` ilə server testini işə salın. Test GitHub sorğularını lokal cavablarla əvəz edir.
+- `npm ci`, sonra build və `for f in tests/*.mjs scripts/test-*.mjs; do node "$f"; done` ilə admin, sxem və server funksiyalarının testlərini işə salın. Testlər GitHub, Yandex, sosial platforma və Netlify Blobs sorğularını lokal cavablarla əvəz edir.
 - `netlify build --offline` ilə yerli build və funksiya paketini yaradın. Bu komanda deploy başlatmır.
 - Chromium, Lighthouse, xarici pleyerlər və Netlify üzrə sınaq nəticələri `TEST_RESULTS.md` faylındadır.
 - GA4 boş olduqda analitika söndürülür. ID qurulduqda skript ziyarətçi razılığından sonra yüklənir.

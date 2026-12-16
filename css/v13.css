@@ -109,3 +109,9 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.shelf-object .gear-visual,.service-scene>img{transition:transform .35s ease}.shelf-object:hover .gear-visual{transform:perspective(700px) rotateY(-5deg) translateY(-3px)}.service-scene:hover>img{transform:scale(1.04)}}
 .social-cover-host>a.player-original-link{height:auto;width:auto}
 .social-cover-host>button.tiktok-inline-close{width:44px;height:44px;inset:7px 7px auto auto}
+
+/* 3:4 and Original (auto) formats: auto starts from a placeholder and takes the file's own size (site.js). */
+.ratio-3-4{aspect-ratio:3/4!important}
+.ratio-auto{aspect-ratio:var(--card-aspect,16/9)!important}
+.short-cover.ratio-auto{aspect-ratio:var(--card-aspect,9/16)!important}
+.ratio-auto img{object-fit:cover}

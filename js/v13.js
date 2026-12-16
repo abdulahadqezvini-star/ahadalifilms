@@ -85,9 +85,10 @@
     const grid = make('div', undefined, 'calendar-grid');
     calendar.append(header, grid);
     function draw() {
-      const monthName = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avqust','sentyabr','oktyabr','noyabr','dekabr'][date.getMonth()];
-      label.textContent = lang === 'az' ? monthName + ' ' + date.getFullYear() :
-        date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+      label.textContent = date.toLocaleDateString(locale, {
+        month: 'long',
+        year: 'numeric',
+      });
       const weekdays = tr('BE,ÇA,Ç,CA,C,Ş,B', 'Пн,Вт,Ср,Чт,Пт,Сб,Вс').split(
         ',',
       );
@@ -206,16 +207,16 @@ const pictureDialog = document.querySelector('.picture-dialog');
 if (pictureDialog && typeof pictureDialog.showModal === 'function') {
   let opener;
   document.addEventListener('click', event => {
-    const item = event.target.closest('.shelf-object,.gallery-photo');
+    // Gallery photos use the full-screen viewer below; this dialog serves the equipment shelf.
+    const item = event.target.closest('.shelf-object');
     if (!item || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const source = item.querySelector('img');
     if (!source || pictureDialog.open) return;
     event.preventDefault();
+    opener = item;
     const name = item.querySelector('strong').textContent;
     const image = pictureDialog.querySelector('img');
-    opener = item;
-    image.src = item.classList.contains('gallery-photo') ? item.href :
-      item.dataset.photo || source.currentSrc || source.src;
+    image.src = source.currentSrc || source.src;
     image.alt = name;
     pictureDialog.querySelector('h2').textContent = name;
     pictureDialog.setAttribute('aria-label',name);
@@ -224,7 +225,212 @@ if (pictureDialog && typeof pictureDialog.showModal === 'function') {
   });
   pictureDialog.querySelector('button').addEventListener('click', () => pictureDialog.close());
   pictureDialog.addEventListener('close', () => {
+    if (pictureDialog.classList.contains('viewer18')) return;
     pictureDialog.querySelector('img').removeAttribute('src');
     opener?.focus({ preventScroll: true });
   });
 }
+
+// Photo gallery: album filter, masonry order, full-screen viewer with zoom/swipe and optional watermark.
+(() => {
+  const grid = document.querySelector('.photo-grid');
+  const dialog = document.querySelector('.picture-dialog');
+  if (!grid || !dialog) return;
+  const lang = document.documentElement.lang === 'ru';
+  const tr = (az, ru) => lang ? ru : az;
+  const all = Array.from(grid.querySelectorAll('.gallery-photo'));
+  const albums = Array.from(new Set(all.map(photo => photo.dataset.album).filter(Boolean)));
+  let visible = all;
+  const button = (text, name, action) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.setAttribute('aria-label', name);
+    b.onclick = action;
+    return b;
+  };
+  if (albums.length) {
+    const bar = document.createElement('div');
+    bar.className = 'albums18';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', tr('Albomlar','Альбомы'));
+    for (const album of [null, ...albums]) {
+      const name = album ?? tr('Hamısı','Все');
+      const count = album ? all.filter(p => p.dataset.album === album).length : all.length;
+      const control = button(name, name + ' · ' + count, () => {
+        for (const b of bar.children) b.setAttribute('aria-pressed', String(b === control));
+        visible = all.filter(p => {
+          p.hidden = !!album && p.dataset.album !== album;
+          return !p.hidden;
+        });
+      });
+      const badge = document.createElement('span');
+      badge.textContent = count;
+      control.append(badge);
+      control.setAttribute('aria-pressed', String(album === null));
+      bar.append(control);
+    }
+    grid.before(bar);
+  }
+  // A short row unit keeps the visual order aligned with the admin list.
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(entries => {
+      for (const {target, contentRect} of entries) {
+        if (contentRect.height > 0) target.style.gridRowEnd = 'span ' + (Math.ceil(contentRect.height / 4) + 5);
+      }
+    });
+    grid.classList.add('masonry18');
+    all.forEach(p => observer.observe(p));
+  }
+  for (const p of all) {
+    const thumb = p.querySelector('img');
+    const fail = () => {
+      thumb.hidden = true;
+      p.querySelector('.photo-error18').hidden = false;
+      p.classList.add('broken18');
+    };
+    thumb.addEventListener('error', fail, {once:true});
+    if (thumb.complete && !thumb.naturalWidth) fail();
+  }
+  if (typeof dialog.showModal !== 'function') return;
+  const image = dialog.querySelector('img');
+  image.referrerPolicy = 'no-referrer';
+  const title = dialog.querySelector('h2');
+  const description = dialog.querySelector('p');
+  const close = dialog.querySelector('button');
+  const node = cls => Object.assign(document.createElement('div'), {className: cls});
+  const tools = node('photo-tools18'), stage = node('photo-stage18'), caption = node('caption18');
+  const counter = node('counter18'), failure = node('failed18');
+  const stamp = Object.assign(document.createElement('span'), {className:'stamp18',textContent:'AHADALIFILMS'});
+  const retry = button(tr('Yenidən aç','Повторить'),tr('Yenidən aç','Повторить'),()=>show(current));
+  failure.append(tr('Foto yüklənmədi','Не удалось загрузить фото'), retry);
+  failure.hidden = true;
+  counter.setAttribute('aria-live','polite');
+  let current = 0, scale = 1, x = 0, y = 0;
+  const points = new Map();
+  const clamp = (n,limit) => Math.max(-limit,Math.min(n,limit));
+  const paint = () => {
+    const fit = Math.min(stage.clientWidth / (image.naturalWidth || 1),stage.clientHeight / (image.naturalHeight || 1));
+    x = clamp(x, Math.max(0,(image.naturalWidth * fit * scale - stage.clientWidth)/2));
+    y = clamp(y, Math.max(0,(image.naturalHeight * fit * scale - stage.clientHeight)/2));
+    image.style.transform = 'translate('+x+'px,'+y+'px) scale('+scale+')';
+    if (!stamp.hidden && image.naturalWidth) {
+      const insetX = (stage.clientWidth - image.naturalWidth * fit) / 2;
+      const insetY = (stage.clientHeight - image.naturalHeight * fit) / 2;
+      stamp.style.right = Math.max(0,insetX) + 12 + 'px';
+      stamp.style.bottom = Math.max(0,insetY) + 12 + 'px';
+      stamp.style.maxWidth = Math.max(60,image.naturalWidth * fit - 24) + 'px';
+    }
+    minus.disabled = scale <= 1;
+    plus.disabled = scale >= 5;
+    stage.classList.toggle('zoomed18',scale>1);
+  };
+  const zoom = value => {scale = Math.min(5,Math.max(1,value)); paint();};
+  const prev = button('←',tr('Əvvəlki foto','Предыдущее фото'),()=>show(current-1));
+  const next = button('→',tr('Növbəti foto','Следующее фото'),()=>show(current+1));
+  const minus = button('−',tr('Kiçilt','Уменьшить'),()=>zoom(scale-0.5));
+  const plus = button('+',tr('Böyüt','Увеличить'),()=>zoom(scale+0.5));
+  // Share the open photo (/gallery/#<gallery item id>) and keep its comments panel in step.
+  const shareName = tr('Paylaş', 'Поделиться');
+  const share = button('⤴', shareName, () => {
+    const photo = visible[current];
+    const url = new URL(document.querySelector('link[rel=canonical]')?.href || location.href);
+    url.hash = photo.id;
+    if (window.ahadalifilmsShare) window.ahadalifilmsShare(url.href, photo.getAttribute('aria-label'), null);
+    else window.prompt(tr('Paylaşmaq üçün linki kopyalayın', 'Скопируйте ссылку для публикации'), url.href);
+  });
+  share.classList.add('photo-share18');
+  const panel = dialog.querySelector('.photo-comments-panel');
+  const commentSection = panel?.querySelector('[data-project-id]');
+  tools.append(prev,counter,next,minus,plus,share,close);
+  stage.append(image,stamp,failure);
+  caption.append(title,description);
+  dialog.classList.add('viewer18');
+  dialog.removeAttribute('aria-labelledby');
+  dialog.append(tools,stage,caption);
+  if (panel) dialog.append(panel);
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (dialog.open && !image.hidden) paint();
+  }).observe(stage);
+  image.onload = () => { stage.removeAttribute('aria-busy'); paint(); };
+  image.onerror = () => {
+    if (!dialog.open || !image.hasAttribute('src')) return;
+    stage.removeAttribute('aria-busy');
+    image.hidden = stamp.hidden = plus.disabled = minus.disabled = true;
+    failure.hidden = false;
+  };
+  function show(i) {
+    current = (i + visible.length) % visible.length;
+    const photo = visible[current];
+    const name = photo.getAttribute('aria-label');
+    title.textContent = photo.dataset.name;
+    description.textContent = photo.dataset.detail;
+    caption.hidden = !title.textContent && !description.textContent;
+    caption.scrollTop = 0;
+    dialog.setAttribute('aria-label', name);
+    counter.textContent = (current+1)+' / '+visible.length;
+    next.disabled = prev.disabled = visible.length === 1;
+    failure.hidden = true;
+    image.hidden = false;
+    stamp.hidden = !photo.querySelector('.stamp18');
+    stage.setAttribute('aria-busy','true');
+    image.alt = name;
+    image.src = photo.href;
+    if (commentSection && commentSection.dataset.projectId !== photo.id) {
+      commentSection.dataset.projectId = photo.id;
+      const status = commentSection.querySelector('[role=status]');
+      if (status) status.textContent = '';
+      window.ahadalifilmsLoadComments?.();
+    }
+    points.clear();
+    x = y = 0;
+    zoom(1);
+    if (!dialog.open) {dialog.showModal(); close.focus();}
+    if (image.complete && image.naturalWidth) image.onload();
+  }
+  grid.addEventListener('click', e => {
+    const p = e.target.closest('.gallery-photo');
+    if (!p || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    show(visible.indexOf(p));
+  });
+  dialog.addEventListener('close',()=>{ points.clear(); visible[current]?.focus({preventScroll:true}); });
+  dialog.addEventListener('keydown', e=>{
+    if (e.target.closest('input,textarea,select,summary,.photo-comments-panel')) return;
+    if (e.key === 'ArrowLeft') prev.click();
+    if (e.key === 'ArrowRight') next.click();
+    if (e.key === '+' || e.key === '=') plus.click();
+    if (e.key === '-') minus.click();
+  });
+  stage.addEventListener('dblclick',()=>{ if (!image.hidden) zoom(scale>1 ? 1 : 2); });
+  const distance = () => {
+    const [a,b] = points.values();
+    return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+  };
+  let start, pinch;
+  stage.addEventListener('pointerdown',e=>{
+    if (e.target.closest('button') || e.button !== 0 || points.size >= 2) return;
+    stage.setPointerCapture(e.pointerId);
+    points.set(e.pointerId,e);
+    if (points.size === 1) start = scale===1 ? e : null;
+    else { start=null; pinch=scale/distance(); }
+  });
+  stage.addEventListener('pointermove',e=>{
+    const old=points.get(e.pointerId);
+    if (!old || image.hidden) return;
+    points.set(e.pointerId,e);
+    if (points.size===2) zoom(pinch * distance());
+    else if (scale>1) {x+=e.clientX-old.clientX; y+=e.clientY-old.clientY; paint();}
+  });
+  stage.addEventListener('pointercancel',e=>{points.delete(e.pointerId);start=null;});
+  stage.addEventListener('pointerup',e=>{
+    if (!points.delete(e.pointerId) || !start || scale>1) return;
+    const dx=e.clientX-start.clientX, dy=e.clientY-start.clientY;
+    start=null;
+    if (Math.abs(dx)>46 && Math.abs(dx)>1.4*Math.abs(dy)) (dx<0 ? next : prev).click();
+  });
+  // A shared or admin link such as /gallery/#<gallery item id> opens that photo.
+  let linked = null;
+  try { linked = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch {}
+  if (linked && all.includes(linked)) show(visible.indexOf(linked));
+})();

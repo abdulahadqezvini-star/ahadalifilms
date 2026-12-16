@@ -1,0 +1,30 @@
+#public-review>*{min-width:0}
+#public-review .rating18{display:flex;align-items:center;flex-wrap:wrap;gap:1px;border:0;margin:0;padding:0}
+#public-review .rating18 label{position:relative;cursor:pointer;display:grid;place-items:center;width:clamp(34px,9vw,44px);height:44px;color:#aaa29a;font-size:1.7rem}
+#public-review .rating18 input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;height:100%}
+.rating18 label:has(:checked) span,.rating18 label:has(~ label :checked) span,.rating18 input:checked+span,.stars18{color:#efbf74}
+.rating18 label:focus-within{outline:2px solid #efbf74;border-radius:5px}
+#public-review .rating18 button{min-height:44px;padding:0 .45rem;color:#d3c6b4;border:0;background:transparent;text-decoration:underline;cursor:pointer}
+#public-review select{width:100%;padding:.8rem;background:#1b191c;color:white;border:1px solid #706354;border-radius:6px}
+#public-review small{color:#cfc2ad}
+#public-reviews article{overflow-wrap:anywhere;border-radius:15px;background:rgba(25,22,21,.93);padding:clamp(1rem,3vw,1.6rem)}
+#public-reviews article header{display:flex;align-items:center;gap:.85rem;position:static;background:none;padding:0}
+#public-reviews article header img,.review-record .review-face18{width:46px;height:46px;object-fit:cover;border-radius:50%}
+#public-reviews article header strong{display:block}
+#public-reviews article header :is(time,small){display:inline-block;color:#cdbda6;font-size:.82rem;margin-right:.6rem}
+#public-reviews .answer18{border-left:2px solid #efbf74;padding-left:.95rem}
+#public-reviews .answer18 strong{color:#efbf74;font-size:.9rem}
+.stars18{letter-spacing:.14em;margin-top:.65rem}
+#tabs .count18{display:inline-block;border-radius:2em;padding:.05rem .42rem;background:#f3ca85;color:#171311;font-weight:700;margin-inline-start:.55rem}
+.review-tools18{display:flex;align-items:end;flex-wrap:wrap;gap:.55rem}
+.review-settings18{border:1px solid var(--border);border-radius:10px;padding:.8rem}
+.review-settings18 summary{cursor:pointer;color:var(--gold);font-weight:600}
+.review-settings18>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 .6rem}
+.review-record{overflow-wrap:anywhere;margin-top:1rem}
+.review-record textarea{width:100%;min-height:5rem}
+.review-record details{margin:1rem 0}
+.review-record summary{cursor:pointer;color:var(--gold)}
+
+.review-project18{display:flex;flex-wrap:wrap;gap:.3rem;align-items:baseline;margin:.35rem 0}
+.review-project18 a{color:var(--gold,#cda66d);font-weight:700}
+.review-counts18{display:block;margin:.4rem 0}

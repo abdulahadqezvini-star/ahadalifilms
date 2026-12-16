@@ -1,3 +1,4 @@
+import { isPhotoLink } from './photo18.mjs';
 export const MAX_REQUEST_BYTES = 4_500_000;
 export const MAX_IMAGE_BASE64 = 650_000;
 export const MAX_IMAGE_EDGE = 1280;
@@ -5,7 +6,32 @@ export const UPLOAD_PATH =
   /^assets\/uploads\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.webp$/;
 const projectIdPattern = /^[A-Za-z0-9_-]{1,100}$/;
 const youtubeId = /^[\w-]{11}$/;
-const sections = ['portfolio', 'music', 'shorts', 'bts'];
+const isHexColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+export const entranceMotions = Object.freeze({
+  fade: 'Tədricən görünmə',
+  slide: 'Aşağıdan sürüşmə',
+  none: 'Animasiyasız',
+});
+// AHADALIFILMS section model. 'music' (/music/) is the clip section.
+export const sections = ['portfolio', 'music', 'shorts', 'bts'];
+// Sections that may only hold videos (no photo posts).
+export const videoOnlySections = ['music'];
+// Video formats. 'auto' (Orijinal = the file's own aspect ratio) is allowed only
+// for platform 'mp4', i.e. direct video files and Yandex Disk video links.
+export const videoRatios = ['auto', '16:9', '9:16', '1:1', '3:4', '4:5'];
+// Optional project.alsoIn: extra sections where the same video is ALSO listed
+// (its own page, id and comments stay in project.section). Absent = [].
+export function projectSections(item) {
+  return [item.section, ...(Array.isArray(item.alsoIn) ? item.alsoIn : [])];
+}
+function validAlsoIn(item) {
+  if (item.alsoIn === undefined) return true;
+  return Array.isArray(item.alsoIn) &&
+    item.alsoIn.length < sections.length &&
+    new Set(item.alsoIn).size === item.alsoIn.length &&
+    item.alsoIn.every(key => typeof key === 'string' && sections.includes(key) && key !== item.section) &&
+    (item.alsoIn.length === 0 || (item.platform !== 'image' && !isPhotoSource(item.platform, item.url)));
+}
 const hideablePages = [
   ...sections,
   'services',
@@ -81,19 +107,38 @@ export function projectMediaId(platform, value) {
   }
   if (
     platform === 'instagram' &&
-    ['www.instagram.com', 'instagram.com'].includes(url.hostname)
+    ['www.instagram.com', 'instagram.com', 'm.instagram.com'].includes(url.hostname)
   ) {
     return (
-      url.pathname.match(/^\/(?:reel|reels|p|tv)\/([\w-]{1,100})\/?$/)?.[1] ??
+      url.pathname.match(/^\/(?:[\w.]+\/)?(?:reel|reels|p|tv)\/([\w-]{1,100})\/?$/)?.[1] ??
       null
     );
   }
   return null;
 }
 
+export function isDiskVideo(value) {
+  if(typeof value!=='string'||value.length>=2000)return false;
+  const match=value.match(/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=([^#&]+))?$/i);
+  if(!match)return false;
+  if(!match[2])return true;
+  try{
+    const path=decodeURIComponent(match[2].replace(/\+/g,' '));
+    return match[1]==='d' && /^\//.test(path) && !/[\x00-\x1f\x7f\\]/.test(path)
+      && path.slice(1).split('/').every(x=>x && x!=='.' && x!=='..')
+      && /\.(mp4|webm|m4v)$/i.test(path);
+  }catch{return false}
+}
+function validDiskShare(value) {
+  const url=httpsUrl(value);
+  if(!url || !/^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)$/i.test(url.hostname))return true;
+  if(!isDiskVideo(value))
+    throw Error('Yandex Disk üçün tək faylın açıq linkini seçin. Toplu əlavə üçün “Yandex qovluğundan əlavə et” düyməsini seçin.');
+  return true;
+}
 function isAsset(value, extensions) {
   if (value === '') return true;
-  if (httpsUrl(value)) return true;
+  if (httpsUrl(value)) return validDiskShare(value);
   if (typeof value !== 'string') return false;
   if (value.startsWith('assets/uploads/'))
     return extensions.includes('webp') && UPLOAD_PATH.test(value);
@@ -102,7 +147,19 @@ function isAsset(value, extensions) {
 }
 export const isImage = (value) =>
   isAsset(value, ['webp', 'jpg', 'jpeg', 'png', 'svg']);
-export const isVideo = (value) => isAsset(value, ['mp4']);
+export const isVideo = (value) => {
+  if (value === '') return true;
+  // Clean MP4 copies that already ship with the site (assets/instagram/*.mp4 …).
+  if (typeof value === 'string' && !value.startsWith('assets/uploads/') &&
+      /^assets\/(?:[\w-]+\/)*[\w.-]+\.(?:mp4|webm|m4v)$/i.test(value) && !value.includes('..'))
+    return true;
+  const url = httpsUrl(value);
+  if (!url) return false;
+  if (/^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)$/i.test(url.hostname))
+    return validDiskShare(value);
+  return /\.(?:mp4|webm|m4v)$/i.test(url.pathname) ||
+    (url.pathname === '/.netlify/functions/video' && /\.mp4$/i.test(url.searchParams.get('id') || ''));
+};
 
 function onlyKeys(value, allowed) {
   return Object.keys(value).every((key) => allowed.includes(key));
@@ -113,8 +170,9 @@ function siteCopy(value) {
     Object.values(value).every(group =>
       record(group) && Object.keys(group).length <= 40 &&
       Object.entries(group).every(([key, text]) =>
-        /^[a-zA-Z][a-zA-Z0-9]{0,35}$/.test(key) && pair(text) &&
-        Object.values(text).every(label => label.length <= 72 && !/[<>\r\n]/u.test(label))
+        /^[a-zA-Z][a-zA-Z0-9]{0,35}$/.test(key) &&
+        pair(text) &&
+        Object.values(text).every(label => label.length <= (key === 'studioHint' ? 200 : 72) && !/[<>\r\n]/u.test(label))
       )
     );
 }
@@ -136,8 +194,10 @@ export function validateContent(data) {
   if (
     !record(s) ||
     !onlyKeys(s, [
+      'reviewOptions',
       'youtube',
       'tiktok',
+      'instagram',
       'heroTitle',
       'heroText',
       'about',
@@ -145,12 +205,32 @@ export function validateContent(data) {
       'showreel',
       'hiddenPages',
       'analyticsId',
-      'featuredIds',
       'copy',
+      'accentColor',
+      'backgroundColor',
+      'entranceMotion','wfolio','adminNames','backgrounds','phone','whatsapp',
     ]) ||
+    (s.reviewOptions !== undefined && (!record(s.reviewOptions) ||
+      !onlyKeys(s.reviewOptions,['stars','avatar','service','reply','badge']) ||
+      Object.values(s.reviewOptions).some(v=>typeof v!=='boolean'))) ||
+    (s.wfolio !== undefined && s.wfolio !== '' && !httpsUrl(s.wfolio)) ||
+    (s.adminNames !== undefined && (!record(s.adminNames) ||
+      !onlyKeys(s.adminNames, ['projects','siteCopy','design','stats','inbox','equipment','gallery','services','tools','reviews','comparisons','calendar','faq','settings','backgrounds','adminNames']) ||
+      Object.values(s.adminNames).some(name=>typeof name !== 'string' || !name.trim() || name.length>48 || /[<>\r\n]/.test(name)))) ||
+    (s.backgrounds !== undefined && (!record(s.backgrounds) ||
+      !onlyKeys(s.backgrounds,[...hideablePages,'video','home','privacy'].flatMap(k=>[k,'wall-'+k])) ||
+      Object.values(s.backgrounds).some(v=>!isImage(v)))) ||
+    (s.phone !== undefined && (typeof s.phone !== 'string' || !/^\+[1-9]\d{6,14}$/.test(s.phone))) ||
+    (s.whatsapp !== undefined && (!httpsUrl(s.whatsapp) || !['wa.me','api.whatsapp.com','www.whatsapp.com'].includes(httpsUrl(s.whatsapp).hostname))) ||
+    (s.accentColor !== undefined && !isHexColor(s.accentColor)) ||
+    (s.backgroundColor !== undefined && !isHexColor(s.backgroundColor)) ||
+    (s.entranceMotion !== undefined && (
+      typeof s.entranceMotion !== 'string' || !Object.hasOwn(entranceMotions, s.entranceMotion)
+    )) ||
     (s.copy !== undefined && !siteCopy(s.copy)) ||
     !httpsUrl(s.youtube) ||
     !httpsUrl(s.tiktok) ||
+    !httpsUrl(s.instagram) ||
     !pair(s.heroTitle) ||
     !pair(s.heroText) ||
     !pair(s.about) ||
@@ -161,12 +241,7 @@ export function validateContent(data) {
     s.hiddenPages.length > hideablePages.length ||
     s.hiddenPages.some((key) => !hideablePages.includes(key)) ||
     typeof s.analyticsId !== 'string' ||
-    !/^(?:G-[A-Z0-9]{1,32})?$/.test(s.analyticsId) ||
-    (s.featuredIds !== undefined && (
-      !Array.isArray(s.featuredIds) || s.featuredIds.length > 3 ||
-      new Set(s.featuredIds).size !== s.featuredIds.length ||
-      s.featuredIds.some(id => typeof id !== 'string' || !projectIdPattern.test(id))
-    ))
+    !/^(?:G-[A-Z0-9]{1,32})?$/.test(s.analyticsId)
   )
     throw Error('Sayt parametrləri düzgün deyil.');
   for (const group of groups) {
@@ -208,6 +283,17 @@ export function validateContent(data) {
     throw Error('Təqvim düzgün deyil.');
 }
 
+export function isPhotoSource(platform, value) {
+  if(platform==='image')return true;
+  const url=httpsUrl(value);
+  if(!url)return false;
+  let path=url.pathname;
+  try{path=decodeURIComponent(path)}catch{}
+  return /\.(avif|bmp|gif|heic|heif|ico|jpe?g|jxl|png|svgz?|tiff?|webp)\/?$/i.test(path)
+    || (/(^|\.)tiktok\.com$/i.test(url.hostname) && /\/photo\//i.test(path))
+    || (/(^|\.)instagram\.com$/i.test(url.hostname) && /^\/p\//i.test(path));
+}
+
 function validateItem(group, item) {
   const keys = (...fields) => onlyKeys(item, ['id', 'published', ...fields]);
   if (group === 'projects') {
@@ -220,15 +306,23 @@ function validateItem(group, item) {
         'url',
         'cover',
         'localVideo',
+        'hideInfo',
+        'textMode',
         'title',
         'description',
         'category',
         'featured',
+        'alsoIn',
       ) ||
+      !validAlsoIn(item) ||
       !(social || ['mp4', 'image'].includes(item.platform)) ||
       !sections.includes(item.section) ||
-      !['16:9', '9:16', '1:1', '4:5'].includes(item.ratio) ||
-      !httpsUrl(item.url) ||
+      (videoOnlySections.includes(item.section) && isPhotoSource(item.platform,item.url)) ||
+      !videoRatios.includes(item.ratio) ||
+      (item.ratio === 'auto' && item.platform !== 'mp4') ||
+      (item.hideInfo !== undefined && (typeof item.hideInfo !== 'boolean' || item.platform==='image')) ||
+      (item.textMode !== undefined && (!['manual','source','none'].includes(item.textMode) || item.platform==='image')) ||
+      !httpsUrl(item.url) || !validDiskShare(item.url) ||
       !isImage(item.cover) ||
       !isVideo(item.localVideo) ||
       !pair(item.title) ||
@@ -288,18 +382,22 @@ function validateItem(group, item) {
       throw Error('Müqayisə üçün iki düzgün şəkil seçin.');
     }
   } else if (
-    !keys('title', 'description', ...(['gallery', 'services', 'reviews'].includes(group) ? ['image'] : [])) ||
+    !keys('title', 'description', ...(group === 'gallery' ? ['section','album','ratio','watermark'] : []), ...(['gallery', 'services', 'reviews'].includes(group) ? ['image'] : [])) ||
     !pair(item.title) ||
     !pair(item.description) ||
-    (group === 'gallery' && !item.image) ||
-    !isImage(item.image ?? '')
+    (group === 'gallery' && (!item.image || (item.section !== undefined && item.section !== 'gallery'))) ||
+    (group === 'gallery' && (
+      (item.album !== undefined && (typeof item.album !== 'string' || item.album.length>100 || /[<>\r\n]/.test(item.album))) ||
+      (item.ratio !== undefined && !['auto','16:9','9:16','1:1','4:5','3:2','2:3'].includes(item.ratio)) ||
+      (item.watermark !== undefined && typeof item.watermark!=='boolean'))) ||
+    !(group==='gallery' && isPhotoLink(item.image) || isImage(item.image ?? ''))
   )
     throw Error('Mətn məlumatı düzgün deyil.');
 }
 
 export function assetReferences(data) {
   const paths = [
-    data.settings.portrait,
+    data.settings.portrait, ...Object.values(data.settings.backgrounds || {}),
     ...data.projects.flatMap((item) => [item.cover, item.localVideo]),
     ...[...data.equipment, ...data.tools, ...data.reviews, ...data.services, ...(data.gallery || [])].map(
       (item) => item.image,

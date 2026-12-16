@@ -5,10 +5,12 @@ import base64
 import hashlib
 import json
 import xml.etree.ElementTree as ET
+from site_features import normalize_content
 
 root = Path(__file__).resolve().parents[1]
-dist = root / 'dist'
-source = json.loads((root / 'data/content.json').read_text(encoding='utf-8'))
+import os
+dist = Path(os.getenv('BUILD_OUT') or root / 'dist')
+source = normalize_content(json.loads(Path(os.getenv('CONTENT_JSON') or root / 'data/content.json').read_text(encoding='utf-8')))
 headers = (dist / '_headers').read_text(encoding='utf-8')
 home = BeautifulSoup((dist / 'index.html').read_text(encoding='utf-8'), 'html.parser')
 base = home.select_one('link[rel=canonical]')['href']
@@ -36,7 +38,8 @@ for file in pages:
             if not value:
                 continue
             parsed = urlsplit(value)
-            if parsed.scheme or parsed.netloc:
+            # Netlify functions (Yandex Disk proxy, automatic covers) exist only on the Netlify deploy.
+            if parsed.scheme or parsed.netloc or parsed.path.startswith('/.netlify/functions/'):
                 continue
             if value.startswith('#'):
                 if value != '#' and value[1:] not in ids:
@@ -79,13 +82,116 @@ for file in pages:
 if indexed_urls != expected_urls:
     errors.append('Sitemap differs from the indexable routes')
 
+hidden_pages = set(source['settings'].get('hiddenPages', []))
 for language in ('', 'ru/'):
+    # 'Toy klipləri' (love-story) is no longer a public page.
+    if (dist / language / 'love-story').exists():
+        errors.append(f'{language}love-story page exists')
     for section in ('portfolio', 'music', 'shorts', 'bts'):
         html = (dist / language / section / 'index.html').read_text(encoding='utf-8')
         count = len(BeautifulSoup(html, 'html.parser').select('article.searchable'))
-        expected = sum(item['section'] == section and item['published'] for item in source['projects'])
+        # Own section plus videos ALSO listed here (alsoIn); a hidden section lists only its own items.
+        expected = sum(item['published'] and (item['section'] == section or (
+                           section not in hidden_pages and item.get('platform') != 'image'
+                           and section in (item.get('alsoIn') or [])))
+                       for item in source['projects'])
         if count != expected:
             errors.append(f'{language}{section} count {count} != {expected}')
+
+# Public hooks for Studio Admin features.
+site_js = (dist / 'js/site.js').read_text(encoding='utf-8')
+if "classList.toggle('clean-vertical',cleanVertical)" not in site_js or 'socialVertical' not in site_js:
+    errors.append('Clean 9:16 / full-screen vertical player is missing in site.js')
+if '/.netlify/functions/yandex?url=' not in site_js:
+    errors.append('Yandex Disk links are not resolved by the player')
+if "new URL('.netlify/functions/engagement', base)" not in (dist / 'js/engagement.js').read_text(encoding='utf-8'):
+    errors.append('Engagement beacon/reviews client is missing')
+labels = json.loads((dist / 'data/site-labels.json').read_text(encoding='utf-8'))
+if set(labels) != {'menu', 'titles', 'sections'} or labels['menu']['music']['az'] != 'Musiqi klipləri':
+    errors.append('site-labels.json defaults differ from the site labels')
+for file in pages:
+    if file.relative_to(dist).parts[0] == 'admin':
+        continue
+    soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
+    if not soup.select_one('link[href$="css/features.css"]') or not soup.select_one('script[src$="js/engagement.js"]'):
+        errors.append(f'{file.relative_to(dist).as_posix()} missing feature CSS/JS')
+    for card in soup.select('article[data-text-mode="none"]'):
+        if card.select('h3, .tag'):
+            errors.append(f'{file.relative_to(dist).as_posix()} shows hidden project text')
+reviews_page = BeautifulSoup((dist / 'reviews/index.html').read_text(encoding='utf-8'), 'html.parser')
+if not reviews_page.select_one('#public-reviews[data-options]') or not reviews_page.select_one('form#public-review'):
+    errors.append('Reviews page is missing the public list or the review form')
+
+# Sharing and comments: every card, every project page, the player and the photo viewer.
+features_css = (dist / 'css/features.css').read_text(encoding='utf-8')
+if 'button.btn-outline{background:transparent;color:var(--text)' not in features_css or 'button.btn-gold{' not in features_css:
+    errors.append('button.btn styles (share-project contrast fix) are missing')
+if 'function modalExtras' not in site_js or 'ahadalifilmsShare' not in (dist / 'js/engagement.js').read_text(encoding='utf-8'):
+    errors.append('Player share/comments controls or the share helper are missing')
+for language in ('', 'ru/'):
+    share_text, comments_text = ('Поделиться', 'Отзывы') if language else ('Paylaş', 'Rəy yaz')
+    for section in ('portfolio', 'music', 'shorts', 'bts'):
+        file = dist / language / section / 'index.html'
+        if not file.exists():
+            continue
+        soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
+        for card in soup.select('article.searchable'):
+            share = card.select_one('.card-actions button.card-share[data-share-url]')
+            comments = card.select_one('.card-actions a.card-comments')
+            if not share or not comments or share_text not in share.get_text() or comments_text not in comments.get_text():
+                errors.append(f'{language}{section}: card without share/comments controls')
+                break
+            if not share['data-share-url'].startswith(base.rstrip('/') + '/' + language + 'project/') or not comments['href'].endswith('/#comments'):
+                errors.append(f'{language}{section}: wrong share/comments link {share["data-share-url"]}')
+                break
+    for file in (dist / language / 'project').glob('*/index.html'):
+        soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
+        section = soup.select_one('section#comments.project-comments[data-project-id]')
+        heading = section and section.select_one('h2')
+        form = section and section.select_one('form.project-comment-form')
+        if not section or heading.get_text() != ('Отзывы' if language else 'Rəylər') or not form \
+                or section['data-project-id'] != file.parent.name or not form.select_one('input[name=website]') \
+                or not form.select_one('[role=status][aria-live=polite]'):
+            errors.append(f'{file.relative_to(dist).as_posix()}: project comment section missing or incomplete')
+    gallery_file = dist / language / 'gallery/index.html'
+    gallery_soup = BeautifulSoup(gallery_file.read_text(encoding='utf-8'), 'html.parser')
+    if gallery_soup.select_one('a.gallery-photo') and not gallery_soup.select_one('dialog.picture-dialog .photo-comments-panel #comments[data-project-id]'):
+        errors.append(f'{language}gallery: photo comments panel missing')
+
+# Live-site header: grouped dropdown menu, booking button + search icon, no flat list, no "home" link.
+for file in pages:
+    relative = file.relative_to(dist).as_posix()
+    if relative.startswith('admin/'):
+        continue
+    soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
+    nav = soup.select_one('#mainNav')
+    russian = relative.startswith('ru/')
+    home_link = prefix + ('ru/' if russian else '')
+    groups = nav.select('details.nav-group')
+    if len(groups) != 2 or any(not group.select_one('summary') or not group.select('.nav-dropdown a') for group in groups):
+        errors.append(f'{relative}: header dropdown groups missing')
+    hrefs = [a['href'] for a in nav.select('a')]
+    if home_link in hrefs or any(a.get_text(strip=True) in ('Ana səhifə', 'Главная', 'Rəylər', 'Отзывы') for a in nav.select('a')):
+        errors.append(f'{relative}: header menu has a home/reviews link')
+    if not nav.select_one('a.mobile-search') or not soup.select_one('.header-actions a.header-booking') \
+            or not soup.select_one('.header-actions a.header-search[aria-label]'):
+        errors.append(f'{relative}: header booking/search actions missing')
+    if soup.select_one('.brand')['href'] != home_link or soup.select_one('.brand small').get_text() != 'FILM & LIVE PRODUCTION':
+        errors.append(f'{relative}: logo link or tagline wrong')
+    if not soup.select_one('link[href$="css/refresh.css"]') or not soup.select_one('script[src$="js/refresh.js"]'):
+        errors.append(f'{relative}: refresh.css/js missing')
+    if soup.select('.scenic-featured') or 'Seçilmiş layihələr' in str(soup) or 'Избранные проекты' in str(soup):
+        errors.append(f'{relative}: removed featured-projects block is back')
+    # Each scenic page artwork must exist.
+    for scene in soup.select('.scenic'):
+        name = next(c for c in scene['class'] if c.startswith('scenic-') and c != 'scenic-art')
+        if not (dist / 'assets/backgrounds' / (name.removeprefix('scenic-') + '.webp')).is_file():
+            errors.append(f'{relative}: background for {name} missing')
+for name in ('refresh.css', 'v13.css', 'style.css', 'features.css', 'hero-portrait.css'):
+    if 'Manrope' in (dist / 'css' / name).read_text(encoding='utf-8'):
+        errors.append(f'css/{name} still uses Manrope')
+if 'scenic-featured' in (dist / 'css/refresh.css').read_text(encoding='utf-8'):
+    errors.append('refresh.css still styles the removed featured block')
 
 print(f'Pages: {len(pages)}. Static errors: {len(errors)}.')
 for error in errors[:40]:

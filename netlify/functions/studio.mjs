@@ -1,5 +1,8 @@
+import {cover18} from '../lib/cover18.mjs';
 import { scryptSync, timingSafeEqual } from 'node:crypto';
+import {folder18} from '../lib/folder18.mjs';
 import sharp from 'sharp';
+import { uploadChunk } from '../lib/video.mjs';
 import { engagementUnavailable, studioEngagement } from '../lib/engagement.mjs';
 import {
   MAX_REQUEST_BYTES,
@@ -211,9 +214,15 @@ export default async function handler(req, context) {
   }
   const denied = checkAccess(req, context, config.passwordHash);
   if (denied) return denied;
-  const dashboard = new URL(req.url).searchParams.get('dashboard');
+  const url = new URL(req.url);
+  const dashboard = url.searchParams.get('dashboard');
+  const video = url.searchParams.get('video');
+  if (video && (video !== 'chunk' || dashboard || method !== 'POST'))
+    return reply({ error: 'Video sorğusu düzgün deyil.' }, 400);
   if (dashboard) {
     try {
+      if (dashboard === 'cover') return await cover18(req);
+      if (dashboard === 'folder') return await folder18(req);
       return await studioEngagement(req, context, dashboard);
     } catch {
       return engagementUnavailable();
@@ -236,12 +245,22 @@ export default async function handler(req, context) {
     }
     if (payload === oversized) {
       return reply(
-        { error: 'Paket çox böyükdür. Daha az şəkillə saxlayın.' },
+        { error: video ? 'Video hissəsi çox böyükdür.' : 'Paket çox böyükdür. Daha az şəkillə saxlayın.' },
         413,
       );
     }
+    if (video) {
+      try {
+        return await uploadChunk(payload, context, url.origin, reply);
+      } catch {
+        return reply({ error: 'Video yaddaşı əlçatan deyil. Sonra yenidən cəhd edin.' }, 503);
+      }
+    }
     try {
       validateContent(payload?.data);
+      if (payload.data.projects.some(item => [item.url, item.localVideo, item.cover].some(value =>
+        value && new URL(value, url.origin).hostname.replace(/\.$/, '') === 'local-video.invalid')))
+        throw Error('Lokal videonu yayımlamaq üçün əvvəlcə serverə yükləyin.');
       validateUploads(payload.data, payload.uploads);
       if (
         typeof payload.revision !== 'string' ||

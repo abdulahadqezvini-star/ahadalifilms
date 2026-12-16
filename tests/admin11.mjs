@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateContent,assetReferences,validateUploads} from '../js/studio-content.mjs';
+const data=JSON.parse(readFileSync(new URL('../data/content.json',import.meta.url)));
+const path='assets/uploads/12345678-aaaa-4455-abcd-123456789abc.webp';
+const good='https://disk.yandex.ru/i/abc_XY123';
+Object.assign(data.settings,{adminNames:{gallery:'Fotolar',backgrounds:'Fonlar'},phone:'+994513387100',whatsapp:'https://wa.me/994513387100',wfolio:'https://example.com/portfolio',backgrounds:{home:path,about:good,music:'https://example.com/photo.webp','wall-music':'assets/scenes/music.webp'},copy:{sections:{heroClips:{az:'Kliplər',ru:'Клипы'},studioHint:{az:'a'.repeat(150),ru:''}}}});
+data.projects.push({...data.projects[0],platform:'mp4',url:good,id:'demo1',section:'portfolio'});
+validateContent(data);assert(assetReferences(data).has(path));validateUploads(data,{[path]:'aaaaaaaaaaaaaaaa'});
+for(const change of [{adminNames:{gallery:'<x>'}},{phone:'xxx'},{whatsapp:'https://example.com'},{wfolio:'javascript:void(0)'},{backgrounds:{unknown:good}},{backgrounds:{gallery:good+'?test'}}])assert.throws(()=>validateContent({...data,settings:{...data.settings,...change}}));
+console.log('PASS admin names, backgrounds, file tracking, contacts, Wfolio, Disk and invalid fields');

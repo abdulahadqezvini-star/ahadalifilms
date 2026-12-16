@@ -113,34 +113,121 @@ function setBackgroundInert(on){
  if(on){inertRecords=Array.from(document.body.children).filter(n=>n!==el('videoModal')&&n.tagName!=='SCRIPT').map(n=>[n,n.inert]);inertRecords.forEach(([n])=>n.inert=true);}
  else{inertRecords.forEach(([n,was])=>n.inert=was);inertRecords=[];}
 }
+// Direct MP4/Yandex videos and vertical (9:16) social posts open as a full-screen player.
+let modalFull=false;
+document.addEventListener('fullscreenchange',()=>{
+ const wasFull=modalFull;
+ modalFull=document.fullscreenElement===el('videoModal');
+ if(wasFull&&!document.fullscreenElement&&el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
+});
+const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=[^#&]+)?$/i;
 function closeModal(){
+ modalFull=false;
+ if(document.fullscreenElement===el('videoModal'))document.exitFullscreen().catch(()=>{});
  const video=el('modalMedia').querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}
- el('modalMedia').replaceChildren();el('videoModal').setAttribute('aria-hidden','true');document.body.style.overflow='';setBackgroundInert(false);
+ el('modalMedia').replaceChildren();el('videoModal').classList.remove('clean-vertical','direct-player','social-vertical');el('videoModal').setAttribute('aria-hidden','true');document.body.style.overflow='';setBackgroundInert(false);
  if(lastTrigger?.isConnected)lastTrigger.focus();lastTrigger=null;
+}
+// Share and comment controls for the item playing in the modal (next to the original link).
+function modalExtras(button){
+ const bottom=el('modalExternal').parentElement;
+ let shareControl=el('modalShare'),comments=el('modalComments');
+ if(!shareControl){
+  shareControl=document.createElement('button');shareControl.type='button';shareControl.id='modalShare';shareControl.className='modal-share';
+  shareControl.append(lang==='ru'?'Поделиться':'Paylaş');
+  comments=document.createElement('a');comments.id='modalComments';comments.className='modal-comments';
+  comments.textContent=lang==='ru'?'Отзывы':'Rəy yaz';
+  comments.addEventListener('click',()=>{if(comments.getAttribute('href')==='#comments')closeModal();});
+  bottom.append(shareControl,comments);
+ }
+ const card=button.closest('article');
+ const onProject=!!(card&&document.querySelector('#comments[data-project-id]'));
+ const canonical=document.querySelector('link[rel=canonical]')?.href||location.href;
+ const shareUrl=card?.querySelector('.card-share')?.dataset.shareUrl||(onProject?canonical:button.dataset.url||canonical);
+ shareControl.dataset.shareUrl=shareUrl;shareControl.dataset.shareTitle=button.dataset.title||document.title;
+ const link=card?.querySelector('.card-comments')?.getAttribute('href')||(onProject?'#comments':'');
+ comments.hidden=!link;if(link)comments.href=link;else comments.removeAttribute('href');
+}
+function socialPlayer(platform,id){
+ if(platform==='tiktok')return 'https://www.tiktok.com/player/v1/'+encodeURIComponent(id)+'?autoplay=1&controls=1&fullscreen_button=1&progress_bar=1&play_button=1&volume_control=1&music_info=0&description=0&rel=0';
+ return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+}
+// Original (auto) ratio cards: read the file's own size once it is near the viewport.
+function setCardAspect(button,width,height){
+ if(!button||!width||!height)return;
+ const aspect=width+'/'+height;button.dataset.aspect=aspect;
+ for(const node of [button,button.closest('.social-cover-host')])if(node)node.style.setProperty('--card-aspect',aspect);
+}
+function probeAutoRatio(button){
+ const {url,local}=button.dataset;const source=local||(diskLink.test(url||'')?'/.netlify/functions/yandex?url='+encodeURIComponent(url):url);
+ if(!source)return;
+ const probe=document.createElement('video');probe.muted=true;probe.preload='metadata';
+ const done=()=>{probe.removeAttribute('src');probe.load();};
+ probe.addEventListener('loadedmetadata',()=>{setCardAspect(button,probe.videoWidth,probe.videoHeight);done();},{once:true});
+ probe.addEventListener('error',done,{once:true});
+ probe.src=source;
+}
+{
+ const autoCards=[...document.querySelectorAll('.media-play.ratio-auto[data-platform="mp4"],.media-play.ratio-auto[data-local]:not([data-local=""])')];
+ if(autoCards.length&&'IntersectionObserver' in window){
+  const watcher=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){watcher.unobserve(entry.target);probeAutoRatio(entry.target);}},{rootMargin:'300px'});
+  autoCards.forEach(card=>watcher.observe(card));
+ }
 }
 function openModal(button){
  stopTikTok();if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
  const {platform,id,title,url,ratio,local,cover}=button.dataset;
- const mediaRatio=['16:9','9:16','4:5','1:1'].includes(ratio)?ratio:'16:9';
+ const isDisk=diskLink.test(url||'');
+ const resolved=isDisk?'/.netlify/functions/yandex?url='+encodeURIComponent(url):url;
+ const mediaRatio=['auto','16:9','9:16','4:5','3:4','1:1'].includes(ratio)?ratio:'16:9';
+ const direct=platform==='mp4'||!!local;
+ const cleanVertical=mediaRatio==='9:16'&&direct;
+ const socialVertical=!direct&&mediaRatio==='9:16'&&(platform==='tiktok'||platform==='youtube');
+ el('videoModal').classList.toggle('clean-vertical',cleanVertical);
+ el('videoModal').classList.toggle('social-vertical',socialVertical);
+ el('videoModal').classList.toggle('direct-player',direct||socialVertical);
+ el('modalExternal').textContent=isDisk?(lang==='ru'?'Открыть на Яндекс Диске ↗':'Yandex Diskdə aç ↗'):platform==='tiktok'?tr('viewTikTok'):tr('openOriginal');
  lastTrigger=button;el('modalTitle').textContent=title;el('modalPlatform').textContent=platform.toUpperCase();
  el('modalExternal').href=url||'https://youtu.be/'+id;el('modalHint').textContent=platform==='youtube'?tr('youtubeHint'):platform==='instagram'?tr('instagramHint'):tr('openOriginal');
  el('closeModal').setAttribute('aria-label',copy[lang].close);
- const media=el('modalMedia');media.className='modal-media '+(mediaRatio==='16:9'?'ratio-wide':'ratio-short');media.style.setProperty('--media-aspect',mediaRatio.replace(':','/'));media.replaceChildren();
+ const media=el('modalMedia');media.className='modal-media '+(mediaRatio==='16:9'?'ratio-wide':'ratio-short');media.style.setProperty('--media-aspect',mediaRatio==='auto'?(button.dataset.aspect||'16/9'):mediaRatio.replace(':','/'));media.replaceChildren();
  let frame;
- if(local||platform==='mp4'){
-  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||url;frame.setAttribute('aria-label',title);
+ if(direct){
+  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||resolved;frame.setAttribute('aria-label',title);
  }else if(platform==='image'||platform==='instagram'){
-  frame=document.createElement('img');frame.src=platform==='image'?url:(cover||url);frame.alt=title;
+  frame=document.createElement('img');frame.src=platform==='image'?resolved:(cover||url);frame.alt=title;
   if(platform==='instagram')el('modalHint').textContent=lang==='ru'?'Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.':'Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.';
  }else{
   frame=document.createElement('iframe');frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+  frame.src=socialVertical?socialPlayer(platform,id):'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+  if(platform==='tiktok')frame.title=title+' — TikTok';
+  if(socialVertical&&platform==='tiktok'){
+   // Without a ready signal from the TikTok player, point to the original post.
+   const ready=event=>{if(event.source===frame.contentWindow&&event.data?.['x-tiktok-player']===true){clearTimeout(timer);window.removeEventListener('message',ready);}};
+   const timer=setTimeout(()=>{window.removeEventListener('message',ready);if(frame.isConnected){el('modalHint').classList.add('media-error');el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');}},9000);
+   window.addEventListener('message',ready);
+  }
  }
+ modalExtras(button);
  media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';el('closeModal').focus();
 
  // iframe load does not prove playback succeeded; keep external fallback visible.
- frame.addEventListener('error',()=>el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal'),{once:true});
- if(frame.tagName==='VIDEO'){el('modalHint').textContent=lang==='ru'?'Нажмите кнопку воспроизведения, чтобы посмотреть видео.':'Videonu izləmək üçün oynatma düyməsinə basın.';frame.play().catch(()=>{});}
+ el('modalHint').classList.remove('media-error');
+ frame.addEventListener('error',()=>{
+  if(!frame.isConnected)return;
+  el('modalHint').classList.add('media-error');
+  el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');
+ },{once:true});
+ if(frame.tagName==='VIDEO'){
+  el('modalHint').textContent=lang==='ru'?'Нажмите кнопку воспроизведения, чтобы посмотреть видео.':'Videonu izləmək üçün oynatma düyməsinə basın.';
+  if(mediaRatio==='auto')frame.addEventListener('loadedmetadata',()=>{
+   if(frame.isConnected&&frame.videoWidth&&frame.videoHeight){media.style.setProperty('--media-aspect',frame.videoWidth+'/'+frame.videoHeight);setCardAspect(button,frame.videoWidth,frame.videoHeight);}
+  },{once:true});
+  frame.play().catch(()=>{});
+ }
+ if((cleanVertical||socialVertical||(direct&&mediaRatio==='auto'))&&document.fullscreenEnabled&&el('videoModal').requestFullscreen){
+  try{el('videoModal').requestFullscreen().catch(()=>{});}catch{}
+ }
  measure('video_open',platform);
 }
 function setFilter(value){
@@ -168,7 +255,9 @@ function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem('ahadalifi
 function bookOnWhatsapp(e){
  e.preventDefault();validateBooking();if(!el('bookingForm').reportValidity())return;
  try{sessionStorage.removeItem('ahadalifilms-draft')}catch{};const s=el('service');const lines=[tr('bookingMessage'),'',`${tr('bookService')}: ${s.options[s.selectedIndex].text}`,`${tr('bookDate')}: ${el('date').value||tr('unspecified')}`,`${tr('bookPlace')}: ${el('location').value.trim()||tr('unspecified')}`,`${tr('bookPhone')}: ${el('phone').value.trim()}`,`${tr('bookDetail')}: ${el('details').value.trim()||tr('noDetail')}`];
- measure('whatsapp_form_open','whatsapp');window.location.href='https://wa.me/994513387100?text='+encodeURIComponent(lines.join('\n'));
+ // The WhatsApp link comes from Studio Admin (settings.whatsapp / phone) through the form action.
+ const destination=new URL(el('bookingForm').getAttribute('action')||'https://wa.me/994513387100');destination.searchParams.delete('text');destination.hash='';
+ measure('whatsapp_form_open','whatsapp');window.location.href=destination.href+(destination.search?'&':'?')+'text='+encodeURIComponent(lines.join('\n'));
 }
 function imageFallback(event){
  const img=event.target;
@@ -198,15 +287,15 @@ document.addEventListener('click',event=>{
 });
 
 document.addEventListener('click',e=>{
- const button=e.target.closest('.media-play');if(button){if(button.dataset.platform==='tiktok'&&!button.dataset.local)playTikTok(button);else openModal(button);}
+ const button=e.target.closest('.media-play');if(button){if(button.dataset.platform==='tiktok'&&!button.dataset.local&&button.dataset.ratio!=='9:16')playTikTok(button);else openModal(button);}
  const wa=e.target.closest('a[href^="https://wa.me/"]');if(wa)measure('whatsapp_link_open','whatsapp');
 });
 el('shortFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)setFilter(b.dataset.filter);});
-el('closeModal').addEventListener('click',closeModal);document.querySelector('[data-close]').addEventListener('click',closeModal);
+el('closeModal').addEventListener('click',closeModal);el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else if(el('mainNav').classList.contains('open')){closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
  if(e.key==='Tab'&&el('videoModal').getAttribute('aria-hidden')==='false'){
-  const first=el('closeModal'),last=el('modalExternal');
+  const first=el('closeModal'),last=[el('modalComments'),el('modalShare'),el('modalExternal')].find(node=>node&&!node.hidden&&node.offsetParent!==null)||el('modalExternal');
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }

@@ -1,9 +1,8 @@
+/* Ported from the live site (css/refresh.css). The removed home "featured projects" block has no rules here. */
 /* Persistent section artwork stays in the section's scroll span. */
 .scenic {position:relative;display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;background:#100e10}
 .scenic-art,.scenic-content {grid-area:1/1;min-width:0}
 .scenic-art {position:sticky;top:0;height:100svh;align-self:start;pointer-events:none;z-index:-1;background-image:linear-gradient(90deg,#0c0b0ef0,#1410158c 58%,#100e11bb),var(--scene);background-position:center;background-size:cover}
-.scenic-featured .scenic-art {height:100%;min-height:255px;position:absolute;inset:0;width:100%;background-image:linear-gradient(90deg,#171112d9,#1712189c 54%,#1210159e),var(--scene)}
-.scenic-featured {--scene:url('../assets/backgrounds/featured.webp')}
 .scenic-portfolio {--scene:url('../assets/backgrounds/portfolio.webp')}
 .scenic-music {--scene:url('../assets/backgrounds/music.webp')}
 .scenic-shorts {--scene:url('../assets/backgrounds/shorts.webp')}
@@ -18,8 +17,6 @@
 .scenic .service-scene a:focus-visible,.nav-group summary:focus-visible,.header-search:focus-visible {outline:2px solid #edce92;outline-offset:4px}
 .scenic-studio .service-card {background:linear-gradient(145deg,#ad806436,#141017f2 56%);min-height:160px}
 .scenic-studio .gear-photo {background:#ac8c6214;padding:12px;border-radius:8px}
-.scenic-featured .work-grid {margin-bottom:1.1rem}
-.scenic-featured h2 {margin-top:0;font-size:clamp(1.55rem,3.6vw,2.4rem)}
 .project-actions {display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-block:1.25rem 2rem}
 .related-projects ul {padding-inline-start:1.3rem}
 .related-projects a {text-decoration:underline;text-underline-offset:3px}
@@ -67,7 +64,6 @@
 }
 @media(max-width:640px){
   .scenic-art {background-image:linear-gradient(90deg,#120e13d4,#120e138c),var(--scene)}
-  .scenic-featured {--scene:url('../assets/backgrounds/featured-mobile.webp')}
   .scenic-portfolio {--scene:url('../assets/backgrounds/portfolio-mobile.webp')}
   .scenic-music {--scene:url('../assets/backgrounds/music-mobile.webp')}
   .scenic-shorts {--scene:url('../assets/backgrounds/shorts-mobile.webp')}
