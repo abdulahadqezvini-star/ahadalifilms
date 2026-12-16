@@ -3,12 +3,14 @@ import {setupCover18} from './cover18.js';
 import {photoSrc,isPhotoLink} from '../js/photo18.mjs';
 import {renderGallery} from './gallery18.js';
 import {reviewBadge18,renderInbox18} from './reviews18.js';
+import {renderImageEditor} from './images26.js';
 import { setupMedia } from './media11.js';
 import {
   MAX_REQUEST_BYTES,
   MAX_IMAGE_BASE64,
   MAX_IMAGE_EDGE,
   assetReferences,
+  cleanImageEdits,
   entranceMotions,
   httpsUrl,
   isImage,
@@ -35,6 +37,7 @@ const tabs = {
   projects: 'Videolar',
   gallery: 'Foto çəkilişlərimiz',
   backgrounds: 'Fon və örtük şəkilləri',
+  images: 'Şəkil redaktoru',
   adminNames: 'Panel adları',
   siteCopy: 'Bölmə adları və menyu',
   design: 'Saytın dizaynı',
@@ -65,6 +68,10 @@ function normalizeLegacy(content) {
   if (!content || typeof content !== 'object' || !content.settings) return content;
   const settings = { ...brandDefaults, ...content.settings };
   delete settings.featuredIds;
+  if (settings.imageEdits !== undefined) {
+    settings.imageEdits = cleanImageEdits(settings.imageEdits);
+    if (!Object.keys(settings.imageEdits).length) delete settings.imageEdits;
+  }
   if (settings.adminNames) {
     settings.adminNames = { ...settings.adminNames };
     delete settings.adminNames.featured;
@@ -444,7 +451,7 @@ function render() {
   $('addFolder').hidden = tab!=='projects';
   $('add').textContent = tab==='projects' ? '+ Video əlavə et' : '+ Əlavə et';
   $('add').classList.toggle('video-add',tab==='projects');
-  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds'].includes(tab);
+  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images'].includes(tab);
   const list = $('list');
   list.replaceChildren();
   if(tab==='inbox')return renderInbox18(list,{local,call,status,settings:data.settings,projects:data.projects,gallery:data.gallery,siteBase:base,commit:options=>{
@@ -469,6 +476,15 @@ function render() {
   }
   if(tab==='adminNames') return editNames11(list);
   if(tab==='backgrounds') return covers11(list);
+  if(tab==='images') return renderImageEditor(list,{getData:()=>data,imageUrl,current:imageEditState,status,
+    setEditing:value=>{editing=value},
+    onCommit:(imageEdits,publish)=>{
+      const settings={...data.settings};
+      if(Object.keys(imageEdits).length)settings.imageEdits=imageEdits;else delete settings.imageEdits;
+      const next={...data,settings};
+      try{validateContent(next);checkpoint();data=next;render();status('Şəkil yerləşdirməsi hazırdır. Yuxarıdakı saxlama düyməsi ilə yayımlayın.');if(publish)$('save').onclick()}
+      catch(error){status(error.message)}
+    }});
   if (tab === 'design') {
     renderDesign(list);
     return;
@@ -985,14 +1001,15 @@ function edit(record, index) {
   };
   for (const [key, label, type, options] of schemas[tab]) {
     if (type === 'pair') {
-      for (const lang of ['az', 'ru']) {
+      for (const lang of ['az', 'ru', 'en']) {
         field(
           form,
-          label + ' · ' + lang.toUpperCase(),
+          label + ' · ' + lang.toUpperCase() + (lang === 'en' ? ' (boş qalsa sayt öz ingiliscəsini göstərir)' : ''),
           'textarea',
-          target[key][lang],
+          target[key][lang] ?? '',
           (value) => {
-            target[key][lang] = value;
+            if (lang === 'en' && !value.trim()) delete target[key].en;
+            else target[key][lang] = value;
           },
         );
       }
@@ -1317,7 +1334,7 @@ async function renderSiteCopy(list) {
         const labels11={heroClips:'Girişdə klip düyməsi',heroBook:'Girişdə tarix düyməsi',headerWhatsapp:'Yuxarı WhatsApp düyməsi',brandName:'Loqoda ad',brandSuffix:'Loqoda ikinci sətir',footerBrand:'Aşağı loqo',home:'Ana səhifənin brauzer başlığı',heroEyebrow:'Girişdə peşə adı',studioTitle:'Avadanlıq başlığı',studioHint:'Kataloq başlığının yanındakı yazı'};
         row.append(el('legend', labels11[key] || defaults.az));
         const labels = {};
-        for (const language of ['az', 'ru']) {
+        for (const language of ['az', 'ru', 'en']) {
           const input = el('input');
           input.type = 'text';
           input.maxLength = key==='studioHint'?200:72;
@@ -1342,7 +1359,7 @@ async function renderSiteCopy(list) {
     const apply = el('button', 'Dəyişiklikləri hazırla');
     apply.type = 'submit';
     form.append(apply, btn('Ləğv et', render));
-    container.replaceChildren(el('p', 'AZ və RU adlarını ayrı redaktə et. Boş saxlanan sahədə standart ad göstərilir. Ana səhifənin böyük başlığı «Sayt / sosial linklər» bölməsindədir.'), form);
+    container.replaceChildren(el('p', 'AZ, RU və EN adlarını ayrı redaktə et. Boş saxlanan sahədə standart ad göstərilir. Ana səhifənin böyük başlığı «Sayt / sosial linklər» bölməsindədir.'), form);
     const editor = { dirty: false, dispose: [], loading: 0 };
     editing = editor;
     form.oninput = () => { editor.dirty = true; };
@@ -1352,7 +1369,8 @@ async function renderSiteCopy(list) {
       for (const { scope, key, labels } of inputs) {
         const az = labels.az.value.trim();
         const ru = labels.ru.value.trim();
-        if (az || ru) (copy[scope] ??= {})[key] = { az, ru };
+        const en = labels.en?.value.trim() || '';
+        if (az || ru || en) (copy[scope] ??= {})[key] = en ? { az, ru, en } : { az, ru };
       }
       const hiddenPages = [...visibility].filter(([, control]) => control.checked).map(([key]) => key);
       const next = { ...data, settings: { ...data.settings, copy, hiddenPages } };
@@ -1521,6 +1539,7 @@ const coversMap11={
 
 const wallDefaults14={"home":"assets/scenes/studio.webp","about":"assets/scenes/contact.webp","portfolio":"assets/scenes/portfolio.webp","music":"assets/scenes/music.webp","studio":"assets/scenes/studio.webp","equipment":"assets/equipment/studio-room.webp","contact":"assets/scenes/contact.webp","booking":"assets/scenes/booking.webp","search":"assets/scenes/portfolio.webp","reviews":"assets/scenes/reviews.webp","privacy":"assets/scenes/contact.webp","bts":"assets/scenes/bts.webp","gallery":"assets/scenes/photo-service.webp","shorts":"assets/scenes/shorts.webp","services":"assets/scenes/services.webp"};
 let currentCover11='wall-equipment';
+const imageEditState={slot:'aboutHero'};
 function covers11(list){
  const pick=el('select');
  const wallpaper=el('optgroup'),banner=el('optgroup');

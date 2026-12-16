@@ -145,7 +145,10 @@ html.tf-entering main{animation:tfEnter .6s var(--tf-ease) both;transform-origin
 @keyframes tfEnter{from{opacity:0;transform:perspective(1100px) translateZ(200px) scale(1.06);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
 
 @media (max-width:700px){
-  .tf-scene{filter:blur(10px) grayscale(.75) brightness(.4)}
+  /* mobil: canlı blur filtri əvəzinə yüngül qrixromatik qarışma (fps) */
+  .tf-scene{filter:none;background-color:#2a2a2a;background-blend-mode:luminosity;opacity:.26;animation:none;will-change:auto}
+  .tf-glow{mix-blend-mode:normal;opacity:.55;animation:none}
+  .tf-vig{animation:none}
   .tf-grain{display:none}
   .tf-zebra{display:none!important}
   .tf-br{inset:6px}
@@ -166,3 +169,21 @@ html.tf-entering main{animation:tfEnter .6s var(--tf-ease) both;transform-origin
 
 /* Haqqımda kartı: köhnə ölçü, baş bir az aşağıda görünsün */
 [data-page="about"] .scene-heading>img{object-position:50% 14%}
+
+/* ===== Mobil: emblem görünsün, toxunma sahələri ≥44px ===== */
+@media(max-width:420px){
+  .header-inner .brand-emblem{display:inline-flex;width:30px;height:30px;flex:none}
+  .header-inner .brand{gap:6px}
+}
+@media(max-width:900px){
+  .header-search{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .language a,.menu-btn{min-height:44px}
+  .nav a,.nav-group summary{min-height:44px;display:flex;align-items:center}
+  .crumb{min-height:44px;display:inline-flex;align-items:center}
+  .footer>a,.card-footer a,.text-link,.header-inner .brand{display:inline-flex;align-items:center;min-height:44px}
+  .footer{row-gap:0}
+  footer{padding-bottom:84px}
+}
+@media(hover:none){
+  .tf-tilt{transform:none!important}
+}

@@ -159,3 +159,9 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
 /* Header emblem: the owner's portrait instead of the letter A (same 39 px footprint). */
 .brand-emblem{padding:0;overflow:hidden;clip-path:none;border-radius:50%;border:1px solid var(--gold,#cda66d)}
 .brand-emblem img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* Three-way language switch (AZ | RU | EN): keep the header on one line on phones. */
+@media(max-width:560px){
+  .header-actions .language a{min-width:0;padding-inline:3px;font-size:.7rem}
+  .header-inner .header-actions .language a{min-width:0;padding-inline:3px}
+}

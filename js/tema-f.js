@@ -261,9 +261,10 @@
     try{sessionStorage.setItem('tfIris','1')}catch(x){}
     root.classList.add('tf-leaving');
     setTimeout(function(){location.href=u.href},430);
+    setTimeout(function(){root.classList.remove('tf-leaving')},3500); /* naviqasiya baş verməsə səhifə örtülü qalmasın */
   });
   if(!reduce&&!vt){
     try{if(sessionStorage.getItem('tfIris')){sessionStorage.removeItem('tfIris');root.classList.add('tf-entering');setTimeout(function(){root.classList.remove('tf-entering')},650)}}catch(e){}
   }
-  addEventListener('pageshow',function(e){if(e.persisted){root.classList.remove('tf-leaving','tf-entering')}});
+  addEventListener('pageshow',function(e){root.classList.remove('tf-leaving');if(e.persisted){root.classList.remove('tf-entering');try{sessionStorage.removeItem('tfIris')}catch(x){}resize();start()}});
 })();

@@ -6,7 +6,9 @@ import json,os,shutil,re,hashlib,base64
 from urllib.parse import urlsplit, quote
 from site_features import (normalize_content, public_project, text_mode_attr, is_disk, disk_proxy,
                            theme_style, motion, css_url, photo_card, gallery_dialog, review_form, page_wall,
-                           COVER_FUNCTION, DEFAULT_COVER, project_comments, card_actions)
+                           COVER_FUNCTION, DEFAULT_COVER, project_comments, card_actions,
+                           clean_image_edits, image_edit_style, image_edit_height)
+from i18n_en import en_text, MISSING as MISSING_EN
 R=Path(__file__).resolve().parents[1]
 # BUILD_OUT / CONTENT_JSON are only for tests that build sample content into a temporary folder.
 OUT=Path(os.getenv('BUILD_OUT') or R/'dist')
@@ -17,6 +19,12 @@ S=D['settings']
 backgrounds={key:value for key,value in (S.get('backgrounds') or {}).items() if value}
 for wall in ('','wall-'):
  if backgrounds.get(wall+'video') and not backgrounds.get(wall+'portfolio'):backgrounds[wall+'portfolio']=backgrounds[wall+'video']
+IMAGE_EDITS=clean_image_edits(S.get('imageEdits'))
+def img_edit(img,slot):
+ """Apply a Studio Admin image edit (position/zoom) to an <img> tag."""
+ edit=IMAGE_EDITS.get(slot)
+ if edit:img['data-img-edit']='';img['style']=image_edit_style(edit)
+ return edit
 DEFAULT_PHONE='+994513387100'
 DEFAULT_WHATSAPP='https://wa.me/994513387100'
 DEFAULT_INSTAGRAM='https://www.instagram.com/ahadalifilms/'
@@ -82,20 +90,28 @@ def path(s):
  if is_disk(s):return disk_proxy(s)
  if s.startswith('/.netlify/functions/'):return s
  return s if s.startswith('https://') else PREFIX+s.removeprefix('../').lstrip('/')
-def t(obj,l):return obj.get(l) or obj.get('az','') if isinstance(obj,dict) else str(obj or '')
+LANGS=('az','ru','en')
+def pick(l,pair):
+ # (az, ru) pair -> text for the language; English comes from data/i18n_en.json keyed by the AZ text.
+ return pair[0] if l=='az' else pair[1] if l=='ru' else en_text(pair[0],pair[1])
+def t(obj,l):
+ if not isinstance(obj,dict):return str(obj or '')
+ if l=='en':return obj.get('en') or en_text(obj.get('az',''),obj.get('ru',''))
+ return obj.get(l) or obj.get('az','')
 labels={'home':('Ana səhifə','Главная'),'portfolio':('Portfolio','Портфолио'),'music':('Musiqi klipləri','Клипы'),'shorts':('Qısa videolar','Короткие видео'),'services':('Xidmətlər','Услуги'),'gallery':('Foto qalereya','Фотогалерея'),'equipment':('Avadanlıqlar','Оборудование'),'studio':('Post-production & AI','Постпродакшн и AI'),'bts':('Backstage / BTS','Backstage / BTS'),'about':('Haqqımda','Обо мне'),'booking':('Sifariş','Заказать'),'contact':('Əlaqə','Контакты'),'reviews':('Rəylər','Отзывы'),'search':('Axtarış','Поиск'),'privacy':('Məxfilik','Конфиденциальность')}
 catlabels={'camera':('Kameralar və BTS','Камеры и BTS'),'lens':('Obyektivlər','Объективы'),'drone':('Dronlar','Дроны'),'light':('İşıq sistemləri','Освещение'),'audio':('Səs sistemləri','Звук'),'gimbal':('Stabilizatorlar','Стабилизаторы'),'software':('Montaj proqramları','Программы монтажа'),'ai':('AI alətləri','AI-инструменты')}
 gear_titles=('Çəkiliş avadanlıqları','Съёмочное оборудование')
 template_text={l:{key:node.get_text(strip=True) for key in ('aboutTitle','bookingTitle','contactTitle')
                   for node in [B((R/'templates'/f'{l}.html').read_text(encoding='utf-8'),'html.parser').select_one(f'h2[data-i18n="{key}"]')] if node}
                for l in ('az','ru')}
+template_text['en']={}
 # Editable labels (settings.copy). Defaults are exactly the labels the site shows today; Studio Admin
 # reads them from data/site-labels.json, so it only offers names that the public site really uses.
 copy_defaults={
  'menu':{**{key:labels[key] for key in ('home','portfolio','music','shorts','gallery','services','equipment','studio','bts','about','booking','contact','reviews','search','privacy')},
          'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'booking':('Sifariş et','Заказать')},
  'titles':{**{key:labels[key] for key in ('portfolio','music','shorts','services','studio','bts','about','booking','contact','reviews','search','privacy')},
-           'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'home':('Film və video istehsalı','Кино и видеопроизводство'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'equipment':gear_titles},
+           'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'home':('Videoqraf Ahad Aliyev','Видеограф Ахад Алиев'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'equipment':gear_titles},
  'sections':{**{key:(template_text['az'][key],template_text['ru'][key]) for key in template_text['az'] if key in template_text['ru']},
              'busyDates':('Məşğul tarixlər','Занятые даты'),'faq':('FAQ','Частые вопросы'),'comparison':('Before / After','Before / After'),
              'gearKits':('Çəkilişə görə avadanlıq','Оборудование по задачам'),'reviewForm':('Rəy yaz','Оставить отзыв'),
@@ -106,7 +122,7 @@ copy_defaults={
 def override(scope,key,l):
  value=((S.get('copy') or {}).get(scope) or {}).get(key)
  return (value.get(l) or '').strip() if isinstance(value,dict) else ''
-def copy_text(scope,key,l):return override(scope,key,l) or copy_defaults[scope][key][l=='ru']
+def copy_text(scope,key,l):return override(scope,key,l) or pick(l,copy_defaults[scope][key])
 def title_of(l,key):return copy_text('titles',key,l)
 section_descriptions={
  'gallery':('AHADALIFILMS toy, nişan və xına foto qalereyası.','Фотографии свадеб, помолвок и вечеров хны от AHADALIFILMS.'),
@@ -130,10 +146,10 @@ hidden=set(S.get('hiddenPages',[]))
 import site_features as _sf
 _sf.REVIEWS_ON = S.get('reviewsEnabled', True) is not False
 if not _sf.REVIEWS_ON: hidden.add('reviews')
-def loc(l,key='home'):return (('ru/' if l=='ru' else '')+('' if key=='home' else key+'/'))
+def loc(l,key='home'):return (('' if l=='az' else l+'/')+('' if key=='home' else key+'/'))
 def link(l,key):return PREFIX+loc(l,key)
-def tr(l,a,r):return a if l=='az' else r
-def label(l,k):return copy_text('menu',k,l) if k in copy_defaults['menu'] else labels[k][l=='ru']
+def tr(l,a,r):return a if l=='az' else r if l=='ru' else en_text(a,r)
+def label(l,k):return copy_text('menu',k,l) if k in copy_defaults['menu'] else pick(l,labels[k])
 def heading(l,title,desc='',h1_class='',mode=''):
  mode_attr=f' data-text-mode="{h(mode)}"' if mode else ''
  h1_attr=f' class="{h1_class}"' if h1_class else ''
@@ -232,7 +248,7 @@ def gear_credit(item, lang):
  return f'<a class="gear-credit" href="{h(source)}" target="_blank" rel="noopener noreferrer">{h(name)} ↗</a>'
 
 def gear_description(item, lang):
- return t(item['description'], lang) or GEAR_ROLES[item['category']][lang == 'ru']
+ return t(item['description'], lang) or pick(lang,GEAR_ROLES[item['category']])
 
 def gear_card(item, lang):
  href = link(lang, 'gear/' + item['id'])
@@ -252,8 +268,11 @@ SECTION_ART.update({key:value for key,value in backgrounds.items() if not key.st
 
 def visual_link(lang, key):
  art = SECTION_ART.get(key)
- picture = f'<img src="{h(path(art))}" loading="lazy" alt="">' if art else ''
- return (f'<a class="section-link scene-link" href="{link(lang,key)}">{picture}'
+ edit = IMAGE_EDITS.get('card-'+key)
+ picture = f'<img src="{h(path(art))}" loading="lazy" alt=""'+(f' data-img-edit style="{image_edit_style(edit)}"' if edit else '')+'>' if art else ''
+ frame = image_edit_height(edit) if art else ''
+ frame = f' style="{frame}"' if frame else ''
+ return (f'<a class="section-link scene-link{" has-img-h" if frame else ""}"{frame} href="{link(lang,key)}">{picture}'
          f'<h3>{h(label(lang,key))}</h3><span aria-hidden="true">↗</span></a>')
 
 def picture_dialog(lang):
@@ -274,7 +293,6 @@ def gear_room(lang, indexed):
          +''.join(shelves)+'</section>'+picture_dialog(lang))
 
 def gear_catalog(lang, items):
- locale = lang == 'ru'
  indexed = {item['id']: item for item in items}
  kits = []
  for title, description, ids in GEAR_KITS:
@@ -284,7 +302,7 @@ def gear_catalog(lang, items):
   visual = next((model for model in models if model.get('image')), models[0])
   links = ''.join(f'<a href="{link(lang, "gear/"+model["id"])}">{h(model["name"])}</a>' for model in models)
   kits.append(f'<article class="gear-kit">{gear_photo(visual, lang)}<div class="gear-kit-copy">'
-              f'<h3>{title[locale]}</h3><p>{description[locale]}</p>'
+              f'<h3>{pick(lang,title)}</h3><p>{pick(lang,description)}</p>'
               f'<div class="gear-kit-models">{links}</div>{gear_credit(visual, lang)}</div></article>')
  groups = {category: [item for item in items if item['category'] == category] for category in GEAR_CATEGORIES}
  nav_links = []
@@ -314,7 +332,7 @@ def gear_detail(item, lang):
          f'{gear_credit(item, lang)}'
          f'<a class="text-link" href="{href}">← {h(label(lang, "equipment"))}</a></div></div></section>')
 
-templates={l:B((R/'templates'/f'{l}.html').read_text(encoding='utf-8'),'html.parser') for l in ['az','ru']}
+templates={l:B((R/'templates'/f'{l}.html').read_text(encoding='utf-8'),'html.parser') for l in LANGS}
 def original(l,sel):
  return copy(templates[l].select_one(sel))
 # Project page "order in this style" link: the matching service for the project's section/category.
@@ -331,9 +349,9 @@ SERVICE_NOTES={'service-1':(('Toy günü iki kamera sabit planda mərasimi izlə
 def service_note(service_id,l):
  if service_id not in SERVICE_NOTES:return ''
  text,project_id,more=SERVICE_NOTES[service_id]
- note=f'<p>{h(text[l=="ru"])}</p>'
+ note=f'<p>{h(pick(l,text))}</p>'
  if any(x['id']==project_id for x in visible('projects')):
-  note+=f'<p><a class="text-link" href="{link(l,"project/"+project_id)}">{h(more[l=="ru"])}</a></p>'
+  note+=f'<p><a class="text-link" href="{link(l,"project/"+project_id)}">{h(pick(l,more))}</a></p>'
  return note
 def nav_group_of(key,parent=None):
  route=parent or key
@@ -346,11 +364,11 @@ def nav_html(l,key,parent=None):
   items=''
   for k in keys:
    if k in hidden:continue
-   text=ALL_SERVICES[l=='ru'] if k=='services' else label(l,k)
+   text=pick(l,ALL_SERVICES) if k=='services' else label(l,k)
    items+=f'<a href="{link(l,k)}"'+(' aria-current="page"' if key==k else '')+f'>{h(text)}</a>'
   if not items:continue
   summary=' class="current-group"' if current==index else ''
-  out+=f'<details class="nav-group"><summary{summary}>{h(name[l=="ru"])}</summary><div class="nav-dropdown">{items}</div></details>'
+  out+=f'<details class="nav-group"><summary{summary}>{h(pick(l,name))}</summary><div class="nav-dropdown">{items}</div></details>'
  for k in NAV_LINKS:
   if k in hidden:continue
   out+=f'<a href="{link(l,k)}"'+(' aria-current="page"' if key==k else '')+f'>{h(label(l,k))}</a>'
@@ -381,7 +399,10 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  page_head=soup.select_one('.page-heading')
  if page_head and art:
   page_head['class'].append('scene-heading')
-  page_head.insert(0,soup.new_tag('img',src=path(art),alt=''))
+  head_img=soup.new_tag('img',src=path(art),alt='')
+  head_edit=img_edit(head_img,'aboutHero' if key=='about' else 'head-'+(key if key in SECTION_ART else parent or key))
+  if head_edit and image_edit_height(head_edit):page_head['class'].append('has-img-h');page_head['style']=image_edit_height(head_edit)
+  page_head.insert(0,head_img)
   eyebrow=page_head.select_one('.eyebrow')
   if eyebrow:eyebrow.decompose()
  skip['href']='#main'
@@ -391,6 +412,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  del brand['aria-label']
  brand.select_one('.brand-emblem')['aria-hidden']='true'
  emblem=brand.select_one('.brand-emblem'); emblem.clear(); emblem.append(B(f'<img src="{PREFIX}assets/ahad-avatar.webp" alt="" width="39" height="39" decoding="async">','html.parser'))
+ img_edit(emblem.img,'headerEmblem')
  brand.small.string='FILM & LIVE PRODUCTION'
  n=soup.select_one('#mainNav')
  n.clear()
@@ -401,7 +423,10 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   a['href']=link(a['data-lang'],key)
   a['hreflang']=a['data-lang']
   a['lang']=a['data-lang']
-  a['aria-label']='AZ — Azərbaycanca' if a['data-lang']=='az' else 'RU — По-русски'
+  a['aria-label']={'az':'AZ — Azərbaycanca','ru':'RU — По-русски','en':'EN — English'}[a['data-lang']]
+  if a['data-lang']==l:a['class']=['active'];a['aria-current']='page'
+  else:
+   a.attrs.pop('aria-current',None);a.attrs.pop('class',None)
  for a in soup.select('a[href]'):
   u=a['href']; k=u.lstrip('#');
   if u==DEFAULT_WHATSAPP and S.get('whatsapp'):a['href']=whatsapp
@@ -422,14 +447,15 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   for attr in ('src','href'):
    u=elem.get(attr,''); clean=u.removeprefix('../');
    if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13')
- for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф')
- if l=='ru':
-  for img in soup.select('.footer-brand img'):img['alt']='Официальный логотип AHADALIFILMS'
-  for img in soup.select('.hero img'):img['alt']='Свадебная видеосъёмка'
-  for img in soup.select('.about-story-video img'):img['alt']='История видеографа — видео с AI'
+ for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф');img_edit(img,'aboutCard')
+ for img in soup.select('img.hero-portrait'):img_edit(img,'homeHero')
+ if l in ('ru','en'):
+  for img in soup.select('.footer-brand img'):img['alt']='Официальный логотип AHADALIFILMS' if l=='ru' else 'AHADALIFILMS official logo'
+  for img in soup.select('.hero img'):img['alt']='Свадебная видеосъёмка' if l=='ru' else 'Wedding videography'
+  for img in soup.select('.about-story-video img'):img['alt']='История видеографа — видео с AI' if l=='ru' else 'A videographer\'s story — AI-made video'
  foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a><a href="{PREFIX}admin/">Studio Admin</a>','html.parser'))
  title=(title or (title_of(l,key) if key in copy_defaults['titles'] else label(l,key) if key in labels else key))+' | AHADALIFILMS'
- desc=desc or (section_descriptions[key][l=='ru'] if key in section_descriptions else title)
+ desc=desc or (pick(l,section_descriptions[key]) if key in section_descriptions else title)
  canon=BASE+'/'+loc(l,key)
  indexable=index and not PREVIEW and key not in ('search','reviews') and (parent or key) not in hidden
  if backgrounds.get(key) and not is_disk(backgrounds[key]):image=backgrounds[key]
@@ -437,7 +463,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  soup.title.string=title
  if not indexable:soup.select_one('meta[name=robots]')['content']='noindex, follow'
  for field,value in {'description':desc,'og:title':title,'og:description':desc,'og:url':canon,'og:image':og_image,
-   'og:locale:alternate':tr(l,'ru_RU','az_AZ'),'twitter:title':title,'twitter:description':desc,'twitter:image':og_image}.items():
+   'og:locale:alternate':{'az':'ru_RU','ru':'az_AZ','en':'ru_RU'}[l],'twitter:title':title,'twitter:description':desc,'twitter:image':og_image}.items():
   attr='property' if field.startswith('og:') else 'name'
   tag=soup.find('meta',attrs={attr:field})
   if not tag:
@@ -445,12 +471,20 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
    soup.head.append(tag)
   tag['content']=value
  soup.select_one('link[rel=canonical]')['href']=canon
- for a in soup.select('link[hreflang]'):a['href']=BASE+'/'+loc('ru' if a['hreflang']=='ru' else 'az',key)
+ for a in soup.select('link[hreflang]'):a['href']=BASE+'/'+loc(a['hreflang'] if a['hreflang'] in ('ru','en') else 'az',key)
+ locale_meta=soup.find('meta',attrs={'property':'og:locale'})
+ if locale_meta:locale_meta['content']={'az':'az_AZ','ru':'ru_RU','en':'en_US'}[l]
+ alt_meta=soup.find('meta',attrs={'property':'og:locale:alternate'})
+ others=[x for x in ('az_AZ','ru_RU','en_US') if x!={'az':'az_AZ','ru':'ru_RU','en':'en_US'}[l]]
+ if alt_meta:
+  alt_meta['content']=others[0]
+  for extra in others[1:]:alt_meta.insert_after(soup.new_tag('meta',attrs={'property':'og:locale:alternate','content':extra}))
  for js in soup.select('script[type="application/ld+json"]'):
   obj=json.loads(js.string);obj['url']=BASE+'/';obj['image']=BASE+'/assets/ahadalifilms-original-logo.webp';obj['sameAs']=[S['youtube'],S['tiktok']]+[u for u in obj.get('sameAs',[]) if 'youtube' not in u and 'tiktok' not in u and not ('instagram' in u and S.get('instagram'))]+([S['instagram']] if S.get('instagram') else [])
   if S.get('phone'):obj['telephone']=phone
+  if l=='en':obj['inLanguage']='en'
   js.string=json.dumps(obj,ensure_ascii=False).replace('<','\\u003c');hashes.add(base64.b64encode(hashlib.sha256(js.string.encode()).digest()).decode())
- soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><link rel="stylesheet" href="{PREFIX}css/tema-f.css?v=1"><script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script><script defer src="{PREFIX}js/tema-f.js?v=1"></script>','html.parser'))
+ soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><link rel="stylesheet" href="{PREFIX}css/tema-f.css?v=1">{(f'<link rel="stylesheet" href="{PREFIX}css/image-edits.css?v=1">' if IMAGE_EDITS else '')}{(f'<script defer src="{PREFIX}js/i18n-en.js"></script>' if l=='en' else '')}<script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script><script defer src="{PREFIX}js/tema-f.js?v=1"></script>','html.parser'))
  # Studio Admin theme: accent/background colours and entrance motion.
  if THEME:soup.html['style']=THEME
  if MOTION:soup.html['data-motion']=MOTION
@@ -480,9 +514,17 @@ for shell in shells.values():
  shell.main.clear()
  for external in shell.select('link[href^="https://fonts.googleapis.com"],link[href^="https://fonts.gstatic.com"]'):
   external.decompose()
+ # Three-way language switch (AZ | RU | EN) and hreflang alternates, whatever the source template has.
+ group=shell.select_one('.language')
+ for code in LANGS:
+  if not group.select_one(f'[data-lang="{code}"]'):group.append(shell.new_tag('a',attrs={'data-lang':code,'href':'#'}))
+  group.select_one(f'[data-lang="{code}"]').string=code.upper()
+ for code in ('az','ru','en'):
+  if not shell.select_one(f'link[hreflang="{code}"]'):
+   shell.select_one('link[hreflang="x-default"]').insert_before(shell.new_tag('link',rel='alternate',hreflang=code,href='#'))
  local_fonts=shell.new_tag('link',rel='stylesheet',href=PREFIX+'css/fonts.css')
  shell.select_one('link[href*="css/style.css"]').insert_before(local_fonts)
-for l in ['az','ru']:
+for l in LANGS:
  p=visible('projects'); hero=original(l,'.hero'); hero.h1.clear();hero.h1.string=t(S['heroTitle'],l); hero.select_one('.hero-description').string=t(S['heroText'],l); btn=hero.select_one('.media-play'); show=next((x for x in p if x['id']==S['showreel'] and x['platform']=='youtube'),None)
  show_id=public['settings']['showreel']
  if btn and show_id:
@@ -514,12 +556,12 @@ for l in ['az','ru']:
   order=link(l,'booking')+(f'?service={quote(service,safe="")}' if service else '')
   actions=(f'<div class="project-actions">'+(f'<a class="btn btn-gold" href="{order}">{tr(l,"Bu üslubda çəkiliş sifariş et","Заказать съёмку в этом стиле")}</a>' if 'booking' not in hidden else '')
            +f'<button class="btn btn-outline share-project">{tr(l,"Layihəni paylaş","Поделиться")}</button>'
-           +f'<a class="text-link" href="{link(l,back)}">{h(labels[back][l=="ru"])}</a></div>')
+           +f'<a class="text-link" href="{link(l,back)}">{h(label(l,back))}</a></div>')
   others=[y for y in p if y['section']==x['section'] and y['id']!=x['id']][:2]
   related=(f'<section class="related-projects"><h2>{tr(l,"Digər layihələr","Другие проекты")}</h2><ul>'
            +''.join(f'<li><a href="{link(l,"project/"+y["id"])}">{h(t(y["title"],l))}</a></li>' for y in others)+'</ul></section>') if others else ''
   render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
- gear_title=gear_titles[l=='ru']
+ gear_title=pick(l,gear_titles)
  gear_intro=tr(l,'Kamera və obyektivlərdən işıq və səsə qədər çəkilişdə istifadə etdiyim avadanlıqlar.',
                'Мой комплект для съёмок: камеры, объективы, свет, звук и стабилизация.')
  render(l,'equipment',scenic('equipment',gear_catalog(l,visible('equipment'))),gear_title,gear_intro)
@@ -580,8 +622,12 @@ if 'gallery' not in hidden:
 if 'equipment' not in hidden:
  search.extend(dict(title={'az':x['name'],'ru':x['name']},url='gear/'+x['id'],description=x['description'])
                for x in visible('equipment'))
+# English entries: admin-written "en" wins, otherwise the dictionary translation (same text the EN pages show).
+for entry in search:
+ for field in ('title','description','category'):
+  if isinstance(entry.get(field),dict):entry[field]={**entry[field],'en':t(entry[field],'en')}
 (OUT/'data/search.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
-(OUT/'data/site-labels.json').write_text(json.dumps({scope:{key:dict(zip(('az','ru'),pair)) for key,pair in group.items()} for scope,group in copy_defaults.items()},ensure_ascii=False),encoding='utf-8')
+(OUT/'data/site-labels.json').write_text(json.dumps({scope:{key:dict(zip(('az','ru','en'),(*pair,pick('en',pair)))) for key,pair in group.items()} for scope,group in copy_defaults.items()},ensure_ascii=False),encoding='utf-8')
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+h(u)+'</loc></url>' for u in urls)+'</urlset>',encoding='utf-8')
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n'+('' if PREVIEW else f'Sitemap: {BASE}/sitemap.xml\n'),encoding='utf-8')
 # Search Console ownership file(s): everything in static/ is copied to the site root unchanged.
@@ -597,5 +643,9 @@ if booking_host and booking_host!='wa.me':headers=headers.replace('form-action h
 if PREVIEW:
  headers=headers.replace('  X-Content-Type-Options:', '  X-Robots-Tag: noindex\n  X-Content-Type-Options:',1)
 (OUT/'_headers').write_text(headers,encoding='utf-8')
-(OUT/'404.html').write_text(f'<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 | AHADALIFILMS</title><link rel="stylesheet" href="{PREFIX}css/style.css"></head><body><main class="wrap section"><h1>404</h1><p>Səhifə tapılmadı.</p><a class="btn btn-gold" href="{PREFIX}">Ana səhifə</a><a class="btn btn-outline" href="{PREFIX}ru/">Главная</a></main></body></html>',encoding='utf-8')
+(OUT/'404.html').write_text(f'<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 | AHADALIFILMS</title><link rel="stylesheet" href="{PREFIX}css/style.css"></head><body><main class="wrap section"><h1>404</h1><p>Səhifə tapılmadı.</p><a class="btn btn-gold" href="{PREFIX}">Ana səhifə</a><a class="btn btn-outline" href="{PREFIX}ru/">Главная</a><a class="btn btn-outline" href="{PREFIX}en/">Home (EN)</a></main></body></html>',encoding='utf-8')
+if MISSING_EN:
+ print('EN translation missing for',len(MISSING_EN),'strings:',file=__import__('sys').stderr)
+ for text in sorted(MISSING_EN):print('  EN?',repr(text),file=__import__('sys').stderr)
+ if os.getenv('EN_STRICT')=='1':raise SystemExit(1)
 print(f'Generated {len(list(OUT.rglob("index.html")))-1} public pages, {len(D["projects"])} projects, {len(D["equipment"])} equipment records.')

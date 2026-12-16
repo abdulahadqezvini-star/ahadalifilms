@@ -64,10 +64,17 @@ for file in pages:
         errors.append(f'{relative} missing page title or description')
     if soup.select_one('link[rel=canonical]')['href'] != page_url:
         errors.append(f'{relative} wrong canonical')
-    alternate_path = relative.removeprefix('ru/').removesuffix('index.html')
+    alternate_path = relative.removeprefix('ru/').removeprefix('en/').removesuffix('index.html')
     alternates = {tag['hreflang']: tag['href'] for tag in soup.select('link[hreflang]')}
-    if alternates != {'az': base + alternate_path, 'ru': base + 'ru/' + alternate_path, 'x-default': base + alternate_path}:
+    if alternates != {'az': base + alternate_path, 'ru': base + 'ru/' + alternate_path, 'en': base + 'en/' + alternate_path, 'x-default': base + alternate_path}:
         errors.append(f'{relative} wrong hreflang')
+    page_language = 'ru' if relative.startswith('ru/') else 'en' if relative.startswith('en/') else 'az'
+    if soup.html.get('lang') != page_language:
+        errors.append(f'{relative} wrong html lang')
+    switch = {a.get('data-lang'): a for a in soup.select('.language a[data-lang]')}
+    if set(switch) != {'az', 'ru', 'en'} or [a['data-lang'] for a in soup.select('.language a.active')] != [page_language] \
+            or any(urlsplit(switch[code]['href']).path != '/' + ('' if code == 'az' else code + '/') + alternate_path for code in switch):
+        errors.append(f'{relative} language switch AZ | RU | EN wrong')
     if preview and 'noindex' not in robots:
         errors.append(f'{relative} missing preview noindex')
     if 'noindex' not in robots:
@@ -83,7 +90,7 @@ if indexed_urls != expected_urls:
     errors.append('Sitemap differs from the indexable routes')
 
 hidden_pages = set(source['settings'].get('hiddenPages', []))
-for language in ('', 'ru/'):
+for language in ('', 'ru/', 'en/'):
     # 'Toy klipləri' (love-story) is no longer a public page.
     if (dist / language / 'love-story').exists():
         errors.append(f'{language}love-story page exists')
@@ -128,8 +135,8 @@ if 'button.btn-outline{background:transparent;color:var(--text)' not in features
     errors.append('button.btn styles (share-project contrast fix) are missing')
 if 'function modalExtras' not in site_js or 'ahadalifilmsShare' not in (dist / 'js/engagement.js').read_text(encoding='utf-8'):
     errors.append('Player share/comments controls or the share helper are missing')
-for language in ('', 'ru/'):
-    share_text, comments_text = ('Поделиться', 'Отзывы') if language else ('Paylaş', 'Rəy yaz')
+for language in ('', 'ru/', 'en/'):
+    share_text, comments_text = {'': ('Paylaş', 'Rəy yaz'), 'ru/': ('Поделиться', 'Отзывы'), 'en/': ('Share', 'Reviews')}[language]
     for section in ('portfolio', 'music', 'shorts', 'bts'):
         file = dist / language / section / 'index.html'
         if not file.exists():
@@ -149,7 +156,7 @@ for language in ('', 'ru/'):
         section = soup.select_one('section#comments.project-comments[data-project-id]')
         heading = section and section.select_one('h2')
         form = section and section.select_one('form.project-comment-form')
-        if not section or heading.get_text() != ('Отзывы' if language else 'Rəylər') or not form \
+        if not section or heading.get_text() != {'': 'Rəylər', 'ru/': 'Отзывы', 'en/': 'Reviews'}[language] or not form \
                 or section['data-project-id'] != file.parent.name or not form.select_one('input[name=website]') \
                 or not form.select_one('[role=status][aria-live=polite]'):
             errors.append(f'{file.relative_to(dist).as_posix()}: project comment section missing or incomplete')
@@ -165,13 +172,12 @@ for file in pages:
         continue
     soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
     nav = soup.select_one('#mainNav')
-    russian = relative.startswith('ru/')
-    home_link = prefix + ('ru/' if russian else '')
+    home_link = prefix + ('ru/' if relative.startswith('ru/') else 'en/' if relative.startswith('en/') else '')
     groups = nav.select('details.nav-group')
     if len(groups) != 2 or any(not group.select_one('summary') or not group.select('.nav-dropdown a') for group in groups):
         errors.append(f'{relative}: header dropdown groups missing')
     hrefs = [a['href'] for a in nav.select('a')]
-    if home_link in hrefs or any(a.get_text(strip=True) in ('Ana səhifə', 'Главная', 'Rəylər', 'Отзывы') for a in nav.select('a')):
+    if home_link in hrefs or any(a.get_text(strip=True) in ('Ana səhifə', 'Главная', 'Home', 'Rəylər', 'Отзывы', 'Reviews') for a in nav.select('a')):
         errors.append(f'{relative}: header menu has a home/reviews link')
     if not nav.select_one('a.mobile-search') or not soup.select_one('.header-actions a.header-booking') \
             or not soup.select_one('.header-actions a.header-search[aria-label]'):
@@ -193,6 +199,36 @@ for name in ('refresh.css', 'v13.css', 'style.css', 'features.css', 'hero-portra
 if 'scenic-featured' in (dist / 'css/refresh.css').read_text(encoding='utf-8'):
     errors.append('refresh.css still styles the removed featured block')
 
+# English pages: no Azerbaijani/Russian text left except proper names (content titles written the same in every language).
+import re
+foreign = re.compile('[əıöüğçşƏİÖÜĞÇŞа-яА-ЯёЁ]')
+NAME_OK = ('Çoknə Bəbe', 'Şamxal', 'Qəzvini', 'Azərbaycanca', 'По-русски')
+# (Skipped for tests that build their own sample content: new admin text without an EN value falls back to AZ by design.)
+for file in ([] if os.getenv('CONTENT_JSON') else dist.glob('en/**/index.html')):
+    soup = BeautifulSoup(file.read_text(encoding='utf-8'), 'html.parser')
+    for node in soup.find_all(string=True):
+        if node.parent.name not in ('script', 'style') and foreign.search(node) and not any(x in node for x in NAME_OK):
+            errors.append(f'{file.relative_to(dist).as_posix()}: untranslated text {node.strip()[:50]!r}')
+            break
+    for tag in soup.find_all(True):
+        for attribute, value in tag.attrs.items():
+            value = ' '.join(value) if isinstance(value, list) else value
+            if attribute not in ('src', 'href', 'data-cover', 'data-url', 'data-local') and foreign.search(value) \
+                    and not any(x in value for x in NAME_OK):
+                errors.append(f'{file.relative_to(dist).as_posix()}: untranslated {attribute} {value[:50]!r}')
+                break
+english_home = BeautifulSoup((dist / 'en/index.html').read_text(encoding='utf-8'), 'html.parser')
+if english_home.title.string != 'Videographer Ahad Aliyev | AHADALIFILMS' or 'Professional filming since 2022 · Azerbaijan' not in english_home.get_text():
+    errors.append('English home title / hero eyebrow wrong')
+if any('/en/' not in u for u in indexed_urls if '/en/' in u) or not any(u.endswith('/en/portfolio/') for u in indexed_urls):
+    errors.append('Sitemap has no English URLs')
+search_items = json.loads((dist / 'data/search.json').read_text(encoding='utf-8'))
+if not all((item['title'] or {}).get('en') is not None for item in search_items):
+    errors.append('search.json items without English title')
+if not (dist / 'js/i18n-en.js').is_file() or not english_home.select_one('script[src$="js/i18n-en.js"]'):
+    errors.append('English runtime strings (js/i18n-en.js) are missing')
+if (dist / 'en').is_dir() and sorted(p.relative_to(dist / 'en').as_posix() for p in (dist / 'en').rglob('index.html')) != sorted(p.relative_to(dist / 'ru').as_posix() for p in (dist / 'ru').rglob('index.html')):
+    errors.append('EN and RU page sets differ')
 print(f'Pages: {len(pages)}. Static errors: {len(errors)}.')
 for error in errors[:40]:
     print(error)

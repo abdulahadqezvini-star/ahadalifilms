@@ -7,6 +7,7 @@ this site's ids ('music' is this site's id for the reference 'singer-clips').
 from html import escape
 import re
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
+from i18n_en import en_text
 
 # Ids used by the reference admin schema that have another name on this site.
 ALIASES = {'singer-clips': 'music'}
@@ -26,7 +27,7 @@ def h(value):
 
 
 def tr(language, az, ru):
-    return az if language == 'az' else ru
+    return az if language == 'az' else ru if language == 'ru' else en_text(az, ru)
 
 
 def alias(key):
@@ -233,3 +234,51 @@ def card_actions(locale, share_url, comments_url, title):
     return (f'<div class="card-actions"><button type="button" class="card-share" data-share-url="{h(share_url)}" '
             f'data-share-title="{h(title)}" aria-label="{share}: {h(title)}"><span aria-hidden="true">⤴</span>{share}</button>'
             + link + '</div>')
+
+
+# --- Studio Admin "Şəkil redaktoru": settings.imageEdits -> inline CSS variables -----------------
+# Slot names mirror imageSlots in js/studio-content.mjs (tests/image_edits.mjs checks they match).
+_IMG_PAGES = ('portfolio', 'music', 'shorts', 'bts', 'gallery', 'equipment', 'services', 'studio',
+              'booking', 'contact', 'reviews')
+IMAGE_SLOTS = {'headerEmblem': False, 'homeHero': False, 'aboutCard': False, 'aboutHero': True}
+IMAGE_SLOTS.update({'head-' + k: True for k in _IMG_PAGES})
+IMAGE_SLOTS.update({'card-' + k: True for k in _IMG_PAGES + ('about',)})
+
+
+def _num(value, low, high):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return round(min(high, max(low, float(value))), 1)
+
+
+def clean_image_edits(value):
+    """Keep only known slots with numeric values clamped to the allowed ranges."""
+    out = {}
+    if not isinstance(value, dict):
+        return out
+    for slot, edit in value.items():
+        if slot not in IMAGE_SLOTS or not isinstance(edit, dict):
+            continue
+        x, y, zoom = _num(edit.get('x'), 0, 100), _num(edit.get('y'), 0, 100), _num(edit.get('zoom'), 1, 3)
+        if x is None or y is None or zoom is None:
+            continue
+        item = {'x': x, 'y': y, 'zoom': zoom}
+        h = _num(edit.get('h'), 70, 160) if IMAGE_SLOTS[slot] else None
+        if h is not None:
+            item['h'] = h
+        out[slot] = item
+    return out
+
+
+def _fmt(number):
+    return ('%g' % number)
+
+
+def image_edit_style(edit):
+    """Inline custom properties for the <img> (position and zoom)."""
+    return f"--img-x:{_fmt(edit['x'])}%;--img-y:{_fmt(edit['y'])}%;--img-zoom:{_fmt(edit['zoom'])}"
+
+
+def image_edit_height(edit):
+    """Custom property for the frame (scene heading / card) when its height was changed."""
+    return f"--img-h:{_fmt(edit['h'])}" if edit and 'h' in edit else ''

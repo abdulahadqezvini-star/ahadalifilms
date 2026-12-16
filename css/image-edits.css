@@ -1,0 +1,9 @@
+/* Studio Admin "Şəkil redaktoru": yalnız imageEdits olduqda səhifəyə qoşulur.
+   Yalnız object-position, scale və kadr hündürlüyü; filtr/maska yoxdur. */
+img[data-img-edit]{
+  object-position:var(--img-x,50%) var(--img-y,50%)!important;
+  scale:var(--img-zoom,1);
+  transform-origin:var(--img-x,50%) var(--img-y,50%);
+}
+.scene-heading.has-img-h{min-height:calc(clamp(230px,34vw,435px) * var(--img-h,100) / 100)}
+.scene-link.has-img-h{min-height:calc(190px * var(--img-h,100) / 100)}

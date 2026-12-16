@@ -6,7 +6,8 @@
 (() => {
   const root = document.documentElement;
   const russian = root.lang === 'ru';
-  const tr = (az, ru) => (russian ? ru : az);
+  const english = root.lang === 'en';
+  const tr = (az, ru) => (russian ? ru : english ? (window.AHAD_EN || {})[az] ?? az : az);
   const line = (tag, copy) => {
     const element = document.createElement(tag);
     element.textContent = copy;
@@ -165,7 +166,7 @@
     }
   }
 
-  const formatter = new Intl.DateTimeFormat(russian ? 'ru-RU' : 'az-AZ', { timeZone: 'Asia/Baku', dateStyle: 'medium' });
+  const formatter = new Intl.DateTimeFormat(russian ? 'ru-RU' : english ? 'en-GB' : 'az-AZ', { timeZone: 'Asia/Baku', dateStyle: 'medium' });
   function renderReview(review, options) {
         const article = document.createElement('article');
         const author = document.createElement('header');
