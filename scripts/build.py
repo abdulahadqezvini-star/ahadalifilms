@@ -390,6 +390,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  brand['href']=link(l,'home')
  del brand['aria-label']
  brand.select_one('.brand-emblem')['aria-hidden']='true'
+ emblem=brand.select_one('.brand-emblem'); emblem.clear(); emblem.append(B(f'<img src="{PREFIX}assets/ahad-avatar.webp" alt="" width="39" height="39" decoding="async">','html.parser'))
  brand.small.string='FILM & LIVE PRODUCTION'
  n=soup.select_one('#mainNav')
  n.clear()
@@ -583,6 +584,9 @@ if 'equipment' not in hidden:
 (OUT/'data/site-labels.json').write_text(json.dumps({scope:{key:dict(zip(('az','ru'),pair)) for key,pair in group.items()} for scope,group in copy_defaults.items()},ensure_ascii=False),encoding='utf-8')
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+h(u)+'</loc></url>' for u in urls)+'</urlset>',encoding='utf-8')
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n'+('' if PREVIEW else f'Sitemap: {BASE}/sitemap.xml\n'),encoding='utf-8')
+# Search Console ownership file(s): everything in static/ is copied to the site root unchanged.
+for _f in (R/'static').glob('*') if (R/'static').is_dir() else []:
+    if _f.is_file(): (OUT/_f.name).write_bytes(_f.read_bytes())
 headers=(R/'templates/headers').read_text(encoding='utf-8')
 headers=headers.replace('JSON_LD_HASHES',' '.join("'sha256-"+value+"'" for value in sorted(hashes)))
 if S.get('analyticsId'):

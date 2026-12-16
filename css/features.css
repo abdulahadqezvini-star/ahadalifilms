@@ -155,3 +155,7 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
 .photo-comments-panel .project-comments{margin-top:14px;padding-top:16px;border-color:#ffffff33}
 .photo-comments-panel .project-comments h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .viewer18[open]{overflow-y:auto}
+
+/* Header emblem: the owner's portrait instead of the letter A (same 39 px footprint). */
+.brand-emblem{padding:0;overflow:hidden;clip-path:none;border-radius:50%;border:1px solid var(--gold,#cda66d)}
+.brand-emblem img{display:block;width:100%;height:100%;object-fit:cover}
