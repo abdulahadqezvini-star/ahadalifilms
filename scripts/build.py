@@ -450,7 +450,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   obj=json.loads(js.string);obj['url']=BASE+'/';obj['image']=BASE+'/assets/ahadalifilms-original-logo.webp';obj['sameAs']=[S['youtube'],S['tiktok']]+[u for u in obj.get('sameAs',[]) if 'youtube' not in u and 'tiktok' not in u and not ('instagram' in u and S.get('instagram'))]+([S['instagram']] if S.get('instagram') else [])
   if S.get('phone'):obj['telephone']=phone
   js.string=json.dumps(obj,ensure_ascii=False).replace('<','\\u003c');hashes.add(base64.b64encode(hashlib.sha256(js.string.encode()).digest()).decode())
- soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script>','html.parser'))
+ soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><link rel="stylesheet" href="{PREFIX}css/tema-f.css?v=1"><script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script><script defer src="{PREFIX}js/tema-f.js?v=1"></script>','html.parser'))
  # Studio Admin theme: accent/background colours and entrance motion.
  if THEME:soup.html['style']=THEME
  if MOTION:soup.html['data-motion']=MOTION
