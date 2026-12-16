@@ -1,0 +1,189 @@
+/* TEMA F · Obyektiv və fokus. Kino obyektivi: anamorfik flare, bokeh, rack focus, iris keçidi. Yalnız vizual qat. */
+:root{
+  --tf-bg:#040404; --tf-graphite:#0d0d0e; --tf-graphite-2:#161617; --tf-ink:#f3ede2; --tf-muted:#b4ada0;
+  --tf-champ:#e6d3a8; --tf-champ-soft:rgba(230,211,168,.16); --tf-champ-line:rgba(230,211,168,.34);
+  --tf-ease:cubic-bezier(.2,.7,.1,1);
+  --bg:#040404; --surface:#0b0b0c; --alt:#101011; --line:rgba(230,211,168,.16);
+  --text:#f3ede2; --muted:#b4ada0; --gold:#e6d3a8; --gold-light:#f3e6c4;
+}
+html{background:var(--tf-bg);overflow-x:clip}
+body{background:transparent!important;color:var(--text);overflow-x:clip;font-family:Onest,'DM Sans',system-ui,sans-serif}
+h1,h2,h3,.brand{font-family:Onest,sans-serif;font-weight:700;letter-spacing:-.035em}
+h1{letter-spacing:-.045em}
+::selection{background:rgba(230,211,168,.3);color:#fff}
+
+/* ===== Arxa fon qatları ===== */
+.tf-scene{position:fixed;inset:-4%;z-index:-5;pointer-events:none;background:var(--tf-bg) var(--tf-img,none) center/cover no-repeat;
+  filter:blur(16px) grayscale(.75) brightness(.5) contrast(1.05);opacity:.7;animation:tfBreath 16s ease-in-out infinite alternate;will-change:transform}
+@keyframes tfBreath{from{transform:scale(1)}to{transform:scale(1.05)}}
+.tf-shade{position:fixed;inset:0;z-index:-4;pointer-events:none;
+  background:radial-gradient(ellipse 80% 70% at 50% 45%,transparent 0,rgba(4,4,4,.55) 100%),linear-gradient(180deg,rgba(4,4,4,.5),rgba(4,4,4,.15) 40%,rgba(4,4,4,.6))}
+.tf-glow{position:fixed;inset:0;z-index:-4;pointer-events:none;opacity:.7;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 38% at var(--tf-gx,72%) var(--tf-gy,28%),rgba(230,211,168,.13),transparent 70%);animation:tfGlow 11s ease-in-out infinite alternate}
+@keyframes tfGlow{from{transform:translate3d(-3%,0,0);opacity:.45}to{transform:translate3d(4%,3%,0);opacity:.85}}
+.tf-cv{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.tf-flare{position:fixed;left:0;right:0;z-index:-2;pointer-events:none;height:2px;top:var(--tf-fy,34%);overflow:visible}
+.tf-flare i{position:absolute;left:0;top:0;width:70vw;height:100%;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(230,211,168,.0) 8%,rgba(243,237,226,.85) 50%,rgba(230,211,168,0) 92%,transparent);
+  box-shadow:0 0 18px 3px rgba(230,211,168,.25);animation:tfSweep 17s cubic-bezier(.45,0,.25,1) infinite}
+.tf-flare i+i{top:calc(var(--tf-fgap,30vh));width:46vw;height:1px;animation-duration:23s;animation-delay:-9s;box-shadow:0 0 10px 1px rgba(230,211,168,.18)}
+@keyframes tfSweep{0%{transform:translateX(-80vw);opacity:0}15%{opacity:.7}50%{opacity:.9}85%{opacity:.55}100%{transform:translateX(110vw);opacity:0}}
+.tf-vig{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 95% 85% at 50% 50%,transparent 45%,rgba(0,0,0,.72) 100%);animation:tfVig 9s ease-in-out infinite alternate}
+@keyframes tfVig{from{opacity:.75}to{opacity:1}}
+.tf-grain{position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:tfGrain .9s steps(6) infinite}
+@keyframes tfGrain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.tf-zebra{position:fixed;z-index:-2;pointer-events:none;width:34vw;height:26vh;right:6vw;top:14vh;opacity:0;
+  background:repeating-linear-gradient(135deg,rgba(230,211,168,.0) 0 7px,rgba(230,211,168,.1) 7px 9px);
+  -webkit-mask:radial-gradient(ellipse at 50% 50%,#000,transparent 70%);mask:radial-gradient(ellipse at 50% 50%,#000,transparent 70%);animation:tfZebra 14s linear infinite}
+@keyframes tfZebra{0%{background-position:0 0;opacity:0}20%{opacity:.8}60%{opacity:.5}100%{background-position:60px 0;opacity:0}}
+.tf-bars{position:fixed;left:0;right:0;z-index:-1;pointer-events:none;height:9vh;display:none;background:linear-gradient(#000,rgba(0,0,0,.0))}
+.tf-bars.b{bottom:0;top:auto;background:linear-gradient(rgba(0,0,0,0),#000)}
+.tf-bars.t{top:0}
+
+/* bölməyə görə fərq */
+html.tf-p-portfolio .tf-bars,html.tf-p-project .tf-bars{display:block}
+html.tf-p-portfolio{--tf-fy:38%;--tf-fgap:22vh}
+html.tf-p-shorts .tf-flare i,html.tf-p-gallery .tf-flare i:nth-child(2){display:none}
+html.tf-p-music{--tf-gx:50%;--tf-gy:6%}
+html.tf-p-music .tf-glow{animation-duration:3.4s}
+html.tf-p-equipment .tf-flare{--tf-fy:52%}
+html.tf-p-bts .tf-scene{opacity:.4}
+html.tf-p-bts .tf-vig{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 30%,rgba(0,0,0,.85) 100%)}
+html.tf-p-studio .tf-zebra,html.tf-p-portfolio .tf-zebra,html.tf-p-equipment .tf-zebra{display:block}
+html:not(.tf-p-studio):not(.tf-p-portfolio):not(.tf-p-equipment) .tf-zebra{display:none}
+
+/* Mövcud fon sahələri: öz qatımız əvəz edir */
+.scenic{background:transparent!important}
+.scenic-art{opacity:0!important}
+.hero,body[data-page=home] .hero,[data-page=home] main>.section:last-child{background:linear-gradient(90deg,rgba(4,4,4,.55),rgba(4,4,4,.1))!important}
+.section,.section-alt,.page-heading,main{background-color:transparent!important}
+.section-alt{background:linear-gradient(180deg,rgba(13,13,14,.55),rgba(13,13,14,.3))!important}
+footer,.footer{border-top:1px solid var(--tf-champ-soft);color:var(--tf-muted)}
+
+/* ===== Başlıq və menyu ===== */
+.header{background:rgba(4,4,4,.62)!important;backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);border-bottom:1px solid var(--tf-champ-soft)}
+.nav a,.nav-group summary{color:#d9d2c4}
+.nav a:hover,.nav-group summary:hover,.nav a[aria-current=page]{color:var(--tf-champ)}
+.nav-dropdown{background:rgba(8,8,9,.92)!important;backdrop-filter:blur(18px);border:1px solid var(--tf-champ-line)!important;border-radius:6px!important;box-shadow:0 30px 70px -20px #000}
+.nav-dropdown a{border-radius:4px}
+.nav-dropdown a:hover{background:rgba(230,211,168,.1)}
+.brand-gold{color:var(--tf-champ)}
+.brand small{letter-spacing:.03em!important}
+.language{border-color:var(--tf-champ-line)!important;border-radius:6px}
+.language .active{background:var(--tf-champ)!important;color:#040404!important}
+.header-cta,.header-booking{background:transparent!important;border-color:var(--tf-champ)!important;color:var(--tf-champ)!important;border-radius:6px!important}
+.header-cta:hover,.header-booking:hover{background:var(--tf-champ)!important;color:#040404!important}
+.menu-btn{border-color:var(--tf-champ-line)!important;border-radius:6px!important}
+.menu-btn span{background:var(--tf-champ)!important}
+.live-dot{background:var(--tf-champ)!important;box-shadow:none}
+
+/* Düymələr */
+.btn{border-radius:6px!important;transition:transform .35s var(--tf-ease),background-color .25s,color .25s,border-color .25s!important}
+.btn-gold{background:var(--tf-champ)!important;color:#040404!important;border-color:var(--tf-champ)!important}
+.btn-gold:hover{transform:translateY(-2px);background:#f3e6c4!important}
+.btn-outline{border-color:var(--tf-champ-line)!important;color:var(--tf-ink)!important;background:rgba(4,4,4,.35)}
+.btn-outline:hover{background:rgba(230,211,168,.12)!important;border-color:var(--tf-champ)!important;transform:translateY(-2px)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tf-champ)!important;outline-offset:3px}
+.text-link,.section a.text-link{color:var(--tf-champ)}
+.gold-dot{color:var(--tf-champ)!important}
+.hero h1{text-shadow:0 8px 50px rgba(0,0,0,.7)}
+.hero-description,.service-strip-inner{color:#d4cdbf!important}
+
+/* ===== Kartlar: 6px, fokus mötərizələri, perspektivli əyilmə ===== */
+.scene-link,.video-card,.short-card,.service-card,.gear-card,.gear-kit,.shelf-room,.card,.review-card,.contact-card,.about-card,.about-grid>div{
+  position:relative;border-radius:6px!important;border:1px solid var(--tf-champ-soft)!important;
+  box-shadow:0 24px 60px -30px #000;transition:border-color .35s,box-shadow .35s}
+.video-card,.short-card,.service-card,.gear-card,.gear-kit,.card,.review-card,.contact-card,.about-card,.about-grid>div{background-color:rgba(10,10,11,.72)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.scenic .video-card,.scenic .short-card,.scenic .service-card,.scenic .gear-card,.scenic .gear-kit{background-color:rgba(10,10,11,.7)!important;border-color:var(--tf-champ-soft)!important}
+.scenic .shelf-room{background:rgba(8,8,9,.55)!important;border:1px solid var(--tf-champ-soft)!important}
+.scene-heading{border-radius:6px!important}
+.scene-link,.video-card,.short-card,.service-card{overflow:hidden}
+.tf-tilt{transform:perspective(900px) rotateX(var(--tf-rx,0deg)) rotateY(var(--tf-ry,0deg));transition:transform .25s var(--tf-ease),border-color .3s,box-shadow .3s}
+.tf-tilt.tf-on{border-color:var(--tf-champ-line)!important;box-shadow:0 36px 70px -30px #000,0 0 40px -18px rgba(230,211,168,.5)}
+.tf-br{position:absolute;inset:9px;z-index:5;pointer-events:none;opacity:0;transform:scale(1.05);transition:opacity .3s,transform .45s var(--tf-ease);
+  --c:var(--tf-champ);
+  background:
+    linear-gradient(var(--c),var(--c)) 0 0/16px 1px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/1px 16px no-repeat,
+    linear-gradient(var(--c),var(--c)) 100% 0/16px 1px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/1px 16px no-repeat,
+    linear-gradient(var(--c),var(--c)) 0 100%/16px 1px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/1px 16px no-repeat,
+    linear-gradient(var(--c),var(--c)) 100% 100%/16px 1px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/1px 16px no-repeat}
+.tf-on>.tf-br,a:focus-visible>.tf-br,.tf-tilt:hover>.tf-br{opacity:.95;transform:scale(1)}
+.scene-link span[aria-hidden]{color:var(--tf-champ)}
+
+/* Giriş: fokusa gələn kartlar */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .scene-link,.video-card,.short-card,.service-card,.gear-card,.shelf-room{animation:tfFocusIn linear backwards;animation-timeline:view();animation-range:entry 0% entry 50%}
+    @keyframes tfFocusIn{from{opacity:0;filter:blur(8px);transform:perspective(900px) translate3d(0,36px,-120px)}to{opacity:1;filter:none;transform:perspective(900px) none}}
+    .tf-tilt{animation:none}
+  }
+}
+
+/* ===== Keçid: İRİS + fokus çəkmə (cross-document view transition) ===== */
+@view-transition{navigation:auto}
+::view-transition{background:#040404}
+::view-transition-group(root){animation-duration:.66s}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-timing-function:cubic-bezier(.65,0,.25,1);transform-origin:50% 45%}
+::view-transition-old(root){animation-name:tfIrisOut;z-index:2}
+::view-transition-new(root){animation-name:tfFocusPull;z-index:1}
+@keyframes tfIrisOut{
+  0%{clip-path:polygon(50% -10%,100% 20%,100% 80%,50% 110%,0 80%,0 20%);opacity:1;transform:none;filter:none}
+  100%{clip-path:polygon(50% 46%,54% 48%,54% 52%,50% 54%,46% 52%,46% 48%);opacity:.2;transform:perspective(1100px) translateZ(-340px) scale(.9);filter:blur(12px)}}
+@keyframes tfFocusPull{from{opacity:.4;transform:perspective(1100px) translateZ(160px) scale(1.07);filter:blur(14px) brightness(.8)}to{opacity:1;transform:none;filter:none}}
+/* Ehtiyat (JS): view transition olmayan brauzerlər */
+.tf-iris{position:fixed;inset:0;z-index:99999;pointer-events:none;visibility:hidden;background:#040404}
+html.tf-leaving .tf-iris,html.tf-entering .tf-iris{visibility:visible}
+html.tf-leaving .tf-iris{animation:tfCloseHole .42s cubic-bezier(.6,0,.3,1) forwards}
+html.tf-entering .tf-iris{animation:tfOpenHole .55s cubic-bezier(.3,0,.2,1) forwards}
+@keyframes tfCloseHole{from{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%,50% 0)}to{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)}}
+@keyframes tfOpenHole{from{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)}to{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,50% -20%,115% 22%,115% 78%,50% 120%,-15% 78%,-15% 22%,50% -20%)}}
+html.tf-leaving main{animation:tfLeave .42s cubic-bezier(.5,0,.8,.4) forwards;transform-origin:50% 40%}
+@keyframes tfLeave{to{opacity:0;transform:perspective(1100px) translateZ(-300px) scale(.9);filter:blur(8px)}}
+html.tf-entering main{animation:tfEnter .6s var(--tf-ease) both;transform-origin:50% 40%}
+@keyframes tfEnter{from{opacity:0;transform:perspective(1100px) translateZ(200px) scale(1.06);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+
+@media (max-width:700px){
+  /* mobil: canlı blur filtri əvəzinə yüngül qrixromatik qarışma (fps) */
+  .tf-scene{filter:none;background-color:#2a2a2a;background-blend-mode:luminosity;opacity:.26;animation:none;will-change:auto}
+  .tf-glow{mix-blend-mode:normal;opacity:.55;animation:none}
+  .tf-vig{animation:none}
+  .tf-grain{display:none}
+  .tf-zebra{display:none!important}
+  .tf-br{inset:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  @view-transition{navigation:none}
+  .tf-tilt{transform:none!important}
+  .tf-flare i{opacity:.5;transform:translateX(12vw)}
+  .tf-iris{display:none}
+}
+.shelf-object{border-bottom-color:rgba(230,211,168,.55)!important}
+.gear-kit-copy h3,.shelf-group h2,.shelf-group h3{color:var(--tf-champ)}
+
+/* Haqqımda: mətn paneli çərçivəyə yapışmasın */
+.about-grid>div:not(.about-mark){padding:clamp(22px,3.2vw,44px)}
+.about-grid>div:not(.about-mark)>.eyebrow{margin-top:0}
+
+/* Haqqımda kartı: köhnə ölçü, baş bir az aşağıda görünsün */
+[data-page="about"] .scene-heading>img{object-position:50% 14%}
+
+/* ===== Mobil: emblem görünsün, toxunma sahələri ≥44px ===== */
+@media(max-width:420px){
+  .header-inner .brand-emblem{display:inline-flex;width:30px;height:30px;flex:none}
+  .header-inner .brand{gap:6px}
+}
+@media(max-width:900px){
+  .header-search{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .language a,.menu-btn{min-height:44px}
+  .nav a,.nav-group summary{min-height:44px;display:flex;align-items:center}
+  .crumb{min-height:44px;display:inline-flex;align-items:center}
+  .footer>a,.card-footer a,.text-link,.header-inner .brand{display:inline-flex;align-items:center;min-height:44px}
+  .footer{row-gap:0}
+  footer{padding-bottom:84px}
+}
+@media(hover:none){
+  .tf-tilt{transform:none!important}
+}

@@ -2,9 +2,9 @@
 
 (() => {
   const base = document.documentElement.dataset.base || '/';
-  const lang = document.documentElement.lang === 'ru' ? 'ru' : 'az';
-  const locale = lang === 'ru' ? 'ru-RU' : 'az-AZ';
-  const tr = (az, ru) => (lang === 'ru' ? ru : az);
+  const lang = ['ru', 'en'].includes(document.documentElement.lang) ? document.documentElement.lang : 'az';
+  const locale = { az: 'az-AZ', ru: 'ru-RU', en: 'en-GB' }[lang];
+  const tr = (az, ru) => (lang === 'ru' ? ru : lang === 'en' ? (window.AHAD_EN || {})[az] ?? az : az);
   const make = (tag, text, className) => {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -56,7 +56,7 @@
           output.replaceChildren(
             ...matches.map((item) => {
               const link = make('a', item.title, 'search-item');
-              link.href = base + tr('', 'ru/') + item.url + '/' + (item.fragment ? '#' + encodeURIComponent(item.fragment) : '');
+              link.href = base + (lang === 'az' ? '' : lang + '/') + item.url + '/' + (item.fragment ? '#' + encodeURIComponent(item.fragment) : '');
               return link;
             }),
           );
@@ -237,7 +237,8 @@ if (pictureDialog && typeof pictureDialog.showModal === 'function') {
   const dialog = document.querySelector('.picture-dialog');
   if (!grid || !dialog) return;
   const lang = document.documentElement.lang === 'ru';
-  const tr = (az, ru) => lang ? ru : az;
+  const english = document.documentElement.lang === 'en';
+  const tr = (az, ru) => lang ? ru : english ? (window.AHAD_EN || {})[az] ?? az : az;
   const all = Array.from(grid.querySelectorAll('.gallery-photo'));
   const albums = Array.from(new Set(all.map(photo => photo.dataset.album).filter(Boolean)));
   let visible = all;

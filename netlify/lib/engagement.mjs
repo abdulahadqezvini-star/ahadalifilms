@@ -5,6 +5,11 @@ import { getDeployStore, getStore } from '@netlify/blobs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' };
 const reply = (data, status = 200) => Response.json(data, { status, headers });
+// Approved reviews are public and change rarely: the CDN answers repeat views for 5 minutes, so a
+// page view does not run the function (saves Netlify credits). New approvals show within minutes.
+const cachedHeaders = { ...headers, 'Cache-Control': 'public, max-age=60',
+  'Netlify-CDN-Cache-Control': 'public, max-age=300, stale-while-revalidate=600', 'Netlify-Vary': 'query' };
+const cachedReply = (data) => Response.json(data, { status: 200, headers: cachedHeaders });
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const baku = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku', year: 'numeric', month: '2-digit', day: '2-digit' });
 const dayKey = (date) => baku.format(date);
@@ -97,7 +102,7 @@ export async function publicEngagement(req, context) {
     const reviews = store(context, 'studio-reviews');
     const rows = await reviews.get('inbox', { type: 'json' }) || [];
     // Without ?project the list is the site-wide reviews page, unchanged.
-    return reply({ reviews: rows.filter(row => row.state === 'published' &&
+    return cachedReply({ reviews: rows.filter(row => row.state === 'published' &&
         (project === null ? !row.projectId : row.projectId === project)).slice(0, 100)
       .map(({ name, text, date, stars, service, avatar, reply: response }) => ({
         name, text, date,

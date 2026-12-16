@@ -131,7 +131,7 @@ def main():
         assert bts_card.select_one('.tag').get_text() == 'Toy' and bts_card.select_one('.card-actions .card-share')
         assert bts_card.select_one('a[href="/project/7000000000000000002/"]')
         assert len([x for x in search if x['url'] == 'project/7000000000000000002']) == 1
-        assert len(list(out.glob('**/project/7000000000000000002/index.html'))) == 2  # AZ + RU
+        assert len(list(out.glob('**/project/7000000000000000002/index.html'))) == 3  # AZ + RU + EN
         assert 'ru/project/7000000000000000002' not in str([x['url'] for x in search])
         sitemap = (out / 'sitemap.xml').read_text(encoding='utf-8')
         assert sitemap.count('netlify.app/project/7000000000000000002/<') == 1 and sitemap.count('/ru/project/7000000000000000002/<') == 1
@@ -153,8 +153,8 @@ def main():
         assert page(out, 'contact').select_one('h2[data-i18n=contactTitle]').get_text() == 'ZƏNG EDİN'
         assert page(out, 'equipment').select_one('.shelf-room h1').get_text() == 'Studiya rəfi'
         labels = json.loads((out / 'data/site-labels.json').read_text(encoding='utf-8'))
-        assert labels['menu']['music'] == {'az': 'Musiqi klipləri', 'ru': 'Клипы'}
-        assert labels['sections']['faq'] == {'az': 'FAQ', 'ru': 'Частые вопросы'}
+        assert labels['menu']['music'] == {'az': 'Musiqi klipləri', 'ru': 'Клипы', 'en': 'Music videos'}
+        assert labels['sections']['faq'] == {'az': 'FAQ', 'ru': 'Частые вопросы', 'en': 'FAQ'}
 
         # Backgrounds: page scene picture, equipment room, wall backdrop, 'video' -> portfolio.
         assert page(out, 'gallery').select_one('.page-heading img')['src'] == '/assets/scenes/contact.webp'

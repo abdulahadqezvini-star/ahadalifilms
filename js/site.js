@@ -30,6 +30,7 @@ const I18N = {
   playOnSite:'Смотреть на сайте',openOriginal:'Открыть оригинал ↗',viewYouTube:'Открыть на YouTube ↗',viewTikTok:'Открыть в TikTok ↗',viewInstagram:'Открыть в Instagram ↗',tiktokHint:'Если видео не запускается, возможно, действуют ограничения TikTok по региону или приватности. Используйте ссылку на оригинал.',instagramHint:'Публикация Instagram может быть недоступна для встраивания. Ссылка на оригинал всегда доступна.',youtubeHint:'Если владелец запретил встраивание, откройте видео на YouTube.',close:'Закрыть',watchHere:'Нажмите, чтобы смотреть на сайте',uploadNote:'Обложка-превью. Нажмите для воспроизведения оригинала.',navLabel:'Основная навигация',menuOpen:'Открыть меню',menuClose:'Закрыть меню',locationPh:'Масаллы, Баку...',detailsPh:'Кратко опишите съёмку...',bookingMessage:'Здравствуйте, AHADALIFILMS. Хочу оставить заявку на видеосъёмку с сайта.',bookService:'Услуга',bookDate:'Дата',bookPlace:'Место',bookPhone:'Контактный номер',bookDetail:'Дополнительно',unspecified:'Ещё не определено',noDetail:'Не указано'
  }
 };
+I18N.en={playOnSite:'Watch on the site',openOriginal:'Open the original post ↗',viewYouTube:'Open on YouTube ↗',viewTikTok:'Open on TikTok ↗',viewInstagram:'Open on Instagram ↗',tiktokHint:'If the video does not play, TikTok may have privacy or regional restrictions on this post. Use the original link.',instagramHint:'The Instagram post may not open on the site. The link to the original is always available.',youtubeHint:'If the author has restricted embedding, watch the video on YouTube.',close:'Close',watchHere:'Open to watch on the site',uploadNote:'Preview image. Tap to play the original video.',navLabel:'Main navigation',menuOpen:'Open menu',menuClose:'Close menu',locationPh:'Masalli, Baku...',detailsPh:'Briefly describe the shoot...',bookingMessage:'Hello, AHADALIFILMS. I am contacting you through the website to book a shoot.',bookService:'Service',bookDate:'Date',bookPlace:'Location',bookPhone:'Phone number',bookDetail:'Additional details',unspecified:'To be confirmed',noDetail:'None'};
 Object.assign(I18N.az,{
  mapEyebrow:'ÜNVAN / XƏRİTƏ',mapTitle:'BİZİ XƏRİTƏDƏ TAPIN',mapAddress:'AHADALIFILMS · Qəzvinoba, Masallı 4437, Azərbaycan',mapHint:'Ünvanı görmək və marşrut qurmaq üçün xəritəni açın.',mapOpen:'Google Maps-də aç ↗'
 });
@@ -37,12 +38,14 @@ Object.assign(I18N.ru,{
  mapEyebrow:'АДРЕС / КАРТА',mapTitle:'НАШ АДРЕС НА КАРТЕ',mapAddress:'AHADALIFILMS · Газвиноба, Масаллы 4437, Азербайджан',mapHint:'Откройте карту, чтобы посмотреть адрес и построить маршрут.',mapOpen:'Открыть в Google Maps ↗'
 });
 
-let lang=document.documentElement.lang==='ru'?'ru':'az';
+let lang=['ru','en'].includes(document.documentElement.lang)?document.documentElement.lang:'az';
+const L=(az,ru,en)=>lang==='ru'?ru:lang==='en'?en:az;
 const el=id=>document.getElementById(id);
 const tr=k=>I18N[lang][k]||I18N.az[k]||k;
 const asset=file=>document.documentElement.dataset.base+file;
 const copy={
  az:{loading:'Yüklənir…',retry:'Yenidən cəhd et',failed:'Paylaşım yüklənmədi.',close:'Videonu bağla',phone:'Düzgün telefon nömrəsi daxil edin (məsələn, +994 50 000 00 00).',date:'Keçmiş tarix seçilə bilməz.',results:n=>`${n} paylaşım göstərilir.`},
+ en:{loading:'Loading…',retry:'Try again',failed:'The post could not be loaded.',close:'Close video',phone:'Enter a valid phone number (for example, +994 50 000 00 00).',date:'A past date cannot be selected.',results:n=>`${n} posts shown.`},
  ru:{loading:'Загрузка…',retry:'Повторить',failed:'Не удалось загрузить публикацию.',close:'Закрыть видео',phone:'Введите корректный номер телефона (например, +994 50 000 00 00).',date:'Нельзя выбрать прошедшую дату.',results:n=>`Показано публикаций: ${n}.`}
 };
 // No personal data is sent to an analytics service. Integrations may listen to this event.
@@ -134,9 +137,9 @@ function modalExtras(button){
  let shareControl=el('modalShare'),comments=el('modalComments');
  if(!shareControl){
   shareControl=document.createElement('button');shareControl.type='button';shareControl.id='modalShare';shareControl.className='modal-share';
-  shareControl.append(lang==='ru'?'Поделиться':'Paylaş');
+  shareControl.append(L('Paylaş','Поделиться','Share'));
   comments=document.createElement('a');comments.id='modalComments';comments.className='modal-comments';
-  comments.textContent=lang==='ru'?'Отзывы':'Rəy yaz';
+  comments.textContent=L('Rəy yaz','Отзывы','Reviews');
   comments.addEventListener('click',()=>{if(comments.getAttribute('href')==='#comments')closeModal();});
   bottom.append(shareControl,comments);
  }
@@ -186,7 +189,7 @@ function openModal(button){
  el('videoModal').classList.toggle('clean-vertical',cleanVertical);
  el('videoModal').classList.toggle('social-vertical',socialVertical);
  el('videoModal').classList.toggle('direct-player',direct||socialVertical);
- el('modalExternal').textContent=isDisk?(lang==='ru'?'Открыть на Яндекс Диске ↗':'Yandex Diskdə aç ↗'):platform==='tiktok'?tr('viewTikTok'):tr('openOriginal');
+ el('modalExternal').textContent=isDisk?L('Yandex Diskdə aç ↗','Открыть на Яндекс Диске ↗','Open on Yandex Disk ↗'):platform==='tiktok'?tr('viewTikTok'):tr('openOriginal');
  lastTrigger=button;el('modalTitle').textContent=title;el('modalPlatform').textContent=platform.toUpperCase();
  el('modalExternal').href=url||'https://youtu.be/'+id;el('modalHint').textContent=platform==='youtube'?tr('youtubeHint'):platform==='instagram'?tr('instagramHint'):tr('openOriginal');
  el('closeModal').setAttribute('aria-label',copy[lang].close);
@@ -196,7 +199,7 @@ function openModal(button){
   frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||resolved;frame.setAttribute('aria-label',title);
  }else if(platform==='image'||platform==='instagram'){
   frame=document.createElement('img');frame.src=platform==='image'?resolved:(cover||url);frame.alt=title;
-  if(platform==='instagram')el('modalHint').textContent=lang==='ru'?'Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.':'Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.';
+  if(platform==='instagram')el('modalHint').textContent=L('Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.','Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.','Instagram limits playback of this post on other sites. Please open the original.');
  }else{
   frame=document.createElement('iframe');frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
   frame.src=socialVertical?socialPlayer(platform,id):'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
@@ -219,7 +222,7 @@ function openModal(button){
   el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');
  },{once:true});
  if(frame.tagName==='VIDEO'){
-  el('modalHint').textContent=lang==='ru'?'Нажмите кнопку воспроизведения, чтобы посмотреть видео.':'Videonu izləmək üçün oynatma düyməsinə basın.';
+  el('modalHint').textContent=L('Videonu izləmək üçün oynatma düyməsinə basın.','Нажмите кнопку воспроизведения, чтобы посмотреть видео.','Press the play button to watch the video.');
   if(mediaRatio==='auto')frame.addEventListener('loadedmetadata',()=>{
    if(frame.isConnected&&frame.videoWidth&&frame.videoHeight){media.style.setProperty('--media-aspect',frame.videoWidth+'/'+frame.videoHeight);setCardAspect(button,frame.videoWidth,frame.videoHeight);}
   },{once:true});
@@ -247,7 +250,7 @@ function validateBooking(){
  const phone=el('phone'),date=el('date'),raw=phone.value.trim(),digits=raw.replace(/\D/g,'');
  const valid=/^\+?[\d\s().-]+$/.test(raw)&&digits.length>=7&&digits.length<=15&&(!digits.startsWith('994')||digits.length===12)&&(!/^0/.test(digits)||digits.length===10);
  phone.setCustomValidity(valid||!raw?'':copy[lang].phone);date.min=localDate();date.setCustomValidity(date.value&&date.value<date.min?copy[lang].date
-  :blockedDates.has(date.value)?(lang==='ru'?'Эта дата занята. Выберите другую дату.':'Bu tarix məşğuldur. Başqa tarix seçin.'):'');
+  :blockedDates.has(date.value)?L('Bu tarix məşğuldur. Başqa tarix seçin.','Эта дата занята. Выберите другую дату.','This date is already booked. Please choose another date.'):'');
 }
 const draftFields=['service','date'];
 function saveDraft(){try{const values=Object.fromEntries(draftFields.map(id=>[id,el(id).value]));sessionStorage.setItem('ahadalifilms-draft',JSON.stringify({time:Date.now(),values}));}catch{}}

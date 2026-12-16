@@ -44,6 +44,48 @@ const hideablePages = [
   'reviews',
   'search',
 ];
+
+// Image editor slots (Studio Admin "Şəkil redaktoru"). settings.imageEdits maps slot -> {x,y,zoom,h?}.
+// x/y = focal point 0-100 (%), zoom 1-3, h = frame height 70-160 (%, headings and cards only).
+// Gear (equipment) product photos are intentionally NOT part of this list.
+const slotPages = {
+  portfolio: 'Portfolio', music: 'Musiqi klipləri', shorts: 'Qısa videolar', bts: 'Backstage / BTS',
+  gallery: 'Foto qalereya', equipment: 'Avadanlıqlar', services: 'Xidmətlər', studio: 'Post-production & AI',
+  booking: 'Sifariş', contact: 'Əlaqə', reviews: 'Rəylər',
+};
+export const imageSlots = Object.freeze({
+  headerEmblem: { label: 'Header · kiçik dairəvi portret', art: 'assets/ahad-avatar.webp', ratio: 1, x: 50, y: 50, round: true },
+  homeHero: { label: 'Ana səhifə · böyük portret', art: 'assets/ehad-aliyev-portrait.webp', ratio: 0.9, x: 50, y: 18 },
+  aboutCard: { label: 'Haqqımda bölməsi · böyük portret kartı', art: 'P', ratio: 0.9, x: 50, y: 32 },
+  aboutHero: { label: 'Haqqımda səhifəsi · yuxarı geniş şəkil', art: 'P', ratio: 3.1, x: 50, y: 14, h: true },
+  ...Object.fromEntries(Object.entries(slotPages).map(([k, name]) => [
+    'head-' + k, { label: name + ' · səhifənin yuxarı şəkli', art: k === 'equipment' ? 'assets/equipment/studio-room.webp' : k === 'gallery' ? 'assets/scenes/photo-service.webp' : 'assets/scenes/' + k + '.webp', page: k, ratio: 3.1, x: 50, y: 50, h: true }])),
+  ...Object.fromEntries(Object.entries({ ...slotPages, about: 'Haqqımda' }).map(([k, name]) => [
+    'card-' + k, { label: name + ' · ana səhifə kartı', art: k === 'about' ? 'P' : k === 'equipment' ? 'assets/equipment/studio-room.webp' : k === 'gallery' ? 'assets/scenes/photo-service.webp' : 'assets/scenes/' + k + '.webp', page: k, ratio: 1.8, x: 50, y: k === 'about' ? 22 : 50, h: true }])),
+});
+const imageEditKeys = ['x', 'y', 'zoom', 'h'];
+const inRange = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+function validImageEdits(value) {
+  return record(value) &&
+    Object.keys(value).length <= Object.keys(imageSlots).length &&
+    Object.entries(value).every(([slot, edit]) =>
+      Object.hasOwn(imageSlots, slot) && record(edit) && onlyKeys(edit, imageEditKeys) &&
+      inRange(edit.x, 0, 100) && inRange(edit.y, 0, 100) && inRange(edit.zoom, 1, 3) &&
+      (edit.h === undefined || (imageSlots[slot].h === true && inRange(edit.h, 70, 160))));
+}
+// Drops unknown slots and clamps values (old backups / imports); never throws.
+export function cleanImageEdits(value) {
+  const out = {};
+  if (!record(value)) return out;
+  const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 10) / 10)) : d; };
+  for (const [slot, edit] of Object.entries(value)) {
+    if (!Object.hasOwn(imageSlots, slot) || !record(edit)) continue;
+    const def = imageSlots[slot], next = { x: num(edit.x, 0, 100, def.x), y: num(edit.y, 0, 100, def.y), zoom: num(edit.zoom, 1, 3, 1) };
+    if (def.h && edit.h !== undefined) next.h = num(edit.h, 70, 160, 100);
+    out[slot] = next;
+  }
+  return out;
+}
 const categories = {
   equipment: ['camera', 'lens', 'drone', 'light', 'audio', 'gimbal'],
   tools: ['software', 'ai'],
@@ -52,10 +94,12 @@ const record = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const pair = (value) =>
   record(value) &&
-  onlyKeys(value, ['az', 'ru']) &&
+  onlyKeys(value, ['az', 'ru', 'en']) &&
   ['az', 'ru'].every(
     (key) => typeof value[key] === 'string' && value[key].length <= 8000,
-  );
+  ) &&
+  // English is optional: when it is empty the site shows its built-in English text.
+  (value.en === undefined || (typeof value.en === 'string' && value.en.length <= 8000));
 
 export function httpsUrl(value) {
   if (
@@ -208,18 +252,19 @@ export function validateContent(data) {
       'copy',
       'accentColor',
       'backgroundColor',
-      'entranceMotion','wfolio','adminNames','backgrounds','phone','whatsapp',
+      'entranceMotion','wfolio','adminNames','backgrounds','imageEdits','phone','whatsapp',
     ]) ||
     (s.reviewOptions !== undefined && (!record(s.reviewOptions) ||
       !onlyKeys(s.reviewOptions,['stars','avatar','service','reply','badge']) ||
       Object.values(s.reviewOptions).some(v=>typeof v!=='boolean'))) ||
     (s.wfolio !== undefined && s.wfolio !== '' && !httpsUrl(s.wfolio)) ||
     (s.adminNames !== undefined && (!record(s.adminNames) ||
-      !onlyKeys(s.adminNames, ['projects','siteCopy','design','stats','inbox','equipment','gallery','services','tools','reviews','comparisons','calendar','faq','settings','backgrounds','adminNames']) ||
+      !onlyKeys(s.adminNames, ['projects','siteCopy','design','stats','inbox','equipment','gallery','services','tools','reviews','comparisons','calendar','faq','settings','backgrounds','imageEdits','adminNames']) ||
       Object.values(s.adminNames).some(name=>typeof name !== 'string' || !name.trim() || name.length>48 || /[<>\r\n]/.test(name)))) ||
     (s.backgrounds !== undefined && (!record(s.backgrounds) ||
       !onlyKeys(s.backgrounds,[...hideablePages,'video','home','privacy'].flatMap(k=>[k,'wall-'+k])) ||
       Object.values(s.backgrounds).some(v=>!isImage(v)))) ||
+    (s.imageEdits !== undefined && !validImageEdits(s.imageEdits)) ||
     (s.phone !== undefined && (typeof s.phone !== 'string' || !/^\+[1-9]\d{6,14}$/.test(s.phone))) ||
     (s.whatsapp !== undefined && (!httpsUrl(s.whatsapp) || !['wa.me','api.whatsapp.com','www.whatsapp.com'].includes(httpsUrl(s.whatsapp).hostname))) ||
     (s.accentColor !== undefined && !isHexColor(s.accentColor)) ||

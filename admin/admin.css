@@ -404,3 +404,18 @@ button:disabled { opacity: .45; cursor: default }
 .transfer15{flex-wrap:wrap}
 .transfer15 select{flex:1 1 10rem}
 #studio .video-record .transfer15{grid-area:4/1/5/-1;width:100%;max-width:40rem}
+
+/* Şəkil redaktoru */
+.imgedit-help{margin:.25rem 0 .75rem}
+.imgedit-stage{margin:.75rem 0;padding:.75rem;border:1px solid #3a3330;border-radius:.6rem;background:#0d0c0d}
+.imgedit-frame{position:relative;overflow:hidden;margin:0 auto;border-radius:.6rem;background:#211c22;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:3px}
+.imgedit-frame.dragging{cursor:grabbing}
+.imgedit-frame.round{border-radius:50%}
+.imgedit-frame img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--img-x,50%) var(--img-y,50%);scale:var(--img-zoom,1);transform-origin:var(--img-x,50%) var(--img-y,50%);pointer-events:none}
+.imgedit-controls{display:grid;gap:.6rem;margin:.5rem 0}
+.imgedit-row{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr 4.5rem;gap:.6rem;align-items:center}
+.imgedit-row input[type=range]{width:100%;min-height:44px;margin:0}
+.imgedit-row output{text-align:right;font-variant-numeric:tabular-nums}
+.imgedit-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.imgedit-actions button{min-height:44px}
+@media (max-width:560px){.imgedit-row{grid-template-columns:1fr 4rem}.imgedit-row span{grid-column:1/-1}}

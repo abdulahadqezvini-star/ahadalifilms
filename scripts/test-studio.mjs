@@ -79,6 +79,11 @@ response = await handler(request('POST', unchanged), context);
 assert.equal(response.status, 200);
 assert.equal((await response.json()).revision, nextRevision);
 
+const editsData = imageEdits => ({ ...data, settings: { ...data.settings, imageEdits } });
+assert.equal((await handler(request('POST', { ...unchanged, data: editsData({ aboutHero: { x: 50, y: 22, zoom: 1.3, h: 110 } }) }), context)).status, 200);
+for (const bad of [{ nope: { x: 1, y: 1, zoom: 1 } }, { aboutHero: { x: 120, y: 1, zoom: 1 } }, { headerEmblem: { x: 1, y: 1, zoom: 5 } }])
+  assert.equal((await handler(request('POST', { ...unchanged, data: editsData(bad) }), context)).status, 400);
+
 const path = 'assets/uploads/10000000-1000-4000-8000-100000000000.webp';
 const imageData = { ...data, settings: { ...data.settings, portrait: path } };
 assert.equal((await handler(request('POST', { ...unchanged, data: imageData }), context)).status, 400);

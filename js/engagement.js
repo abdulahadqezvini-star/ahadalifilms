@@ -6,7 +6,8 @@
 (() => {
   const root = document.documentElement;
   const russian = root.lang === 'ru';
-  const tr = (az, ru) => (russian ? ru : az);
+  const english = root.lang === 'en';
+  const tr = (az, ru) => (russian ? ru : english ? (window.AHAD_EN || {})[az] ?? az : az);
   const line = (tag, copy) => {
     const element = document.createElement(tag);
     element.textContent = copy;
@@ -165,7 +166,7 @@
     }
   }
 
-  const formatter = new Intl.DateTimeFormat(russian ? 'ru-RU' : 'az-AZ', { timeZone: 'Asia/Baku', dateStyle: 'medium' });
+  const formatter = new Intl.DateTimeFormat(russian ? 'ru-RU' : english ? 'en-GB' : 'az-AZ', { timeZone: 'Asia/Baku', dateStyle: 'medium' });
   function renderReview(review, options) {
         const article = document.createElement('article');
         const author = document.createElement('header');
@@ -257,19 +258,37 @@
       url.searchParams.set('kind', 'reviews');
       url.searchParams.set('reviews', '1');
       url.searchParams.set('project', projectId);
+      const show = result => {
+        const rows = (result.reviews || []).filter(row => row.projectId === undefined || row.projectId === projectId);
+        for (const review of rows) list.append(renderReview(review, projectOptions));
+        if (rows.length && empty) empty.hidden = true;
+      };
+      // A viewer re-opening the same page or photo within 10 minutes reuses the list: no request at all.
+      const key = 'ahadalifilms-comments:' + projectId;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+        if (saved && Date.now() - saved.at < 10 * 60_000) { show(saved.result); return; }
+      } catch {}
       fetch(url).then(async response => {
         if (!response.ok) throw Error();
         const result = await response.json();
         if (current !== ticket) return;
-        const rows = (result.reviews || []).filter(row => row.projectId === undefined || row.projectId === projectId);
-        for (const review of rows) list.append(renderReview(review, projectOptions));
-        if (rows.length && empty) empty.hidden = true;
+        try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), result })); } catch {}
+        show(result);
       }).catch(() => {
         if (current === ticket && empty) empty.textContent = tr('Rəylər hazırda yüklənmədi.', 'Отзывы сейчас недоступны.');
       });
     };
     window.ahadalifilmsLoadComments = loadComments;
-    loadComments();
+    // Load the list only when the visitor reaches the comments (or opens a photo), not on every page view.
+    if ('IntersectionObserver' in window) {
+      const watcher = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) { watcher.disconnect(); loadComments(); }
+      }, { rootMargin: '150px' });
+      watcher.observe(comments);
+    } else {
+      loadComments();
+    }
 
     const commentForm = comments.querySelector('form');
     commentForm.querySelector('.rating-clear')?.addEventListener('click', () => {
