@@ -165,4 +165,4 @@ html.tf-entering main{animation:tfEnter .6s var(--tf-ease) both;transform-origin
 .about-grid>div:not(.about-mark)>.eyebrow{margin-top:0}
 
 /* Haqqımda kartı: köhnə ölçü, baş bir az aşağıda görünsün */
-[data-page="about"] .scene-heading>img{object-position:50% 13%}
+[data-page="about"] .scene-heading>img{object-position:50% 17%}
