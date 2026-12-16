@@ -1,3 +1,9 @@
+## Yeni vizual paketin mənbəyə inteqrasiyası
+
+- Foto qalereya generatora və admin məlumat sxeminə əlavə edildi.
+- Orijinal avadanlıq fotoları, rəf dialoqu, xidmət fonları, proqram loqoları və yeni video başlıqları mənbəyə keçirildi.
+- Netlify Functions serveri və build konfiqurasiyası saxlanıldı.
+
 # V13
 - V12-dən vahid məlumat strukturu: `data/content.json`, statik AZ/RU generatoru.
 - Ayrı portfolio, klip, qısa video, avadanlıq, studio, BTS, xidmət, əlaqə, sifariş, rəylər, axtarış və fərdi layihə səhifələri.

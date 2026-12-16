@@ -1,0 +1,96 @@
+.g18, .g18-stack, .g18-head, .g18-bulk {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.85rem;
+  color:var(--ink); overflow-wrap:anywhere;
+}
+.g18-head, .g18-bulk, .g18-dialog {
+  padding:clamp(.8rem,2vw,1.25rem);
+  border:1px solid var(--border); border-radius:var(--radius);
+  background:var(--surface);
+}
+.g18-head {
+  background:linear-gradient(115deg,#34271d,var(--surface) 65%);
+  border-color:#69543b;
+}
+.g18-dialog {
+  width:min(55rem,96%); max-height:92vh; max-height:92dvh;
+  margin:auto; box-shadow:0 2rem 6rem #0008; color:var(--ink);
+  overscroll-behavior:contain;
+}
+.g18-dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+.g18-dialog::backdrop{background:#080604db;backdrop-filter:blur(5px)}
+body:has(.g18-dialog[open]){overflow:hidden}
+.g18-row {
+  display:flex; flex-wrap:wrap; gap:.5rem;
+  align-items:center; justify-content:space-between;
+}
+.g18-row > :is(label,button){min-width:0;max-width:100%}
+.g18-row > label:not(:has(input[type=checkbox])){flex:1 1 11rem}
+.g18 .g18-error {color:#ffc19b;font-size:.95rem}
+.g18-error:empty{display:none}
+.g18-dialog #g18-links{min-height:7.5rem;overflow-wrap:anywhere}
+.g18-grid, .g18-choices, .g18-edit {
+  display:grid; align-items:start; gap:.75rem;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));
+}
+.g18-choices {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,8rem),1fr));
+  max-height:42vh;max-height:42dvh;overflow:auto;padding:.3rem;
+  background:#151310;
+}
+.g18 .g18-choices > label {
+  display:grid; grid-template-columns:auto minmax(0,1fr); gap:.4rem;
+  align-content:start; align-items:center;
+  border:1px solid var(--border); border-radius:.7rem; padding:.5rem;
+  cursor:pointer;
+}
+.g18-choices > label:not(:has(:checked)) .g18-image{opacity:.45}
+.g18-choices > label:has(:checked), .g18-card:has(:checked){border-color:var(--gold)}
+.g18-choices small {overflow-wrap:anywhere}
+.g18-choices .g18-image{grid-column:1/-1}
+.g18-card {
+  min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:.45rem;
+  padding:.65rem; background:var(--surface);
+  border-radius:.8rem; border:1px solid var(--border); cursor:grab;
+}
+.g18-card.g18-over {outline:2px solid var(--gold)}
+.g18-card:focus {border-color:var(--gold)}
+.g18-card .g18-row:first-child {padding-inline:.25rem}
+.g18-card .g18-row:first-child small {
+  background:#2b241c; border-radius:1rem;
+  padding:.2rem .6rem; color:var(--gold-light);
+}
+.g18-card .g18-row button {flex:1;padding:.35rem;min-width:42px}
+.g18-card .g18-row:nth-last-child(2) button{font-size:1.15rem;min-width:2.2rem}
+.g18-card .g18-row:last-child button:first-child{color:var(--gold-light)}
+.g18-image {
+  display:grid; min-width:0; min-height:5rem; position:relative;
+  place-items:center; overflow:hidden; background:#0c0b0a;
+  border-radius:.5rem; width:100%; isolation:isolate;
+}
+.g18-image img {
+  display:block; height:auto; width:100%;
+  object-fit:contain; max-height:26rem; border:none;
+}
+.g18-image.fit {min-height:0}
+.g18-image.fit img {position:absolute;inset:0;height:100%;object-fit:cover;max-height:none}
+.g18-image span {
+  position:absolute; inset:auto .4rem .4rem auto;
+  color:#fff; padding:.15rem .4rem; background:#0006;
+  font-size:.58rem; letter-spacing:.09em; font-weight:700;
+  pointer-events:none;
+}
+.g18-image small{padding:.6rem;text-align:center}
+.g18-choices img {max-height:12rem}
+.g18-edit {grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:1.3rem}
+.g18-edit .g18-image {position:sticky;top:.5rem}
+.g18-edit textarea{min-height:4rem}
+@media(max-width:650px){
+ .g18-edit{grid-template-columns:minmax(0,1fr)}
+ .g18-edit .g18-image {position:relative; top:auto;max-width:12rem;justify-self:center}
+ .g18-edit .g18-image img{max-height:15rem}
+ .g18-edit .g18-image.fit img{max-height:none}
+ .g18-choices {grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem}
+ .g18-choices small{font-size:.76rem}
+ .g18-head button{width:100%}
+ .g18-row h2{font-size:1.14rem}
+}

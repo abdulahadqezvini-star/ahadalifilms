@@ -2,13 +2,16 @@
   "settings": {
     "youtube": "https://youtube.com/@ahadalifilms",
     "tiktok": "https://www.tiktok.com/@ahadalifilms",
+    "instagram": "https://www.instagram.com/ahadalifilms/",
+    "phone": "+994513387100",
+    "whatsapp": "https://wa.me/994513387100",
     "heroTitle": {
-      "az": "HƏR KADRDA BİR HEKAYƏ.",
-      "ru": "В КАЖДОМ КАДРЕ — ИСТОРИЯ."
+      "az": "AHAD ALIYEV",
+      "ru": "AHAD ALIYEV"
     },
     "heroText": {
-      "az": "Toy, reklam, musiqi klipləri, dron və yaradıcı post-production. İdeyadan hazır filmə qədər.",
-      "ru": "Свадьбы, реклама, клипы, аэросъёмка и творческий постпродакшн. От идеи до готового фильма."
+      "az": "AHADALIFILMS — videoqraf Ahad Aliyevin çəkiliş layihələri: toy, reklam, musiqi klipləri, dron və yaradıcı post-production. İdeyadan hazır videoya qədər.",
+      "ru": "AHADALIFILMS — видеограф Ahad Aliyev: свадьбы, реклама, музыкальные клипы, аэросъёмка и творческий постпродакшн. От идеи до готового видео."
     },
     "portrait": "assets/ehad-aliyev-portrait.webp",
     "showreel": "_UyseScmQWY",
@@ -21,98 +24,6 @@
   },
   "projects": [
     {
-      "id": "_UyseScmQWY",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/_UyseScmQWY",
-      "cover": "https://i.ytimg.com/vi/_UyseScmQWY/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Boradigahda toy çəkilişi",
-        "ru": "Свадебная съёмка в Борадигахе"
-      },
-      "description": {
-        "az": "Toy gününün əsas anlarının çəkilişi və montajı.",
-        "ru": "Видеосъёмка и монтаж главных моментов свадебного дня."
-      },
-      "category": {
-        "az": "TOY MƏRASİMİ",
-        "ru": "СВАДЕБНОЕ ТОРЖЕСТВО"
-      },
-      "featured": true,
-      "published": true
-    },
-    {
-      "id": "Nyrnf3fzpP8",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/Nyrnf3fzpP8",
-      "cover": "https://i.ytimg.com/vi/Nyrnf3fzpP8/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Seçilmiş çəkiliş işi",
-        "ru": "Избранная видеоработа"
-      },
-      "description": {
-        "az": "Portfoliomuzdan əlavə video çəkiliş nümunəsi.",
-        "ru": "Дополнительная видеоработа из портфолио."
-      },
-      "category": {
-        "az": "VİDEO ÇƏKİLİŞİ",
-        "ru": "ВИДЕОСЪЁМКА"
-      },
-      "featured": true,
-      "published": true
-    },
-    {
-      "id": "NSaQ0EOMd4E",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/NSaQ0EOMd4E",
-      "cover": "https://i.ytimg.com/vi/NSaQ0EOMd4E/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Çəkiliş və montaj nümunəsi",
-        "ru": "Пример съёмки и монтажа"
-      },
-      "description": {
-        "az": "Görüntü və montaj yanaşmamızı təqdim edən video iş.",
-        "ru": "Видеоработа, демонстрирующая подход к съёмке и монтажу."
-      },
-      "category": {
-        "az": "PORTFOLİO",
-        "ru": "ПОРТФОЛИО"
-      },
-      "featured": true,
-      "published": true
-    },
-    {
-      "id": "lYctCEvOIn0",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/lYctCEvOIn0",
-      "cover": "https://i.ytimg.com/vi/lYctCEvOIn0/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Video istehsalından seçilmiş iş",
-        "ru": "Избранный проект видеопроизводства"
-      },
-      "description": {
-        "az": "Görülmüş işlərimizdən daha bir video təqdimat.",
-        "ru": "Ещё одна работа из нашего видеопортфолио."
-      },
-      "category": {
-        "az": "YARADICI LAYİHƏ",
-        "ru": "ТВОРЧЕСКИЙ ПРОЕКТ"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
       "id": "I5CH23PC7Ww",
       "platform": "youtube",
       "section": "portfolio",
@@ -121,16 +32,16 @@
       "cover": "https://i.ytimg.com/vi/I5CH23PC7Ww/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Çəkiliş və montaj layihəsi",
-        "ru": "Проект видеосъёмки и монтажа"
+        "az": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video",
+        "ru": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video"
       },
       "description": {
-        "az": "YouTube kanalında yayımlanmış video işimiz. Qapağa toxunaraq saytdan izləyə bilərsiniz.",
-        "ru": "Опубликованная видеоработа на YouTube. Нажмите на обложку для просмотра на сайте."
+        "az": "Masallının Qəzvinoba kəndində gecə mənzərələri. Kəndin görünüşü 4K formatında dron kamerasından təqdim olunur.",
+        "ru": "Ночные виды села Газвиноба в Масаллинском районе. Панорама снята с дрона в формате 4K."
       },
       "category": {
-        "az": "PORTFOLİO / YENİ İŞ",
-        "ru": "ПОРТФОЛИО / НОВАЯ РАБОТА"
+        "az": "Dron çəkilişi",
+        "ru": "Аэросъёмка"
       },
       "featured": false,
       "published": true
@@ -144,16 +55,108 @@
       "cover": "https://i.ytimg.com/vi/2vj5O-jU7KI/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Yeni video işi — portfolio",
-        "ru": "Новая видеоработа — портфолио"
+        "az": "^Babies are Angels^",
+        "ru": "^Babies are Angels^"
       },
       "description": {
-        "az": "Video çəkilişləri portfoliomuza əlavə edilmiş layihə.",
-        "ru": "Дополнительная работа в нашем портфолио видеосъёмок."
+        "az": "Körpələr həqiqətən balaca mələklərdir. 9 aylıq Zeynəbin saf təbəssümü, maraqlı baxışları və şirin anları bu qısa filmə çevrildi. Böyüdükcə daha da dəyərli olacaq gözəl bir xatirə. 09.09.2023",
+        "ru": "Малыши и правда похожи на маленьких ангелов. Искренняя улыбка, любопытный взгляд и трогательные моменты девятимесячной Зейнаб стали частью этого короткого фильма. Прекрасное воспоминание, которое с годами будет становиться ещё дороже. 09.09.2023"
       },
       "category": {
-        "az": "SEÇİLMİŞ VİDEO İŞİ",
-        "ru": "ИЗБРАННАЯ ВИДЕОРАБОТА"
+        "az": "Körpə çəkilişi",
+        "ru": "Съёмка малыша"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "Nyrnf3fzpP8",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/Nyrnf3fzpP8",
+      "cover": "https://i.ytimg.com/vi/Nyrnf3fzpP8/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Masalli Qezvinoba Kendi Palatka Toyu 2024",
+        "ru": "Masalli Qezvinoba Kendi Palatka Toyu 2024"
+      },
+      "description": {
+        "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş palatka toyu. Video kənd toyunun ab-havasını və mərasimdən seçilmiş anları göstərir.",
+        "ru": "Палаточная свадьба в селе Газвиноба Масаллинского района, снятая в 2024 году. Видео передаёт атмосферу сельской свадьбы."
+      },
+      "category": {
+        "az": "Toy mərasimi",
+        "ru": "Свадьба"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "_UyseScmQWY",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/_UyseScmQWY",
+      "cover": "https://i.ytimg.com/vi/_UyseScmQWY/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Boradigahda Afiq bəyin toy filmi",
+        "ru": "Свадебный фильм Афига в Борадигяхе"
+      },
+      "description": {
+        "az": "Boradigahda Afiq bəyin toy günü. Mərasimin əsas anlarının çəkilişi və montajı AHADALIFILMS tərəfindən hazırlanıb.",
+        "ru": "Свадебный фильм Афига из Борадигяха. Съёмка и монтаж основных моментов свадьбы выполнены AHADALIFILMS."
+      },
+      "category": {
+        "az": "Toy mərasimi",
+        "ru": "Свадьба"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "NSaQ0EOMd4E",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/NSaQ0EOMd4E",
+      "cover": "https://i.ytimg.com/vi/NSaQ0EOMd4E/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024",
+        "ru": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024"
+      },
+      "description": {
+        "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş toy videosunda Emin Məhərrəmovun ifasından kadrlar.",
+        "ru": "Фрагменты выступления Эмина Магеррамова на свадьбе в селе Газвиноба Масаллинского района в 2024 году."
+      },
+      "category": {
+        "az": "Toy mərasimi",
+        "ru": "Свадьба"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "lYctCEvOIn0",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/lYctCEvOIn0",
+      "cover": "https://i.ytimg.com/vi/lYctCEvOIn0/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024",
+        "ru": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024"
+      },
+      "description": {
+        "az": "",
+        "ru": ""
+      },
+      "category": {
+        "az": "Musiqi ifası",
+        "ru": "Музыкальное выступление"
       },
       "featured": false,
       "published": true
@@ -167,12 +170,12 @@
       "cover": "https://i.ytimg.com/vi/Mfu_AdxfcmY/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Müğənni üçün musiqi klipi",
-        "ru": "Музыкальный клип для исполнителя"
+        "az": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)",
+        "ru": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)"
       },
       "description": {
-        "az": "Musiqi layihəsi üçün çəkiliş və post-istehsal işi.",
-        "ru": "Съёмка и постпродакшн музыкального проекта."
+        "az": "Ekrem Qulami və Şamxal Canın “Çoknə Bəbe” mahnısının klipi. AHADALIFILMS-in musiqi klipi portfoliəsindən 2025-ci il nümunəsi.",
+        "ru": "Клип Экрама Гулами и Шамхала Джана на песню «Çoknə Bəbe». Работа 2025 года из портфолио музыкальных клипов AHADALIFILMS."
       },
       "category": {
         "az": "MUSİQİ KLİPİ",
@@ -190,12 +193,12 @@
       "cover": "https://i.ytimg.com/vi/TyqncRew_IU/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Musiqi ifasının video təqdimatı",
-        "ru": "Видеопроект музыкального исполнения"
+        "az": "Seymur Qəzvini Başlandı Ərbəin Mərsiyə 2023",
+        "ru": "Seymur Qəzvini Başlandı Ərbəin Mərsiyə 2023"
       },
       "description": {
-        "az": "İfaçı ilə görülən musiqi videosu işi.",
-        "ru": "Музыкальная видеоработа для исполнителя."
+        "az": "",
+        "ru": ""
       },
       "category": {
         "az": "MUSİQİ VƏ PERFORMANS",
@@ -213,12 +216,12 @@
       "cover": "https://i.ytimg.com/vi/KKvWUKEDWd8/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Salam Hüseyn · Seymur Qəzvini · Rüfət Dahi",
-        "ru": "Салам Гусейн · Сеймур Газвини · Руфат Дахи"
+        "az": "Salam Huseyn Seymur Qezvini & Rufet Dahi 2025 4K Video",
+        "ru": "Salam Huseyn Seymur Qezvini & Rufet Dahi 2025 4K Video"
       },
       "description": {
-        "az": "Müğənnilərin iştirakı ilə hazırlanan musiqi video layihəsi.",
-        "ru": "Музыкальный видеопроект с участием исполнителей."
+        "az": "",
+        "ru": ""
       },
       "category": {
         "az": "MUSİQİ KLİPİ",
@@ -629,7 +632,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-1.webp",
+      "image": "assets/equipment/photo-1.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -643,7 +646,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-2.webp",
+      "image": "assets/equipment/photo-2.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -657,7 +660,7 @@
         "az": "BTS və gündəlik çəkilişlər üçün ikili obyektivli cib kamerası.",
         "ru": "Карманная камера с двумя объективами для бэкстейджа и повседневной съёмки."
       },
-      "image": "assets/equipment/render-3.webp",
+      "image": "assets/equipment/photo-3.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -668,10 +671,10 @@
       "name": "Canon EOS RP",
       "quantity": 1,
       "description": {
-        "az": "18–105 mm obyektiv ilə (model dəqiqləşdiriləcək).",
-        "ru": "С объективом 18–105 мм (модель уточняется)."
+        "az": "Canon RF 24–105mm obyektivi ilə.",
+        "ru": "С объективом Canon RF 24–105mm."
       },
-      "image": "assets/equipment/render-4.webp",
+      "image": "assets/equipment/photo-4.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -685,7 +688,7 @@
         "az": "Backstage / BTS",
         "ru": "Backstage / BTS"
       },
-      "image": "assets/equipment/render-5.webp",
+      "image": "assets/equipment/photo-5.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -699,7 +702,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-6.webp",
+      "image": "assets/equipment/photo-6.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -713,7 +716,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-7.webp",
+      "image": "assets/equipment/photo-7.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -727,7 +730,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-8.webp",
+      "image": "assets/equipment/photo-8.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -741,7 +744,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-9.webp",
+      "image": "assets/equipment/photo-9.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -755,7 +758,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-10.webp",
+      "image": "assets/equipment/photo-10.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -769,7 +772,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-11.webp",
+      "image": "assets/equipment/photo-11.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -783,7 +786,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-12.webp",
+      "image": "assets/equipment/photo-12.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -791,13 +794,13 @@
     {
       "id": "gear-13",
       "category": "lens",
-      "name": "18–105mm (Canon RP kit)",
+      "name": "Canon RF 24–105mm",
       "quantity": 1,
       "description": {
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-13.webp",
+      "image": "assets/equipment/photo-13.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -805,13 +808,13 @@
     {
       "id": "gear-14",
       "category": "light",
-      "name": "Plokama 600S Kit A",
+      "name": "Plokama 600S 300 W — Kit A",
       "quantity": 1,
       "description": {
         "az": "300W, softbox ilə tam komplekt",
         "ru": "300 Вт, комплект с софтбоксом"
       },
-      "image": "assets/equipment/render-14.webp",
+      "image": "assets/equipment/photo-14.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -819,13 +822,13 @@
     {
       "id": "gear-15",
       "category": "light",
-      "name": "Plokama 600S Kit B",
+      "name": "Plokama 600S 300 W — Kit B",
       "quantity": 1,
       "description": {
         "az": "300W, softbox ilə tam komplekt",
         "ru": "300 Вт, комплект с софтбоксом"
       },
-      "image": "assets/equipment/render-15.webp",
+      "image": "assets/equipment/photo-15.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -839,7 +842,7 @@
         "az": "Grid softbox",
         "ru": "Софтбокс с сотами"
       },
-      "image": "assets/equipment/render-16.webp",
+      "image": "assets/equipment/photo-16.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -853,7 +856,7 @@
         "az": "Alüminium rəngli, model dəqiqləşdiriləcək",
         "ru": "Алюминиевый корпус, модель уточняется"
       },
-      "image": "assets/equipment/render-17.webp",
+      "image": "assets/equipment/photo-17.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -867,7 +870,7 @@
         "az": "Model dəqiqləşdiriləcək",
         "ru": "Модель уточняется"
       },
-      "image": "assets/equipment/render-18.webp",
+      "image": "assets/equipment/photo-18.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -881,7 +884,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-19.webp",
+      "image": "assets/equipment/photo-19.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -895,7 +898,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-20.webp",
+      "image": "assets/equipment/photo-20.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -909,7 +912,7 @@
         "az": "Model adı dəqiqləşdiriləcək",
         "ru": "Название модели уточняется"
       },
-      "image": "assets/equipment/render-21.webp",
+      "image": "assets/equipment/photo-21.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -923,7 +926,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-22.webp",
+      "image": "assets/equipment/photo-22.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -937,7 +940,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-23.webp",
+      "image": "assets/equipment/photo-23.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -951,7 +954,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-24.webp",
+      "image": "assets/equipment/photo-24.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -965,7 +968,7 @@
         "az": "",
         "ru": ""
       },
-      "image": "assets/equipment/render-25.webp",
+      "image": "assets/equipment/photo-25.jpg",
       "published": true,
       "imageSource": "",
       "imageCredit": ""
@@ -982,79 +985,8 @@
         "az": "Toy, nişan, xına, ad günü və digər mərasimlər üçün video çəkilişi və montaj.",
         "ru": "Видеосъёмка и монтаж свадеб, помолвок, хны, дней рождения и других мероприятий."
       },
-      "published": true
-    },
-    {
-      "id": "service-2",
-      "title": {
-        "az": "Reklam və biznes çəkilişi",
-        "ru": "Реклама и бизнес"
-      },
-      "description": {
-        "az": "Məhsul, məkan və xidmətlərin tanıtımı üçün reklam və təqdimat videoları.",
-        "ru": "Рекламные и презентационные видеоролики для продуктов, заведений и услуг."
-      },
-      "published": true
-    },
-    {
-      "id": "service-3",
-      "title": {
-        "az": "Musiqi klipləri",
-        "ru": "Музыкальные клипы"
-      },
-      "description": {
-        "az": "Müğənnilər və musiqi layihələri üçün çəkiliş, montaj və rəng korreksiyası.",
-        "ru": "Съёмка, монтаж и цветокоррекция клипов для исполнителей и музыкальных проектов."
-      },
-      "published": true
-    },
-    {
-      "id": "service-4",
-      "title": {
-        "az": "Dron və hava çəkilişi",
-        "ru": "Съёмка с дрона"
-      },
-      "description": {
-        "az": "DJI Air 3S ilə məkan, tədbir və obyektlərin hava görüntüləri.",
-        "ru": "Аэросъёмка мероприятий, локаций и объектов с помощью DJI Air 3S."
-      },
-      "published": true
-    },
-    {
-      "id": "service-5",
-      "title": {
-        "az": "Sosial media videoları",
-        "ru": "Видео для соцсетей"
-      },
-      "description": {
-        "az": "TikTok, Instagram Reels və digər platformalar üçün qısa formatlı videolar.",
-        "ru": "Короткие видео для TikTok, Instagram Reels и других платформ."
-      },
-      "published": true
-    },
-    {
-      "id": "service-6",
-      "title": {
-        "az": "Montaj və AI həlləri",
-        "ru": "Монтаж и AI-решения"
-      },
-      "description": {
-        "az": "Video montajı, rəng korreksiyası, səsin işlənməsi və uyğun layihələr üçün AI alətləri.",
-        "ru": "Монтаж, цветокоррекция, обработка звука и AI-инструменты для подходящих проектов."
-      },
-      "published": true
-    },
-    {
-      "id": "live-info",
-      "title": {
-        "az": "Canlı yayım və böyük ekran",
-        "ru": "Прямые трансляции и большие экраны"
-      },
-      "description": {
-        "az": "Toy və tədbirlərin YouTube-da real vaxtda canlı yayımlanması, video ötürücülər vasitəsilə zalın böyük ekranlarına canlı görüntü verilməsi. Yayım imkanları tədbirin məkanına və internet bağlantısına görə planlaşdırılır.",
-        "ru": "Прямые трансляции свадеб и мероприятий на YouTube и передача изображения на большие экраны зала. Возможности трансляции планируются с учётом площадки и интернет-соединения."
-      },
-      "published": true
+      "published": true,
+      "image": "assets/scenes/service-1-service.webp"
     },
     {
       "id": "photo",
@@ -1066,7 +998,86 @@
         "az": "Tədbir və layihələr üçün foto çəkilişi.",
         "ru": "Фотосъёмка мероприятий и проектов."
       },
-      "published": true
+      "published": true,
+      "image": "assets/scenes/photo-service.webp"
+    },
+    {
+      "id": "service-2",
+      "title": {
+        "az": "Reklam və biznes çəkilişi",
+        "ru": "Реклама и бизнес"
+      },
+      "description": {
+        "az": "Məhsul, məkan və xidmətlərin tanıtımı üçün reklam və təqdimat videoları.",
+        "ru": "Рекламные и презентационные видеоролики для продуктов, заведений и услуг."
+      },
+      "published": true,
+      "image": "assets/scenes/service-2-service.webp"
+    },
+    {
+      "id": "service-3",
+      "title": {
+        "az": "Musiqi klipləri",
+        "ru": "Музыкальные клипы"
+      },
+      "description": {
+        "az": "Müğənnilər və musiqi layihələri üçün çəkiliş, montaj və rəng korreksiyası.",
+        "ru": "Съёмка, монтаж и цветокоррекция клипов для исполнителей и музыкальных проектов."
+      },
+      "published": true,
+      "image": "assets/scenes/service-3-service.webp"
+    },
+    {
+      "id": "service-4",
+      "title": {
+        "az": "Dron və hava çəkilişi",
+        "ru": "Съёмка с дрона"
+      },
+      "description": {
+        "az": "DJI Air 3S ilə məkan, tədbir və obyektlərin hava görüntüləri.",
+        "ru": "Аэросъёмка мероприятий, локаций и объектов с помощью DJI Air 3S."
+      },
+      "published": true,
+      "image": "assets/scenes/service-4-service.webp"
+    },
+    {
+      "id": "service-5",
+      "title": {
+        "az": "Sosial media videoları",
+        "ru": "Видео для соцсетей"
+      },
+      "description": {
+        "az": "TikTok, Instagram Reels və digər platformalar üçün qısa formatlı videolar.",
+        "ru": "Короткие видео для TikTok, Instagram Reels и других платформ."
+      },
+      "published": true,
+      "image": "assets/scenes/service-5-service.webp"
+    },
+    {
+      "id": "service-6",
+      "title": {
+        "az": "Montaj və AI həlləri",
+        "ru": "Монтаж и AI-решения"
+      },
+      "description": {
+        "az": "Video montajı, rəng korreksiyası, səsin işlənməsi və uyğun layihələr üçün AI alətləri.",
+        "ru": "Монтаж, цветокоррекция, обработка звука и AI-инструменты для подходящих проектов."
+      },
+      "published": true,
+      "image": "assets/scenes/service-6-service.webp"
+    },
+    {
+      "id": "live-info",
+      "title": {
+        "az": "Canlı yayım və böyük ekran",
+        "ru": "Прямые трансляции и большие экраны"
+      },
+      "description": {
+        "az": "Toy və tədbirlərin YouTube-da real vaxtda canlı yayımlanması, video ötürücülər vasitəsilə zalın böyük ekranlarına canlı görüntü verilməsi. Yayım imkanları tədbirin məkanına və internet bağlantısına görə planlaşdırılır.",
+        "ru": "Прямые трансляции свадеб и мероприятий на YouTube и передача изображения на большие экраны зала. Возможности трансляции планируются с учётом площадки и интернет-соединения."
+      },
+      "published": true,
+      "image": "assets/scenes/live-info-service.webp"
     }
   ],
   "tools": [
@@ -1078,7 +1089,7 @@
         "az": "Video montaj",
         "ru": "Видеомонтаж"
       },
-      "image": "",
+      "image": "assets/logos/tool-1.svg",
       "published": true
     },
     {
@@ -1089,7 +1100,7 @@
         "az": "Vizual effektlər və animasiya",
         "ru": "Визуальные эффекты и анимация"
       },
-      "image": "",
+      "image": "assets/logos/tool-2.svg",
       "published": true
     },
     {
@@ -1100,7 +1111,7 @@
         "az": "Foto və rəng işlənməsi",
         "ru": "Обработка фотографий и цвета"
       },
-      "image": "",
+      "image": "assets/logos/tool-3.svg",
       "published": true
     },
     {
@@ -1111,7 +1122,7 @@
         "az": "Kreativ ideyalar və ssenari",
         "ru": "Идеи и сценарии"
       },
-      "image": "",
+      "image": "assets/logos/tool-4.svg",
       "published": true
     },
     {
@@ -1122,7 +1133,7 @@
         "az": "Kreativ konsepsiyalar",
         "ru": "Творческие концепции"
       },
-      "image": "",
+      "image": "assets/logos/tool-5.svg",
       "published": true
     },
     {
@@ -1133,7 +1144,7 @@
         "az": "AI video və vizual effektlər",
         "ru": "AI-видео и эффекты"
       },
-      "image": "",
+      "image": "assets/logos/tool-6.svg",
       "published": true
     },
     {
@@ -1144,7 +1155,7 @@
         "az": "Generativ video (versiya dəqiqləşdiriləcək)",
         "ru": "Генеративное видео (версия уточняется)"
       },
-      "image": "",
+      "image": "assets/logos/tool-7.png",
       "published": true
     },
     {
@@ -1155,7 +1166,7 @@
         "az": "Generativ video",
         "ru": "Генеративное видео"
       },
-      "image": "",
+      "image": "assets/logos/tool-8.svg",
       "published": true
     },
     {
@@ -1166,13 +1177,18 @@
         "az": "Səsləndirmə və audio",
         "ru": "Озвучивание и аудио"
       },
-      "image": "",
+      "image": "assets/logos/tool-9.svg",
       "published": true
     }
   ],
   "reviews": [],
   "comparisons": [],
-  "calendar": [],
+  "calendar": [
+    "2026-12-04",
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-27"
+  ],
   "faq": [
     {
       "id": "faq-1",
@@ -1183,6 +1199,424 @@
       "description": {
         "az": "Sifariş formasını doldurun və WhatsApp-da mesajı göndərin. Tarix ayrıca təsdiqlənir.",
         "ru": "Заполните форму и отправьте сообщение в WhatsApp. Дата подтверждается отдельно."
+      },
+      "published": true
+    }
+  ],
+  "gallery": [
+    {
+      "id": "8c0df474-c4aa-47f9-9233-040bd2ac4250",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/P%C9%99rd%C9%99_Alt%C4%B1nda_Romantik_Toy_Portreti.webp",
+      "title": {
+        "az": "Bir duvaq, iki ürək",
+        "ru": "Одна фата — два сердца"
+      },
+      "description": {
+        "az": "Şəffaf duvağın altında birləşən baxışlar və monoxrom tonlarda sevginin zərif ifadəsi.",
+        "ru": "Встреча взглядов под прозрачной фатой и утончённое выражение любви в монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "5b997f29-054b-4bbc-921d-21d141262243",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796273730/G%C3%BCzg%C3%BC_Yan%C4%B1nda_Z%C9%99rif_G%C9%99linlik_Haz%C4%B1rl%C4%B1%C4%9F%C4%B1.webp",
+      "title": {
+        "az": "Nağılın başlanğıcı",
+        "ru": "Начало сказки"
+      },
+      "description": {
+        "az": "Ağ atlas, zərif krujeva və qızılı detallar arasında toy gününə hazırlığın gözəlliyi.",
+        "ru": "Красота свадебных приготовлений среди белого атласа, нежного кружева и золотистых деталей."
+      },
+      "published": true
+    },
+    {
+      "id": "b988808f-506d-4081-95db-0d0f4d8ae345",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-01.webp",
+      "title": {
+        "az": "Zərifliyin incə detalları",
+        "ru": "Элегантность в деталях"
+      },
+      "description": {
+        "az": "Gəlin aksesuarları, ağ çiçəklər və qızılı işığın harmoniyası. Böyük günün unudulmaz detalları.",
+        "ru": "Гармония свадебных аксессуаров, белых цветов и золотистого света. Незабываемые детали большого дня."
+      },
+      "published": true
+    },
+    {
+      "id": "d8096992-cc27-4e94-84c4-5650f64491f0",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-03.webp",
+      "title": {
+        "az": "İlk toxunuşa doğru",
+        "ru": "Навстречу первому прикосновению"
+      },
+      "description": {
+        "az": "İşıq və kölgə arasında sevginin səssiz ifadəsi. Bir-birinə uzanan iki əl, birləşən iki həyat.",
+        "ru": "Романтичное выражение любви и преданности в монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "c99cc1a1-5b6c-4f0a-bcf7-be8114bded7f",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/Q%C4%B1rm%C4%B1z%C4%B1_tacl%C4%B1_z%C9%99rif_portret.webp",
+      "title": {
+        "az": "Qırmızı zəriflik",
+        "ru": "Элегантность в красном"
+      },
+      "description": {
+        "az": "Al qırmızı tonlar, incə işıqlandırma və zərif detalların yaratdığı sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны, наполненный алыми оттенками и изящными деталями."
+      },
+      "published": true
+    },
+    {
+      "id": "2a85b62b-8f3b-4cf3-a467-9cb859779067",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-04.webp",
+      "title": {
+        "az": "Bir ömür əl-ələ",
+        "ru": "Рука об руку на всю жизнь"
+      },
+      "description": {
+        "az": "Sevginin və bağlılığın monoxrom tonlarda əks olunan romantik ifadəsi.",
+        "ru": "Романтичное выражение любви и преданности в монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "43a278c0-0d0a-40b5-bd0e-bd9b9b4c761e",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/AHADALIFILMS-detail-02.webp",
+      "title": {
+        "az": "Əbədiyyətin simvolu",
+        "ru": "Символ вечности"
+      },
+      "description": {
+        "az": "Bir üzük, bir vəd və birlikdə yazılacaq yeni həyat hekayəsi.",
+        "ru": "Одно кольцо, одно обещание и новая история совместной жизни."
+      },
+      "published": true
+    },
+    {
+      "id": "3f7b7720-3a38-4254-92dc-1f49bc1759d2",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276943/Spiral_Atriumda_Z%C9%99rif_Toy_C%C3%BCtl%C3%BCy%C3%BC.webp",
+      "title": {
+        "az": "Sevgiyə fərqli baxış",
+        "ru": "Любовь с нового ракурса"
+      },
+      "description": {
+        "az": "Spiral pilləkənin memarlıq xətləri və yuxarıdan görünən cütlüklə yaradılmış fərqli toy kompozisiyası.",
+        "ru": "Необычная свадебная композиция с видом на пару сверху и выразительной геометрией винтовой лестницы."
+      },
+      "published": true
+    },
+    {
+      "id": "d33b34b9-2943-4660-90ab-0ca247d0a49d",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274318/AHADALIFILMS-gelin-001.webp",
+      "title": {
+        "az": "Bir baxışda sevgi",
+        "ru": "Любовь в одном взгляде"
+      },
+      "description": {
+        "az": "Təbii işıq, zərif detallar və duyğulu baxışların sinematik portretdə birləşməsi.",
+        "ru": "Естественный свет, изящные детали и выразительный взгляд в кинематографическом портрете."
+      },
+      "published": true
+    },
+    {
+      "id": "773155e4-aa92-451b-a11e-c58b26c26905",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274319/Balkonda_z%C9%99rif_toy_portreti.webp",
+      "title": {
+        "az": "İki baxış, bir hekayə",
+        "ru": "Два взгляда — одна история"
+      },
+      "description": {
+        "az": "Dağ mənzərəsi fonunda klassik zəriflik və romantikanı birləşdirən toy kompozisiyası.",
+        "ru": "Свадебная композиция на фоне горного пейзажа, объединяющая классическую элегантность и романтику."
+      },
+      "published": true
+    },
+    {
+      "id": "f1f76d4d-7fc6-422e-b329-195eabc38b37",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274320/%C3%87iyinind%C9%99_Dinclik_Tapan_G%C9%99lin.webp",
+      "title": {
+        "az": "Çiynində tapılan hüzur",
+        "ru": "Покой на твоём плече"
+      },
+      "description": {
+        "az": "Sevginin ən saf ifadəsi, sözlərə ehtiyac duymayan bir an. Duyğular və sinematik kompozisiyanın harmoniyası.",
+        "ru": "Самое искреннее проявление любви — мгновение, не требующее слов. Гармония эмоций и кинематографической композиции."
+      },
+      "published": true
+    },
+    {
+      "id": "28897852-3141-4a34-80d5-61f6a8648197",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274320/B%C9%99n%C3%B6v%C5%9F%C9%99yi_%C5%9Fall%C4%B1_%C3%A7ay_portreti.webp",
+      "title": {
+        "az": "Ənənələrin zərifliyi",
+        "ru": "Изящество традиций"
+      },
+      "description": {
+        "az": "Milli naxışlı kəlağayı və çay mərasiminin özünəməxsus gözəlliyini əks etdirən portret.",
+        "ru": "Портрет, передающий красоту национального кялагаи и традиционной чайной церемонии."
+      },
+      "published": true
+    },
+    {
+      "id": "d04dc2a0-71fa-40fe-8133-9697f8791394",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274320/D%C9%99bd%C9%99b%C9%99li_pill%C9%99k%C9%99nd%C9%99_monoxrom_toy_%E0%A4%AA%E0%A5%8B%E1%83%9D%E1%83%A0%E1%83%A2reti.webp",
+      "title": {
+        "az": "Zamana sığmayan sevgi",
+        "ru": "Любовь вне времени"
+      },
+      "description": {
+        "az": "Klassik memarlıq, dramatik kölgələr və monoxrom tonlarla yaradılmış romantik toy portreti.",
+        "ru": "Романтичный свадебный портрет, объединяющий классическую архитектуру, драматичные тени и монохромные оттенки."
+      },
+      "published": true
+    },
+    {
+      "id": "0f14baa3-3f4b-477c-b57a-f5fde4f22710",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274321/G%C9%99linlik_Studiyas%C4%B1nda_Z%C9%99rif_Anlar.webp",
+      "title": {
+        "az": "Ağ libasın sehrində",
+        "ru": "В очаровании белого платья"
+      },
+      "description": {
+        "az": "Gəlinlik hazırlığının zərif atmosferi, yumşaq işıq və xüsusi günün incə detalları.",
+        "ru": "Утончённая атмосфера свадебных приготовлений, мягкий свет и изящные детали особенного дня."
+      },
+      "published": true
+    },
+    {
+      "id": "2684caec-7f95-4e86-819d-41a95355e8eb",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Q%C4%B1rm%C4%B1z%C4%B1_Fanl%C4%B1_Tacl%C4%B1_Z%C9%99rif_Portret.webp",
+      "title": {
+        "az": "Qırmızının sehri",
+        "ru": "Магия красного"
+      },
+      "description": {
+        "az": "Monoxrom kompozisiyada seçilən al qırmızı yelpik. Rəng kontrastı və klassik portret estetikasının harmoniyası.",
+        "ru": "Ярко-красный веер в монохромной композиции. Гармония цветового контраста и классической портретной эстетики."
+      },
+      "published": true
+    },
+    {
+      "id": "133898e3-73a3-4bcb-8145-3891f3588ba3",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274315/G%C3%BCzg%C3%BC_qar%C5%9F%C4%B1s%C4%B1nda_z%C9%99riflik.webp",
+      "title": {
+        "az": "Bəyin son hazırlığı",
+        "ru": "Последние приготовления жениха"
+      },
+      "description": {
+        "az": "Klassik kişi üslubu, güzgü kompozisiyası və dramatik ağ-qara işıqlandırma.",
+        "ru": "Классический мужской стиль, зеркальная композиция и выразительное чёрно-белое освещение."
+      },
+      "published": true
+    },
+    {
+      "id": "bc535143-3dd5-4de7-8d7d-229d6ba6150f",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Me%C5%9F%C9%99likd%C9%99_ya%C4%9F%C4%B1%C5%9Fl%C4%B1_romantika.webp",
+      "title": {
+        "az": "Yağış altında romantika",
+        "ru": "Романтика под дождём"
+      },
+      "description": {
+        "az": "Təbiətin sakitliyi, şəffaf çətirlər və dərin sinematik tonlarla romantik toy kompozisiyası.",
+        "ru": "Романтичная свадебная композиция среди тишины природы, прозрачных зонтов и глубоких кинематографических оттенков."
+      },
+      "published": true
+    },
+    {
+      "id": "0ef3c048-65dc-4eeb-9bc3-2e8183ede265",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Pay%C4%B1z_ba%C4%9F%C4%B1nda_z%C9%99rif_g%C9%99lin_portreti.webp",
+      "title": {
+        "az": "Payızın gəlin nağılı",
+        "ru": "Осенняя сказка невесты"
+      },
+      "description": {
+        "az": "Payızın isti rəngləri, ağ gəlinlik və çiçəklərin harmoniyası ilə yaradılmış zərif portret.",
+        "ru": "Утончённый портрет в гармонии тёплых осенних красок, белого свадебного платья и цветов."
+      },
+      "published": true
+    },
+    {
+      "id": "dc86f4ac-2706-4dfa-9886-f7ddcb7617f3",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/P%C9%99nc%C9%99r%C9%99_%C4%B0%C5%9F%C4%B1%C4%9F%C4%B1nda_Z%C9%99rif_Toy_Portreti.webp",
+      "title": {
+        "az": "İşığın səssiz hekayəsi",
+        "ru": "Безмолвная история света"
+      },
+      "description": {
+        "az": "Pəncərədən süzülən işıq, romantik siluetlər və ağ-qara fotoqrafiyanın klassik estetikası.",
+        "ru": "Свет из окна, романтичные силуэты и классическая эстетика чёрно-белой фотографии."
+      },
+      "published": true
+    },
+    {
+      "id": "45c9f958-74e8-40e3-b3ba-d7285253a039",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274316/Q%C4%B1rm%C4%B1z%C4%B1_libasl%C4%B1_xan%C4%B1m_v%C9%99_%C3%A7i%C3%A7%C9%99kl%C9%99r.webp",
+      "title": {
+        "az": "Günbatımının al çalarları",
+        "ru": "Алые оттенки заката"
+      },
+      "description": {
+        "az": "Qızılı günbatımı, qırmızı libas və çiçəklərlə tamamlanan sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны, дополненный золотистым закатом, красным платьем и цветами."
+      },
+      "published": true
+    },
+    {
+      "id": "c501bf68-2230-438c-98b1-ed4594cbd5f9",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796274317/Q%C4%B1rm%C4%B1z%C4%B1_tacl%C4%B1_z%C9%99rif_portret_1.webp",
+      "title": {
+        "az": "Zərifliyin silueti",
+        "ru": "Силуэт элегантности"
+      },
+      "description": {
+        "az": "Doymuş qırmızı tonlar, təbii fon və klassik yan profil kompozisiyasında zərifliyin ifadəsi.",
+        "ru": "Выражение элегантности в насыщенных красных тонах, на естественном фоне и в классической профильной композиции."
+      },
+      "published": true
+    },
+    {
+      "id": "4a4d3d09-398c-4605-b4d8-326c3b24a4fb",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276948/Z%C9%99rif_Lavanda_Buketli_G%C9%99lin_Portreti.webp",
+      "title": {
+        "az": "Çiçəklərin zərifliyi",
+        "ru": "Нежность цветов"
+      },
+      "description": {
+        "az": "Lavanda və pastel çalarlı buket, krujevalı gəlinlik və yumşaq işıqla tamamlanan zərif portret.",
+        "ru": "Изящный портрет невесты с букетом в лавандовых и пастельных тонах, кружевным платьем и мягким светом."
+      },
+      "published": true
+    },
+    {
+      "id": "4314b4bb-7984-4e61-bef9-a461151f46ad",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276949/Z%C9%99rif_Memarl%C4%B1q_Fonunda_Romantik_Toy_Portreti.webp",
+      "title": {
+        "az": "Küləyin qanadlarında",
+        "ru": "На крыльях ветра"
+      },
+      "description": {
+        "az": "Klassik memarlıq fonunda dalğalanan ağ duvaq və romantik cütlük kompozisiyası.",
+        "ru": "Романтичная композиция с парой и развевающейся белой фатой на фоне классической архитектуры."
+      },
+      "published": true
+    },
+    {
+      "id": "ab2a9d14-e39a-42ad-a5f9-1238282ac25e",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276950/Z%C9%99rif_Monoxrom_Toy_Portreti.webp",
+      "title": {
+        "az": "Səssiz yaxınlıq",
+        "ru": "Тихая близость"
+      },
+      "description": {
+        "az": "Pəncərə işığı və monoxrom tonlarda bir-birinə yaxınlaşan iki siluetin romantik harmoniyası.",
+        "ru": "Романтичная гармония двух близких силуэтов в свете окна и монохромных тонах."
+      },
+      "published": true
+    },
+    {
+      "id": "1c47f487-ff91-41d4-8247-d63a7642dbd3",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276951/Z%C9%99rif_%C5%9Eampan_G%C9%99linliyi_Portreti.webp",
+      "title": {
+        "az": "Şampan çalarlarında zəriflik",
+        "ru": "Элегантность в оттенках шампанского"
+      },
+      "description": {
+        "az": "Şampan rəngli libasın parlaq detalları və təbii fonun harmoniyası ilə yaradılmış eleqant portret.",
+        "ru": "Элегантный портрет, в котором сияющие детали платья цвета шампанского гармонируют с естественным фоном."
+      },
+      "published": true
+    },
+    {
+      "id": "ad05ed87-68e9-4e2a-9310-04540b09ef00",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276942/Q%C4%B1rm%C4%B1z%C4%B1_Taxtda_Sar%C4%B1%C5%9F%C4%B1n_Z%C9%99riflik.webp",
+      "title": {
+        "az": "Al rəngin ehtişamı",
+        "ru": "Алое великолепие"
+      },
+      "description": {
+        "az": "Qırmızı libas, çiçəkli dekor və qızılı işıqla tamamlanan sinematik xınayaxdı portreti.",
+        "ru": "Кинематографический портрет в атмосфере вечера хны с алым платьем, цветочным декором и золотистым светом."
+      },
+      "published": true
+    },
+    {
+      "id": "2ba1e432-b491-4920-a03c-2494977f7b33",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276942/Q%C4%B1rm%C4%B1z%C4%B1_Z%C9%99rifliyin_Tacl%C4%B1_Portreti.webp",
+      "title": {
+        "az": "Xına gecəsinin tacı",
+        "ru": "Корона вечера хны"
+      },
+      "description": {
+        "az": "Al duvaq, zəngin qırmızı tonlar və isti işığın birləşdiyi ənənəvi mərasim kompozisiyası.",
+        "ru": "Композиция традиционного вечера хны, объединяющая алую фату, насыщенные красные оттенки и тёплый свет."
+      },
+      "published": true
+    },
+    {
+      "id": "7267280b-0708-4512-bcd7-61fb437b08be",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276943/Terrasada_k%C3%BCl%C9%99kl%C9%99_s%C3%BCz%C3%BCl%C9%99n_g%C9%99linlik.webp",
+      "title": {
+        "az": "Küləklə rəqs edən duvaq",
+        "ru": "Танец фаты на ветру"
+      },
+      "description": {
+        "az": "Dağ mənzərəsi, ağ çiçəklər və küləkdə süzülən duvağın romantik harmoniyası.",
+        "ru": "Романтичная гармония горного пейзажа, белых цветов и развевающейся на ветру фаты."
+      },
+      "published": true
+    },
+    {
+      "id": "92821478-2244-4baa-8750-5e0fa9f101bd",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276944/Z%C9%99rif_G%C9%99lin_Haz%C4%B1rl%C4%B1%C4%9F%C4%B1_v%C9%99_%C6%8Ftir_Duman%C4%B1.webp",
+      "title": {
+        "az": "Ətirin səssiz izi",
+        "ru": "Тихий шлейф аромата"
+      },
+      "description": {
+        "az": "Ətir dumanı, atlas libas və dramatik işıqla tamamlanan ağ-qara gəlin hazırlığı portreti.",
+        "ru": "Чёрно-белый портрет свадебных приготовлений с облаком аромата, атласным нарядом и выразительным светом."
+      },
+      "published": true
+    },
+    {
+      "id": "0dadb688-436b-4122-bcb6-65cecac1f578",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276945/Z%C9%99rif_g%C9%99lin_v%C9%99_d%C9%99mir_m%C9%99h%C9%99cc%C9%99r.webp",
+      "title": {
+        "az": "Zərif addımlar",
+        "ru": "Изящные шаги"
+      },
+      "description": {
+        "az": "Klassik pilləkən, naxışlı məhəccər və təbii işığın harmoniyasında ağ gəlinliyin zərifliyi.",
+        "ru": "Изящество белого свадебного платья в гармонии классической лестницы, узорных перил и естественного света."
+      },
+      "published": true
+    },
+    {
+      "id": "1e413848-4cbf-4952-bd7b-c3907153ce8a",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276946/Z%C9%99rif_G%C3%BCn_%C4%B0%C5%9F%C4%B1%C4%9F%C4%B1nda_Toy_Qucaqlamas%C4%B1.webp",
+      "title": {
+        "az": "Günəş işığında sevgi",
+        "ru": "Любовь в солнечном свете"
+      },
+      "description": {
+        "az": "Yumşaq gün işığı, romantik qucaqlaşma və ifadəli baxışlarla tamamlanan toy portreti.",
+        "ru": "Свадебный портрет с мягким солнечным светом, романтичными объятиями и выразительным взглядом."
+      },
+      "published": true
+    },
+    {
+      "id": "d56bd1fa-4692-434d-b9d5-97a684a3429b",
+      "image": "https://res.cloudinary.com/novusio8/image/upload/v1796276947/Z%C9%99rif_%C4%B0%C5%9F%C4%B1qda_G%C9%99lin_Portreti.webp",
+      "title": {
+        "az": "İşığın toxunuşu",
+        "ru": "Прикосновение света"
+      },
+      "description": {
+        "az": "İşıq və kölgənin kontrastı, incə krujeva və sakit kompozisiya ilə yaradılmış sinematik gəlin portreti.",
+        "ru": "Кинематографический портрет невесты, объединяющий контраст света и тени, нежное кружево и спокойную композицию."
       },
       "published": true
     }

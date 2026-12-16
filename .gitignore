@@ -4,3 +4,6 @@ dist/
 __pycache__/
 node_modules/
 .netlify/
+
+MENIM-ADMIN-GIRISIM.txt
+dist/
