@@ -159,7 +159,8 @@ async function variant(url,level) {
       'Kadrlar və səs hissələri 2 saniyəlik intervallarla uyğunlaşdırılmalıdır.');
     lines.push('#EXTINF:'+vide.duration.toFixed(6)+',','#EXT-X-BYTERANGE:'+bytes+'@'+offset,name);
     time+=vide.duration;audio+=soun.duration;
-    peak=Math.max(peak,8*bytes/vide.duration);
+    // A partial last GOP below half the target duration is not a peak window.
+    if(vide.duration>=1)peak=Math.max(peak,8*bytes/vide.duration);
     timeline.push(time);
     offset+=bytes;
   }

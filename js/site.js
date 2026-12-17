@@ -402,7 +402,7 @@ function closeModal(restoreFocus=true,staged=false){
  modalFull=false;
  closing=true;
  if(video){
-  if(staged&&player.classList.contains('clean-vertical')&&!media.error&&!media.ended&&media.currentTime>0){
+  if(touchPlayer()&&player.classList.contains('clean-vertical')&&!media.error&&!media.ended&&media.currentTime>0){
    resumePoint={button:origin,time:media.currentTime};
   }
   media.pause();
@@ -655,7 +655,10 @@ el('closeModal').addEventListener('click',event=>{
  event.stopPropagation();
  closeModal(event.detail===0,touchPlayer()&&event.detail!==0);
 });
-el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
+el('videoModal').querySelector('[data-close]').addEventListener('click',event=>{
+ event.preventDefault();
+ closeModal(!touchPlayer(),touchPlayer());
+});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.fullscreenElement?.matches('#modalMedia video'))return;
  if(e.key==='Escape'&&player.classList.contains('options-open')){

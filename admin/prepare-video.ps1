@@ -22,7 +22,7 @@ try {
     if ($video.color_transfer -in @('smpte2084','arib-std-b67')) { throw 'Rənglərin qorunması üçün əvvəlcə HDR videonu SDR formatında ixrac edin.' }
     $out = Join-Path $inputFile.DirectoryName ($inputFile.BaseName + '-Web-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     [void][System.IO.Directory]::CreateDirectory($out)
-    $audio = @('-map','0:a:0')
+    $audio = @('-map','0:a:0','-af','apad','-shortest')
     $inputs = @('-i',$inputFile.FullName)
     if (!($meta.streams | Where-Object { $_.codec_type -eq 'audio' })) {
         $inputs += @('-f','lavfi','-i','anullsrc=r=48000:cl=stereo')

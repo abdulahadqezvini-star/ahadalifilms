@@ -468,7 +468,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  for elem in soup.select('[src],[href]'):
   for attr in ('src','href'):
    u=elem.get(attr,''); clean=u.removeprefix('../');
-   if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=19')
+   if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=20')
  for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф');img_edit(img,'aboutCard')
  for img in soup.select('img.hero-portrait'):img_edit(img,'homeHero')
  if l in ('ru','en'):

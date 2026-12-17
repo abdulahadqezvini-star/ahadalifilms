@@ -27,7 +27,7 @@ function mock(url,opts){
   return new Response(bytes,{status:206,headers:{'content-length':n}});
 }
 // Structural fixtures exercise both orientations without bundling user videos.
-function sample(scale,vertical=false,frames=60){
+function sample(scale,vertical=false,frames=60,tail=false){
  const u=(...ns)=>{const buf=Buffer.alloc(ns.length*4);ns.forEach((n,i)=>buf.writeUInt32BE(n,i*4));return buf;};
  const box=(name,...items)=>{const payload=Buffer.concat(items);return Buffer.concat([u(payload.length+8),Buffer.from(name),payload]);};
  const dimensions=[1920*scale,1080*scale];
@@ -39,9 +39,12 @@ function sample(scale,vertical=false,frames=60){
  const track=(id,kind,entry)=>box('trak',box('tkhd',u(0,0,0,id)),
   box('mdia',box('mdhd',u(0,0,0,30)),box('hdlr',u(0,0),Buffer.from(kind)),
   box('minf',box('stbl',box('stsd',u(0,1),entry)))));
- const frag=id=>box('traf',box('tfhd',u(0x20038,id,1,1,0x2000000)),box('tfdt',u(0,0)),box('trun',u(0,frames)));
+ const fragment=(start,n,size)=>{
+   const frag=id=>box('traf',box('tfhd',u(0x20038,id,1,size,0x2000000)),box('tfdt',u(0,start)),box('trun',u(0,n)));
+   return [box('moof',frag(1),frag(2)),box('mdat',Buffer.alloc(2*n*size))];
+ };
  return Buffer.concat([box('ftyp'),box('moov',track(1,'vide',avc),track(2,'soun',aac),box('mvex')),
-   box('moof',frag(1),frag(2)),box('mdat',Buffer.alloc(2*frames))]);
+   ...fragment(0,frames,1),...(tail?fragment(frames,12,100):[])]);
 }
 try{
  globalThis.fetch=mock;
@@ -55,6 +58,12 @@ try{
   assert(validateAdaptive(pair));
   assert.equal(pair.hd.width,vertical?1080:1920);
  }
+ data=[sample(1),sample(2)];
+ data[0][data[0].indexOf(Buffer.from([5,2,18,16]))+2]=10;
+ await assert.rejects(prepareAdaptive(...urls),/AAC/);
+ data=[sample(1,false,60,true),sample(2,false,60,true)];
+ const shortPair=await prepareAdaptive(...urls);
+ assert.equal(shortPair.hd.bandwidth,shortPair.hd.average);
  data=[sample(1),sample(2,true)];
  await assert.rejects(prepareAdaptive(...urls),/istiqamət/);
  data=[sample(1),sample(2,false,59)];
