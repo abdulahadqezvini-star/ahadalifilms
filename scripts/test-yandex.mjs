@@ -68,6 +68,23 @@ try {
   await rejected(await request(), 504);
   reply = () => new Response('invalid');
   await rejected(await request(), 502);
+  const direct='https://mds.storage.yandex.net/get-disk/file?sig=temporary';
+  for (const src of [direct,'https://mds.storage.yandex.net.example.org/file','http://mds.storage.yandex.net/video']) {
+    globalThis.fetch=async(url,options)=>{
+      if(String(url).startsWith('https://cloud-api.yandex.net/'))return Response.json({href});
+      assert.equal(String(url),href);
+      assert.equal(options.redirect,'manual');
+      assert.equal(options.headers.Range,'bytes=0-1');
+      return new Response(null,{status:302,headers:{location:src}});
+    };
+    const r=await request(link,'GET','&play=1');
+    if(src===direct){
+      assert.deepEqual(await r.json(),{src});
+      assert.match(r.headers.get('cache-control'),/no-store/);
+    }else await rejected(r,502);
+  }
+  await rejected(await request(link,'GET','&play=1&width=200'),400);
+  await rejected(await request(link,'GET','&play=1&play=1'),400);
   assert.deepEqual(config.rateLimit, { windowLimit: 90, windowSize: 60, aggregateBy: ['ip', 'domain'] });
   console.log('Yandex Disk mock checks passed:', count);
 } finally {

@@ -216,3 +216,4 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
 #videoModal.compact-player #playerOptions [hidden]{display:none}
 #videoModal.compact-player #playerOptions p.media-error{flex:none;max-width:230px}
 #videoModal.compact-player #playerOptions :is(a,button):focus-visible{outline-offset:-3px}
+.modal-bottom .modal-share[hidden]{display:none}

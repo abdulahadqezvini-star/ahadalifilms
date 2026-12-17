@@ -145,21 +145,97 @@ document.addEventListener('fullscreenchange',()=>{
  if(wasFull&&!document.fullscreenElement&&el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
 });
 const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=[^#&]+)?$/i;
-// Disk redirects suppress the referrer on the first request only. Browsers
-// can then request a new byte range from the final CDN URL with our origin,
-// which Disk rejects. Keep the policy active for the lifetime of the player.
-let diskPolicy=null;
-function startDiskPlayback(){
- const prior=document.querySelector('meta[name="referrer"]');
- const meta=prior||document.createElement('meta');
- const original=prior?.content||'strict-origin-when-cross-origin';
- meta.name='referrer';
- meta.content='no-referrer';
- if(!prior)document.head.append(meta);
- diskPolicy=()=>{
-  meta.content=original;
-  if(!prior)meta.remove();
- };
+// Keep an ordinary user-initiated play as the first attempt. On failure
+// use a fresh final storage URL, without redirects on the media requests.
+let releaseDisk=null;
+function playDisk(video,endpoint){
+ const abort=new AbortController();
+ const hint=el('modalHint');
+ const retry=document.createElement('button');
+ retry.type='button';
+ retry.className='modal-share';
+ retry.textContent=L('Yenidən cəhd et','Повторить','Retry');
+ retry.hidden=true;
+ options.prepend(retry);
+ let stage=0,timer,position=0;
+ const active=()=>!abort.signal.aborted&&video.isConnected;
+ function stopTimer(){clearTimeout(timer);}
+ function failed(){
+  if(!active())return;
+  stopTimer();
+  stage=3;
+  retry.onclick=reset;
+  retry.textContent=L('Yenidən cəhd et','Повторить','Retry');
+  hint.classList.add('media-error');
+  hint.textContent=copy[lang].failed+' '+L('Yenidən sınayın və ya Yandex Diskdə açın.','Повторите или откройте на Яндекс Диске.','Retry or open in Yandex Disk.');
+  retry.hidden=false;
+  if(player.classList.contains('compact-player'))showOptions(true);
+ }
+ function play(){
+  video.play().catch(error=>{
+   if(!active()||error.name==='AbortError')return;
+   // Asynchronous retries may need another tap for sound on iOS.
+   if(error.name==='NotAllowedError'){
+    stopTimer();
+    retry.hidden=false;
+    retry.textContent=L('Oynat','Смотреть','Play');
+    retry.onclick=()=>{retry.hidden=true;showOptions(false);play();};
+    if(player.classList.contains('compact-player'))showOptions(true);
+   }
+  });
+ }
+ async function resolve(){
+  if(!active()||stage!==0)return;
+  stage=1;
+  stopTimer();
+  position=video.currentTime||0;
+  const timeout=setTimeout(failed,14000);
+  try{
+   const response=await fetch(endpoint+'&play=1',{signal:abort.signal,cache:'no-store'});
+   if(!response.ok)throw Error();
+   const url=new URL((await response.json()).src);
+   if(url.protocol!=='https:'||!url.hostname.endsWith('.storage.yandex.net'))throw Error();
+   if(!active()||stage!==1)return;
+   stage=2;
+   if(position>0)video.addEventListener('loadedmetadata',()=>{
+    if(active()&&position<video.duration)video.currentTime=position;
+   },{once:true});
+   video.crossOrigin='anonymous';
+   video.src=url.href;
+   video.load();
+   timer=setTimeout(()=>{if(video.readyState<2)failed();},24000);
+   play();
+  }catch{if(active())failed();}
+  finally{clearTimeout(timeout);}
+ }
+ function reset(){
+  showOptions(false);
+  hint.classList.remove('media-error');
+  retry.hidden=true;
+  stage=0;
+  video.removeAttribute('crossorigin');
+  video.src=endpoint;
+  video.load();
+  start();
+ }
+ function start(){
+  timer=setTimeout(()=>{if(video.readyState<2)resolve();},15000);
+  play();
+ }
+ retry.onclick=reset;
+ video.addEventListener('error',()=>{
+  if(!active())return;
+  if(stage===0)resolve();
+  else if(stage===2)failed();
+ });
+ video.addEventListener('playing',()=>{
+  if(!active())return;
+  stopTimer();
+  hint.classList.remove('media-error');
+  retry.hidden=true;
+ });
+ releaseDisk=()=>{stopTimer();abort.abort();retry.remove();};
+ start();
 }
 function closeModal(){
  if(player.getAttribute('aria-hidden')==='true')return;
@@ -170,8 +246,8 @@ function closeModal(){
  if(document.fullscreenElement===el('videoModal'))document.exitFullscreen().catch(()=>{});
  const oldMedia=el('modalMedia').firstElementChild;
  if(oldMedia?.tagName==='VIDEO')oldMedia.pause();
- diskPolicy?.();
- diskPolicy=null;
+ releaseDisk?.();
+ releaseDisk=null;
  player.setAttribute('aria-hidden','true');
  player.classList.remove('clean-vertical','direct-player','social-vertical');
  document.body.style.overflow='';
@@ -263,7 +339,6 @@ function openModal(button){
  const media=el('modalMedia');media.className='modal-media '+(mediaRatio==='16:9'?'ratio-wide':'ratio-short');media.style.setProperty('--media-aspect',mediaRatio==='auto'?(button.dataset.aspect||'16/9'):mediaRatio.replace(':','/'));media.replaceChildren();
  let frame;
  if(direct){
-  if(isDisk||local?.startsWith('/.netlify/functions/yandex?'))startDiskPlayback();
   frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||resolved;frame.setAttribute('aria-label',title);
  }else if(platform==='image'||platform==='instagram'){
   frame=document.createElement('img');frame.src=platform==='image'?resolved:(cover||url);frame.alt=title;
@@ -288,7 +363,8 @@ function openModal(button){
 
  // iframe load does not prove playback succeeded; keep external fallback visible.
  el('modalHint').classList.remove('media-error');
- frame.addEventListener('error',()=>{
+ const diskSource=direct&&(local||resolved)?.startsWith('/.netlify/functions/yandex?');
+ if(!diskSource)frame.addEventListener('error',()=>{
   if(!frame.isConnected)return;
   el('modalHint').classList.add('media-error');
   el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');
@@ -298,7 +374,8 @@ function openModal(button){
   if(mediaRatio==='auto')frame.addEventListener('loadedmetadata',()=>{
    if(frame.isConnected&&frame.videoWidth&&frame.videoHeight){media.style.setProperty('--media-aspect',frame.videoWidth+'/'+frame.videoHeight);setCardAspect(button,frame.videoWidth,frame.videoHeight);}
   },{once:true});
-  frame.play().catch(()=>{});
+  if(diskSource)playDisk(frame,local||resolved);
+  else frame.play().catch(()=>{});
  }
  if(compact && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
   try{el('videoModal').requestFullscreen().catch(()=>{});}catch{}

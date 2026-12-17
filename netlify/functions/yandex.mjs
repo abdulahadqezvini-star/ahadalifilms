@@ -15,8 +15,9 @@ export default async function yandex(request) {
   const params = new URL(request.url).searchParams;
   const link = params.get('url')?.trim();
   const width = params.get('width');
+  const playback = params.get('play') === '1' && width === null;
   const ref = publicRef(link);
-  if (!ref || params.getAll('url').length!==1 || params.size !== (width===null ? 1:2) ||
+  if (!ref || params.getAll('url').length!==1 || params.size !== (width===null && !playback ? 1:2) ||
       (width!==null && (!/^\d{3,4}$/.test(width) || +width<160 || +width>2048))) {
     return fail(400, 'Bir fayl üçün açıq Yandex Disk keçidi daxil edin.');
   }
@@ -59,6 +60,23 @@ export default async function yandex(request) {
         /\.zip$/i.test(target.searchParams.get('filename') || '') ||
         /zip/i.test(target.searchParams.get('content_type') || '')) {
       return fail(422, 'Qovluq və arxiv əvəzinə bir media faylının açıq keçidini verin.');
+    }
+    if (playback) {
+      // Resolve only a verified Yandex file route. Never proxy the video or
+      // follow arbitrary redirects. The short-lived URL is not cached.
+      const hop = await fetch(target, {
+        method: 'GET', headers: {Range: 'bytes=0-1'}, redirect: 'manual',
+        signal: AbortSignal.timeout(5000)
+      });
+      await hop.body?.cancel();
+      const location = hop.headers.get('location');
+      if (![301,302,303,307,308].includes(hop.status) || !location)
+        return fail(502, 'Yandex video ünvanını qaytarmadı.');
+      const file = new URL(location);
+      if (file.protocol !== 'https:' || file.username || file.password || file.port || file.hash ||
+          !(file.hostname === 'mds.storage.yandex.net' || file.hostname.endsWith('.storage.yandex.net')))
+        return fail(502, 'Yandex video ünvanı təsdiqlənmədi.');
+      return Response.json({src:file.href}, {headers});
     }
     return new Response(null, { status: 302, headers: { ...headers, Location: target.href } });
   } catch (error) {
