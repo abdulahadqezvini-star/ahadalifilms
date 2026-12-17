@@ -222,8 +222,13 @@
   addEventListener('scroll',function(){sy=scrollY},{passive:true});
   addEventListener('pointermove',function(e){tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5},{passive:true});
   var videoLayer=doc.getElementById('videoModal');
+  var resumeAnimation;
   function syncMotion(){
+    clearTimeout(resumeAnimation);
     if(doc.hidden || videoLayer?.getAttribute('aria-hidden')==='false')stop();
+    else if(navigator.maxTouchPoints)resumeAnimation=setTimeout(function(){
+      if(!doc.hidden&&videoLayer?.getAttribute('aria-hidden')!=='false')start();
+    },400);
     else start();
   }
   doc.addEventListener('visibilitychange',syncMotion);

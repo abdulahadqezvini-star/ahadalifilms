@@ -81,7 +81,13 @@ function playTikTok(button){
  frame.referrerPolicy='strict-origin-when-cross-origin';
  frame.src='https://www.tiktok.com/player/v1/'+encodeURIComponent(button.dataset.id)+'?autoplay=1&muted=1&controls=1&music_info=0&description=0&rel=0';
  const status=document.createElement('div');status.className='player-status';status.setAttribute('role','status');status.textContent=copy[lang].loading;
- const close=document.createElement('button');close.type='button';close.className='tiktok-inline-close';close.textContent='✕';close.setAttribute('aria-label',copy[lang].close);close.addEventListener('click',()=>stopTikTok(true));
+ const close=document.createElement('button');close.type='button';close.className='tiktok-inline-close';close.textContent='✕';close.setAttribute('aria-label',copy[lang].close);close.addEventListener('click',event=>{
+  event.preventDefault();event.stopPropagation();
+  if(!touchPlayer()||event.detail===0){stopTikTok(true);return;}
+  close.disabled=true;
+  pauseEmbedded(frame);
+  setTimeout(()=>{if(activeTikTok?.frame===frame)stopTikTok();},200);
+ });
  const original=document.createElement('a');original.className='player-original-link';original.href=button.dataset.url;original.target='_blank';original.rel='noopener noreferrer';original.textContent=tr('viewTikTok');
  host.append(original);
  button.hidden=true;host.classList.add('is-playing');host.setAttribute('aria-busy','true');host.append(frame,status,close);
@@ -93,6 +99,7 @@ window.addEventListener('message',event=>{
  const state=activeTikTok;
  if(!state||event.origin!=='https://www.tiktok.com'||event.source!==state.frame.contentWindow)return;
  const data=event.data;if(!data||typeof data!=='object'||data['x-tiktok-player']!==true)return;
+ state.frame.dataset.ready='1';
  if((data.type==='onStateChange' && Number(data.value)===1) || (data.type==='onCurrentTime' && Number(data.value?.currentTime)>0)){clearTimeout(state.timer);state.status.hidden=true;state.frame.classList.add('is-ready');state.host.setAttribute('aria-busy','false');}
  if(data.type==='onPlayerReady'){
   if(state.button.dataset.url.includes('/photo/'))clearTimeout(state.timer);
@@ -173,9 +180,9 @@ const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.ya
 // use a fresh final storage URL, without redirects on the media requests.
 let releaseDisk=null;
 // The HD and UHD playlists have the same keyframe timeline and audio.
-function playAdaptive(video){
- const root='/.netlify/functions/adaptive?quality=';
- const hd='/.netlify/functions/yandex?url='+encodeURIComponent('https://disk.yandex.ru/i/pl6DOmhxMcy8FA');
+function playAdaptive(video,id,hdLink){
+ const root='/.netlify/functions/adaptive?'+(hdLink?'id='+encodeURIComponent(id)+'&':'')+'quality=';
+ const hd='/.netlify/functions/yandex?url='+encodeURIComponent(hdLink||'https://disk.yandex.ru/i/pl6DOmhxMcy8FA');
  const quality=document.createElement('select');
  quality.setAttribute('aria-label',L('Video keyfiyyəti','Качество видео','Video quality'));
  quality.className='player-quality';
@@ -193,10 +200,10 @@ function playAdaptive(video){
  }
  releaseDisk=cleanup;
  function tryPlay(){
-  video.play().catch(()=>{}); // Native controls remain if the browser requires another tap.
+  if(!done&&!closing)video.play().catch(()=>{}); // Native controls remain if the browser requires another tap.
  }
  function fallback(){
-  if(done)return;
+  if(done||closing)return;
   const resume=video.currentTime;
   cleanup();
   video.removeAttribute('crossorigin');
@@ -283,7 +290,7 @@ function playDisk(video,endpoint){
    if(!controller.signal.aborted)failed();
   }
  }
- const active=()=>!abort.signal.aborted&&video.isConnected&&player.getAttribute('aria-hidden')==='false';
+ const active=()=>!closing&&!abort.signal.aborted&&video.isConnected&&player.getAttribute('aria-hidden')==='false';
  function stopTimer(){clearTimeout(timer);}
  function failed(){
   if(!active())return;
@@ -375,73 +382,61 @@ function playDisk(video,endpoint){
  releaseDisk=()=>{stopTimer();stopStream();abort.abort();retry.remove();};
  start();
 }
-// iOS can keep a native media layer alive after the user taps close.
-// Retain at most one paused inline player until a different item is requested.
-let parked=null;
-function resumeParked(button){
- if(!parked)return false;
- const previous=parked;
- parked=null;
- player.inert=false;
- player.classList.remove('parked');
- if(previous.button!==button||previous.video.error){
-  releaseDisk?.();
-  releaseDisk=null;
-  previous.video.remove();
-  return false;
- }
- lastTrigger=button;
- playerScroll={x:window.scrollX,y:window.scrollY};
- player.setAttribute('aria-hidden','false');
- setBackgroundInert(true);
- document.body.style.overflow='hidden';
- if(!matchMedia('(pointer:coarse)').matches)el('closeModal').focus({preventScroll:true});
- previous.video.play().catch(()=>{});
- return true;
+// Keep the page inert until native playback stops. Do not retain a hidden
+// decoder, or tear it down in the same touch event that restores the page.
+const touchPlayer=()=>navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches;
+let closing=false, resumePoint=null;
+function pauseEmbedded(frame){
+ if(frame?.tagName!=='IFRAME')return;
+ const origin=new URL(frame.src).origin;
+ if(origin==='https://www.tiktok.com'&&frame.dataset.ready)frame.contentWindow?.postMessage({'x-tiktok-player':true,type:'pause'},origin);
+ if(origin==='https://www.youtube-nocookie.com')frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),origin);
 }
-function closeModal(restoreFocus=true){
- if(player.getAttribute('aria-hidden')==='true')return;
- const oldMedia=el('modalMedia').firstElementChild;
- const video=oldMedia?.tagName==='VIDEO';
+function closeModal(restoreFocus=true,staged=false){
+ if(closing||player.getAttribute('aria-hidden')==='true')return;
+ const media=el('modalMedia').firstElementChild;
+ const video=media?.tagName==='VIDEO';
  const origin=lastTrigger,position=playerScroll;
  playerScroll=null;
  lastTrigger=null;
  modalFull=false;
- const keep=video && player.classList.contains('clean-vertical') &&
-   (navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches) &&
-   oldMedia.readyState>=2 && !oldMedia.error && !oldMedia.src.startsWith('blob:') &&
-   !document.fullscreenElement;
- if(video)oldMedia.pause();
- if(keep){
-  parked={video:oldMedia,button:origin};
-  player.classList.add('parked');
-  player.inert=true;
+ closing=true;
+ if(video){
+  if(staged&&player.classList.contains('clean-vertical')&&!media.error&&!media.ended&&media.currentTime>0){
+   resumePoint={button:origin,time:media.currentTime};
+  }
+  media.pause();
+ }else pauseEmbedded(media);
+ if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>{});
+ function dispose(){
+  releaseDisk?.();
+  releaseDisk=null;
+  if(video){
+   media.removeAttribute('src');
+   if(staged&&media.isConnected)media.load();
+  }
+  media?.remove();
+ }
+ function finish(){
   player.setAttribute('aria-hidden','true');
   showOptions(false);
+  player.classList.remove('closing-player','compact-player','clean-vertical','direct-player','social-vertical','edge-player');
   document.body.style.overflow='';
   setBackgroundInert(false);
+  closing=false;
   if(restoreFocus&&origin?.isConnected)origin.focus({preventScroll:true});
-  return;
+  if(position && (Math.abs(window.scrollY-position.y)>1 || Math.abs(window.scrollX-position.x)>1)){
+   window.scrollTo({left:position.x,top:position.y,behavior:'instant'});
+  }
  }
- player.setAttribute('aria-hidden','true');
- if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>{});
- releaseDisk?.();
- releaseDisk=null;
- showOptions(false);
- player.classList.remove('compact-player','clean-vertical','direct-player','social-vertical');
- document.body.style.overflow='';
- setBackgroundInert(false);
- // Avoid tearing down the iOS media layer in the tap handler. Never call
- // load() on a detached video. A newly opened player owns a different node.
- if(video){
+ if(staged){
+  player.classList.add('closing-player');
+  if(player.contains(document.activeElement))document.activeElement.blur();
   setTimeout(()=>{
-   oldMedia.removeAttribute('src');
-   oldMedia.remove();
-  },250);
- }else oldMedia?.remove();
- if(restoreFocus&&origin?.isConnected)origin.focus({preventScroll:true});
- if(position && (Math.abs(window.scrollY-position.y)>1 || Math.abs(window.scrollX-position.x)>1)){
-  window.scrollTo({left:position.x,top:position.y,behavior:'instant'});
+   try{dispose();}finally{setTimeout(finish,130);}
+  },150);
+ }else{
+  try{dispose();}finally{finish();}
  }
 }
 // Share and comment controls for the item playing in the modal (next to the original link).
@@ -476,7 +471,7 @@ function modalExtras(button){
 }
 function socialPlayer(platform,id){
  if(platform==='tiktok')return 'https://www.tiktok.com/player/v1/'+encodeURIComponent(id)+'?autoplay=1&controls=1&fullscreen_button=1&progress_bar=1&play_button=1&volume_control=1&music_info=0&description=0&rel=0';
- return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+ return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
 }
 // Original (auto) ratio cards: read the file's own size once it is near the viewport.
 function setCardAspect(button,width,height){
@@ -501,13 +496,17 @@ function probeAutoRatio(button){
  }
 }
 function openModal(button){
+ if(closing)return;
  stopTikTok();if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
- if(resumeParked(button))return;
+ const resume=resumePoint?.button===button?resumePoint.time:0;
+ resumePoint=null;
  const {platform,id,title,url,ratio,local,cover}=button.dataset;
  const isDisk=diskLink.test(url||'');
  const resolved=isDisk?'/.netlify/functions/yandex?url='+encodeURIComponent(url):url;
  const mediaRatio=['auto','16:9','9:16','4:5','3:4','1:1'].includes(ratio)?ratio:'16:9';
- const adaptive=id==='peyman-toy-klipi'&&url==='https://disk.yandex.ru/i/ebROm-TkJ_dikg'&&!local;
+ const hdLink=button.dataset.adaptiveHd;
+ const adaptive=!local&&isDisk&&(diskLink.test(hdLink||'')||
+  (id==='peyman-toy-klipi'&&url==='https://disk.yandex.ru/i/ebROm-TkJ_dikg'));
  const direct=platform==='mp4'||!!local;
  const cleanVertical=mediaRatio==='9:16'&&direct;
  const socialVertical=!direct&&mediaRatio==='9:16'&&(platform==='tiktok'||platform==='youtube');
@@ -527,17 +526,18 @@ function openModal(button){
   if(platform==='instagram')el('modalHint').textContent=L('Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.','Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.','Instagram limits playback of this post on other sites. Please open the original.');
  }else{
   frame=document.createElement('iframe');frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src=socialVertical?socialPlayer(platform,id):'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+  frame.src=socialVertical?socialPlayer(platform,id):'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
   if(platform==='tiktok')frame.title=title+' — TikTok';
   if(socialVertical&&platform==='tiktok'){
    // Without a ready signal from the TikTok player, point to the original post.
-   const ready=event=>{if(event.source===frame.contentWindow&&event.data?.['x-tiktok-player']===true){clearTimeout(timer);window.removeEventListener('message',ready);}};
+   const ready=event=>{if(event.origin==='https://www.tiktok.com'&&event.source===frame.contentWindow&&event.data?.['x-tiktok-player']===true){frame.dataset.ready='1';clearTimeout(timer);window.removeEventListener('message',ready);}};
    const timer=setTimeout(()=>{window.removeEventListener('message',ready);if(frame.isConnected){el('modalHint').classList.add('media-error');el('modalHint').textContent=copy[lang].failed+' '+tr('openOriginal');}},9000);
    window.addEventListener('message',ready);
+   releaseDisk=()=>{clearTimeout(timer);window.removeEventListener('message',ready);};
   }
  }
  if(frame.tagName==='VIDEO')frame.addEventListener('play',()=>{
-  if(parked?.video===frame)frame.pause();
+  if(closing||!frame.isConnected)frame.pause();
  });
  const diskSource=direct&&(local||resolved)?.startsWith('/.netlify/functions/yandex?');
  const wideDisk=direct&&(isDisk||diskSource)&&mediaRatio==='16:9';
@@ -548,7 +548,7 @@ function openModal(button){
  showOptions(false);
  if(compact)playerScroll={x:window.scrollX,y:window.scrollY};
  modalExtras(button);
- media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';el('closeModal').focus({preventScroll:true});
+ media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';if(!touchPlayer()||button.matches(':focus-visible'))el('closeModal').focus({preventScroll:true});
 
  // iframe load does not prove playback succeeded; keep external fallback visible.
  el('modalHint').classList.remove('media-error');
@@ -559,6 +559,9 @@ function openModal(button){
  },{once:true});
  if(frame.tagName==='VIDEO'){
   el('modalHint').textContent=L('Videonu izləmək üçün oynatma düyməsinə basın.','Нажмите кнопку воспроизведения, чтобы посмотреть видео.','Press the play button to watch the video.');
+  if(resume)frame.addEventListener('loadedmetadata',()=>{
+   if(!closing&&frame.isConnected&&resume<frame.duration-.3)frame.currentTime=resume;
+  },{once:true});
   if(mediaRatio==='auto')frame.addEventListener('loadedmetadata',()=>{
    if(diskSource&&media.firstElementChild===frame&&frame.videoHeight){
     const aspect=frame.videoWidth/frame.videoHeight;
@@ -567,7 +570,7 @@ function openModal(button){
    }
    if(frame.isConnected&&frame.videoWidth&&frame.videoHeight){media.style.setProperty('--media-aspect',frame.videoWidth+'/'+frame.videoHeight);setCardAspect(button,frame.videoWidth,frame.videoHeight);}
   },{once:true});
-  if(adaptive)playAdaptive(frame);
+  if(adaptive)playAdaptive(frame,id,hdLink);
   else if(diskSource)playDisk(frame,local||resolved);
   else frame.play().catch(()=>{});
  }
@@ -650,7 +653,7 @@ el('shortFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data
 el('closeModal').addEventListener('click',event=>{
  event.preventDefault();
  event.stopPropagation();
- closeModal(event.detail===0);
+ closeModal(event.detail===0,touchPlayer()&&event.detail!==0);
 });
 el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
@@ -666,7 +669,7 @@ document.addEventListener('keydown',e=>{
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
-document.addEventListener('focusin',e=>{if(el('videoModal').getAttribute('aria-hidden')==='false'&&!el('videoModal').contains(e.target))el('closeModal').focus({preventScroll:true});});
+document.addEventListener('focusin',e=>{if(!closing&&el('videoModal').getAttribute('aria-hidden')==='false'&&!el('videoModal').contains(e.target))el('closeModal').focus({preventScroll:true});});
 el('bookingForm')?.addEventListener('submit',bookOnWhatsapp);
 el('bookingForm')?.addEventListener('input',()=>{validateBooking();saveDraft();});
 el('bookingForm')?.addEventListener('change',()=>{validateBooking();saveDraft();});

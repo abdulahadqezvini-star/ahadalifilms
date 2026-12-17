@@ -1,3 +1,4 @@
+import { validateAdaptive } from './adaptive-schema.mjs';
 import { isPhotoLink } from './photo18.mjs';
 export const MAX_REQUEST_BYTES = 4_500_000;
 export const MAX_IMAGE_BASE64 = 650_000;
@@ -398,6 +399,14 @@ export function isPhotoSource(platform, value) {
 function validateItem(group, item) {
   const keys = (...fields) => onlyKeys(item, ['id', 'published', ...fields]);
   if (group === 'projects') {
+    if (item.adaptive !== undefined) {
+      const a = item.adaptive;
+      if (item.platform !== 'mp4' || item.localVideo || !validateAdaptive(a) ||
+          !isDiskVideo(a.hd.url) || !isDiskVideo(a.uhd.url) ||
+          ![a.hd.url, a.uhd.url].includes(item.url) ||
+          !['auto', a.hd.width > a.hd.height ? '16:9' : '9:16'].includes(item.ratio))
+        throw Error('1080p və 4K videolarının linklərini, formatını və ölçüsünü yoxlayın.');
+    }
     const social = ['youtube', 'tiktok', 'instagram'].includes(item.platform);
     if (
       !keys(
@@ -407,6 +416,7 @@ function validateItem(group, item) {
         'url',
         'cover',
         'localVideo',
+        'adaptive',
         'hideInfo',
         'textMode',
         'title',

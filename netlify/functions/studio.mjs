@@ -279,9 +279,12 @@ export default async function handler(req, context) {
     const ref = await gh('/git/ref/' + refPath);
     const revision = ref.object.sha;
     if (method === 'GET') {
-      const file = await gh(
+      let file = await gh(
         '/contents/data/content.json?ref=' + encodeURIComponent(revision),
       );
+      // The contents API omits inline base64 for large catalogs with adaptive indexes.
+      if (!file.content && file.sha && file.size <= MAX_REQUEST_BYTES * 2)
+        file = await gh('/git/blobs/' + file.sha);
       return reply({
         data: JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')),
         revision,

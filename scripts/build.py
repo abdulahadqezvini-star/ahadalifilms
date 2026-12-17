@@ -72,7 +72,7 @@ public['gallery']=[x for x in public.get('gallery',[]) if x.get('section','galle
 if any(p['id']==S['showreel'] and not p['published'] for p in D['projects']):
  public['settings']={**S,'showreel':''}
 public['settings']={k:v for k,v in public['settings'].items() if k not in ('adminNames','seo')}
-(OUT/'data/content.json').write_text(json.dumps(public,ensure_ascii=False),encoding='utf-8')
+(OUT/'data/content.json').write_text(json.dumps({**public, 'projects':[{k:v for k,v in p.items() if k!='adaptive'} for p in public['projects']]},ensure_ascii=False),encoding='utf-8')
 (OUT/'.nojekyll').touch()
 
 media = [S['portrait'], *backgrounds.values()]
@@ -173,6 +173,7 @@ def project_cover(p):
 def projectcard(p,l,detail=True):
  title=h(t(p['title'],l)); tag=h(t(p.get('category',{}),l)); desc=h(t(p.get('description',{}),l)); ratio=p['ratio']; platform=p['platform']; short=p['section']=='shorts' or ratio=='9:16'; external=platform=='instagram' and not p.get('localVideo'); cover=project_cover(p); url=h(p['url']); c='short' if short else 'video'; w,ht=(1080,1920) if ratio=='9:16' else (1920,1080) if ratio=='16:9' else (1080,1080) if ratio=='1:1' else (1080,1350) if ratio=='4:5' else (1080,1440) if ratio=='3:4' else (1080,1920) if short else (1920,1080)
  cls='short-cover original-social-cover' if short else 'video-cover'; attrs=f'data-platform="{h(platform)}" data-id="{h(p["id"])}" data-title="{title}" data-url="{url}" data-ratio="{ratio}" data-cover="{h(cover)}" data-local="{h(path(p["localVideo"])) if p.get("localVideo") else ""}"'; caption=tr(l,'Orijinalda izlə ↗','Смотреть оригинал ↗') if external else tr(l,'Saytda izlə','Смотреть на сайте'); img=f'<img class="{"tiktok-original-poster" if platform=="tiktok" else "instagram-local-poster" if platform=="instagram" else ""}" src="{h(cover)}" alt="{title}" width="{w}" height="{ht}" loading="lazy" decoding="async">'; overlay=f'<span class="play-icon" aria-hidden="true">{"↗" if external else "▣" if platform=="image" else "▶"}</span>'
+ if p.get('adaptive'):attrs+=f' data-adaptive-hd="{h(p["adaptive"]["hd"]["url"])}"'
  if focus_style(p):img=img.replace('<img ',f'<img {focus_style(p)} ',1)
  if short:overlay+=f'<span class="platform-stamp">{h(platform.upper())}</span><span class="short-cover-label">{caption}</span>'
  control=f'<a class="{cls} ratio-{ratio.replace(":","-")}" href="{url}" target="_blank" rel="noopener noreferrer">{img}{overlay}</a>' if external else f'<button type="button" class="{cls} media-play ratio-{ratio.replace(":","-")}" {attrs} aria-label="{caption}: {title}">{img}{overlay}</button>'
@@ -467,7 +468,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  for elem in soup.select('[src],[href]'):
   for attr in ('src','href'):
    u=elem.get(attr,''); clean=u.removeprefix('../');
-   if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=18')
+   if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=19')
  for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф');img_edit(img,'aboutCard')
  for img in soup.select('img.hero-portrait'):img_edit(img,'homeHero')
  if l in ('ru','en'):

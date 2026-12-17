@@ -225,10 +225,10 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
 
 #videoModal.direct-player .modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 
-/* Keep the native layer attached while the touch player is parked. */
-#videoModal.parked[aria-hidden=true]{
- display:flex!important;opacity:0;pointer-events:none!important;z-index:-1;
-}
-#videoModal.parked *{pointer-events:none!important}
+/* A second tap during touch dismissal must not reach the page below. */
+#videoModal.closing-player{pointer-events:auto;touch-action:none}
+#videoModal.closing-player *{pointer-events:none!important}
+#videoModal.closing-player .modal-dialog{opacity:0}
+#videoModal.closing-player{background:#050505}
 
 #playerOptions .player-quality{margin:6px 10px;padding:8px;background:#181819;border:1px solid #c8a77366;border-radius:10px;color:#f2d8ad;min-height:44px;font-size:16px}

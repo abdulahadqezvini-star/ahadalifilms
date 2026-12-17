@@ -466,3 +466,12 @@ button:disabled { opacity: .45; cursor: default }
 
 .pick-admin{align-self:center;padding:.55rem;color:inherit;font-size:.9rem}
 .pick-admin[hidden]{display:none!important}
+
+#editor .adaptive-fields{border:1px solid var(--border);border-radius:.6rem;padding:.85rem;overflow-wrap:anywhere}
+#editor .adaptive-fields summary{cursor:pointer;color:var(--gold-light);font-weight:600}
+#editor .adaptive-fields small,#editor .adaptive-fields a{display:block;margin-top:.6rem}
+#editor .adaptive-fields a{color:var(--gold-light);width:fit-content}
+#editor .adaptive-fields div{display:grid;gap:.8rem;margin-block:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+#editor .adaptive-fields label{min-width:0}
+#editor .adaptive-fields button{white-space:normal;min-height:44px}
+#editor .adaptive-fields button[hidden],#editor .adaptive-fields small:empty{display:none}

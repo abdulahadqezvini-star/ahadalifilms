@@ -1,3 +1,4 @@
+import { setupAdaptiveFields } from './adaptive-fields.js';
 import { mountOps } from './media-ops.js';
 import { setupVideoTools, setupFocus } from './video-tools.js';
 import {inspectDraft,showPreflight} from './preflight.mjs';
@@ -1172,12 +1173,18 @@ function edit(record, index) {
     link.addEventListener('input',updateVideoSection);
     updateVideoSection();
     setupVideoTools(form,editor,index >= 0 ? record : null);
+    setupAdaptiveFields(link,editor);
   }
-  form.onsubmit = (event) => {
+  form.onsubmit = async (event) => {
     event.preventDefault();
     if (editor.loading) return;
     try {
       if (tab === 'projects') {
+        const pending = editor.preparePair();
+        if (pending) {
+          await pending;
+          if (editing !== editor || editor.loading) return;
+        }
         if(videoOnlySections.includes(target.section) && !destinationAllowed15(target,target.section))throw Error('Bu bölməyə yalnız video əlavə etmək olar.');
         prepareProject(target, index >= 0 ? record : null, editor.keepCover);
         if (
