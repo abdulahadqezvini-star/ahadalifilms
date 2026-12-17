@@ -145,6 +145,22 @@ document.addEventListener('fullscreenchange',()=>{
  if(wasFull&&!document.fullscreenElement&&el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
 });
 const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=[^#&]+)?$/i;
+// Disk redirects suppress the referrer on the first request only. Browsers
+// can then request a new byte range from the final CDN URL with our origin,
+// which Disk rejects. Keep the policy active for the lifetime of the player.
+let diskPolicy=null;
+function startDiskPlayback(){
+ const prior=document.querySelector('meta[name="referrer"]');
+ const meta=prior||document.createElement('meta');
+ const original=prior?.content||'strict-origin-when-cross-origin';
+ meta.name='referrer';
+ meta.content='no-referrer';
+ if(!prior)document.head.append(meta);
+ diskPolicy=()=>{
+  meta.content=original;
+  if(!prior)meta.remove();
+ };
+}
 function closeModal(){
  if(player.getAttribute('aria-hidden')==='true')return;
  showOptions(false);
@@ -154,6 +170,8 @@ function closeModal(){
  if(document.fullscreenElement===el('videoModal'))document.exitFullscreen().catch(()=>{});
  const oldMedia=el('modalMedia').firstElementChild;
  if(oldMedia?.tagName==='VIDEO')oldMedia.pause();
+ diskPolicy?.();
+ diskPolicy=null;
  player.setAttribute('aria-hidden','true');
  player.classList.remove('clean-vertical','direct-player','social-vertical');
  document.body.style.overflow='';
@@ -245,6 +263,7 @@ function openModal(button){
  const media=el('modalMedia');media.className='modal-media '+(mediaRatio==='16:9'?'ratio-wide':'ratio-short');media.style.setProperty('--media-aspect',mediaRatio==='auto'?(button.dataset.aspect||'16/9'):mediaRatio.replace(':','/'));media.replaceChildren();
  let frame;
  if(direct){
+  if(isDisk||local?.startsWith('/.netlify/functions/yandex?'))startDiskPlayback();
   frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||resolved;frame.setAttribute('aria-label',title);
  }else if(platform==='image'||platform==='instagram'){
   frame=document.createElement('img');frame.src=platform==='image'?resolved:(cover||url);frame.alt=title;
