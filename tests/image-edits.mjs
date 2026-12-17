@@ -47,7 +47,7 @@ try {
   const build = (name, imageEdits) => {
     const content = join(tmp, name + '.json'), out = join(tmp, name);
     const d = structuredClone(data);
-    if (imageEdits) d.settings.imageEdits = imageEdits;
+    if (imageEdits) d.settings.imageEdits = imageEdits; else delete d.settings.imageEdits;
     writeFileSync(content, JSON.stringify(d));
     execFileSync(py, ['scripts/build.py'], { cwd: root, stdio: 'pipe', env: { ...process.env, PYTHONIOENCODING: 'utf-8', CONTENT_JSON: content, BUILD_OUT: out, SITE_URL: 'https://example.netlify.app' } });
     return out;

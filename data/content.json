@@ -33,6 +33,62 @@
         "y": 33.5,
         "zoom": 1
       }
+    },
+    "seo": {
+      "name": "Əhəd Əliyev",
+      "brand": "AHADALIFILMS",
+      "startYear": "2022",
+      "brandYear": "2023",
+      "birthDate": "",
+      "portrait": "assets/ehad-aliyev-portrait.webp",
+      "enabled": true,
+      "videoEnabled": true,
+      "profiles": [
+        "https://www.instagram.com/ahadalifilms/",
+        "https://youtube.com/@ahadalifilms",
+        "https://www.tiktok.com/@ahadalifilms"
+      ],
+      "videoDates": {
+        "I5CH23PC7Ww": "2026-04-30",
+        "2vj5O-jU7KI": "2023-09-10",
+        "Nyrnf3fzpP8": "2024-08-23",
+        "_UyseScmQWY": "2026-10-11",
+        "NSaQ0EOMd4E": "2024-10-04",
+        "lYctCEvOIn0": "2024-12-09",
+        "Mfu_AdxfcmY": "2025-08-21",
+        "TyqncRew_IU": "2023-08-19",
+        "KKvWUKEDWd8": "2025-06-28"
+      },
+      "az": {
+        "bio": "Mən Əhəd Əliyevəm. Masallıda anadan olmuşam. 2022-ci ildən videoqraf və montajçı kimi çalışıram. Azərbaycanın demək olar ki, bütün bölgələrində toy çəkilişlərində iştirak etmişəm. 2023-cü ildə AHADALIFILMS brendini yaratdım. Toylar, tədbirlər və reklamlar üçün videolar çəkirəm. Musiqi kliplərinin çəkilişi, rejissorluğu və montajı ilə də məşğulam. Proqramlar hazırlayıram və süni intellektlə videolar yaradıram.",
+        "roles": "",
+        "achievements": "",
+        "projects": "",
+        "homeTitle": "Əhəd Əliyev — videoqraf | AHADALIFILMS",
+        "homeDescription": "Əhəd Əliyevin toy, tədbir və dron çəkilişləri, musiqi klipləri və reklam videoları.",
+        "aboutTitle": "Əhəd Əliyev — videoqraf və montajçı | AHADALIFILMS",
+        "aboutDescription": "Əhəd Əliyevin videoqrafiya, montaj və süni intellektlə video hazırlamaq sahəsində gördüyü işlərlə tanış olun."
+      },
+      "ru": {
+        "bio": "Меня зовут Ахад Алиев. Я родился в Масаллы. С 2022 года работаю видеографом и монтажёром. Я участвовал в свадебных съёмках почти во всех регионах Азербайджана. В 2023 году я создал бренд AHADALIFILMS. Снимаю свадьбы, мероприятия и рекламу, работаю над музыкальными клипами как режиссёр, видеограф и монтажёр. Также разрабатываю программы и создаю видео с помощью искусственного интеллекта.",
+        "roles": "",
+        "achievements": "",
+        "projects": "",
+        "homeTitle": "Ахад Алиев — видеограф | AHADALIFILMS",
+        "homeDescription": "Свадьбы, мероприятия, аэросъёмка, музыкальные клипы и реклама. Работы Ахада Алиева.",
+        "aboutTitle": "Ахад Алиев — видеограф и монтажёр | AHADALIFILMS",
+        "aboutDescription": "О видеографе Ахаде Алиеве, его работе над клипами, монтаже и создании видео с помощью ИИ."
+      },
+      "en": {
+        "bio": "I'm Ahad Aliyev, a videographer and editor from Masalli, Azerbaijan. I began working in video production in 2022 and have filmed weddings in nearly every region of Azerbaijan. In 2023, I founded AHADALIFILMS. I cover weddings and events, shoot commercials and direct, shoot and edit music videos. I also develop software and create videos using artificial intelligence.",
+        "roles": "",
+        "achievements": "",
+        "projects": "",
+        "homeTitle": "Ahad Aliyev — Videographer | AHADALIFILMS",
+        "homeDescription": "Explore weddings, events, aerial footage, music videos and commercials by Ahad Aliyev.",
+        "aboutTitle": "Ahad Aliyev — Videographer and Editor | AHADALIFILMS",
+        "aboutDescription": "Learn about Ahad Aliyev’s work in videography, editing, music videos and AI-assisted video production."
+      }
     }
   },
   "projects": [

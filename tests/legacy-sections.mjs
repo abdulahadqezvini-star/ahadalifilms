@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {validateContent,sections,videoOnlySections,videoRatios,isPhotoSource} from '../js/studio-content.mjs';
+import {cleanImageEdits,validateContent,sections,videoOnlySections,videoRatios,isPhotoSource} from '../js/studio-content.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=read('admin/admin.js');
 const data=JSON.parse(read('data/content.json'));
@@ -21,7 +21,7 @@ for(const settings of [{hiddenPages:['love-story']},{copy:{menu:{'love-story':{a
 
 // Old drafts/backups are converted instead of failing.
 const block=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to,source.indexOf(from)));
-const normalizeLegacy=Function(block('const brandDefaults','const schemas = {')+'return normalizeLegacy;')();
+const normalizeLegacy=Function("cleanImageEdits",block('const brandDefaults','const schemas = {')+'return normalizeLegacy;')(cleanImageEdits);
 const {phone,whatsapp,instagram,...oldSettings}=legacy.settings;
 const backup={...legacy,
   settings:{...oldSettings,featuredIds:[a.id],hiddenPages:['love-story','singer-clips','bts'],

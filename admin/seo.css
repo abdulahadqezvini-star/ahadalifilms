@@ -1,0 +1,26 @@
+.studio-seo{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;max-width:72rem;margin-inline:auto;overflow-wrap:anywhere}
+.studio-seo :is(.seo-card,.seo-heading,.seo-fields,.seo-grid,.seo-dates){min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;align-content:start}
+.studio-seo .seo-card{padding:clamp(.85rem,2vw,1.5rem);border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.studio-seo h3,.studio-seo summary{margin:0;color:var(--gold-light);font-size:1.1rem;font-weight:650}
+.studio-seo details.seo-card{display:block}
+.studio-seo summary{cursor:pointer;padding:.55rem 0}
+.studio-seo details[open]>small{display:block;margin:.6rem 0 1rem}
+.studio-seo .seo-notice{padding:.85rem 1rem;background:var(--surface-raised);border-inline-start:3px solid var(--gold);color:var(--gold-light);font-size:.92rem}
+.studio-seo .seo-tabs,.studio-seo .seo-footer{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.studio-seo .seo-tabs button{flex:1;min-width:44px;min-height:44px}
+.studio-seo .seo-tabs button[aria-pressed=true]{background:var(--gold);color:#21180e;font-weight:750}
+.studio-seo .seo-fields[hidden]{display:none}
+.studio-seo input[type=date]{max-width:100%;min-width:0;appearance:none}
+.studio-seo textarea{min-height:5rem}
+.studio-seo .seo-fields label:first-child textarea{min-height:10rem}
+.studio-seo .seo-result{background:#17191c;border-radius:.65rem;padding:1rem;min-width:0}
+.studio-seo .seo-result h4{margin:.25rem 0;font-size:1.2rem;line-height:1.3;color:#a8c7fa;font-weight:500}
+.studio-seo .seo-result p{color:#ccd1d5;font-size:.92rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.studio-seo .seo-footer{padding-bottom:1rem}
+.studio-seo .seo-footer button{max-width:100%;white-space:normal}
+@media(min-width:48rem){
+.studio-seo .seo-grid,.studio-seo .seo-fields,.studio-seo .seo-dates{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.studio-seo .seo-fields label:nth-child(-n+2){grid-column:1/-1}
+.studio-seo .seo-dates{gap:1.1rem 1.6rem}
+.studio-seo .seo-tabs{max-width:22rem}
+}

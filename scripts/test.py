@@ -218,7 +218,9 @@ for file in ([] if os.getenv('CONTENT_JSON') else dist.glob('en/**/index.html'))
                 errors.append(f'{file.relative_to(dist).as_posix()}: untranslated {attribute} {value[:50]!r}')
                 break
 english_home = BeautifulSoup((dist / 'en/index.html').read_text(encoding='utf-8'), 'html.parser')
-if english_home.title.string != 'Videographer Ahad Aliyev | AHADALIFILMS' or 'Professional filming since 2022 · Azerbaijan' not in english_home.get_text():
+seo_settings = source['settings'].get('seo', {})
+english_title = ((' '.join(seo_settings.get('en', {}).get('homeTitle','').split()) if seo_settings.get('enabled') and not preview else '') or 'Videographer Ahad Aliyev | AHADALIFILMS')
+if english_home.title.string != english_title or 'Professional filming since 2022 · Azerbaijan' not in english_home.get_text():
     errors.append('English home title / hero eyebrow wrong')
 if any('/en/' not in u for u in indexed_urls if '/en/' in u) or not any(u.endswith('/en/portfolio/') for u in indexed_urls):
     errors.append('Sitemap has no English URLs')

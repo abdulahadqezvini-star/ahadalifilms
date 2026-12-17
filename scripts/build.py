@@ -70,7 +70,7 @@ for x in public['projects']:
 public['gallery']=[x for x in public.get('gallery',[]) if x.get('section','gallery')=='gallery']
 if any(p['id']==S['showreel'] and not p['published'] for p in D['projects']):
  public['settings']={**S,'showreel':''}
-public['settings']={k:v for k,v in public['settings'].items() if k!='adminNames'}
+public['settings']={k:v for k,v in public['settings'].items() if k not in ('adminNames','seo')}
 (OUT/'data/content.json').write_text(json.dumps(public,ensure_ascii=False),encoding='utf-8')
 (OUT/'.nojekyll').touch()
 
@@ -504,6 +504,10 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  if backgrounds.get('wall-'+route):soup.main.insert_after(B(page_wall(path(backgrounds['wall-'+route])),'html.parser'))
  if NETLIFY:soup.html['data-studio-netlify']='true'
  if S.get('analyticsId') and re.fullmatch(r'G-[A-Z0-9]+',S['analyticsId']):soup.html['data-analytics']=S['analyticsId']
+ if indexable and (S.get('seo') or {}).get('enabled') and (key in ('home','about') or key.startswith('project/')):
+  from seo import enhance
+  project = next((item for item in visible('projects') if 'project/'+item['id']==key), None) if key.startswith('project/') else None
+  enhance(soup,S,l,key,BASE,canon,project,hashes)
  out=OUT/loc(l,key);out.mkdir(parents=True,exist_ok=True);(out/'index.html').write_text(str(soup),encoding='utf-8')
  if indexable:urls.append(canon)
 THEME=theme_style(S)

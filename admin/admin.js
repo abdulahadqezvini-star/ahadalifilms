@@ -420,7 +420,7 @@ function closeEditor() {
 function render() {
   closeEditor();
   $('tabs').replaceChildren();
-  for (const [key, name] of Object.entries(tabs)) {
+  for (const key of [...Object.keys(tabs), 'seo']) {
     const button = btn(panelName(key), () => {
       if (tab === key) {
         $('sectionTitle').scrollIntoView({block:'start'});
@@ -451,9 +451,42 @@ function render() {
   $('addFolder').hidden = tab!=='projects';
   $('add').textContent = tab==='projects' ? '+ Video əlavə et' : '+ Əlavə et';
   $('add').classList.toggle('video-add',tab==='projects');
-  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images'].includes(tab);
+  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images','seo'].includes(tab);
   const list = $('list');
   list.replaceChildren();
+  if (tab === 'seo') {
+    // Load this editor only when requested. Leave existing tab schemas unchanged.
+    const mount = el('div');
+    list.append(mount);
+    const session = {dirty:false, loading:true, dispose:[]};
+    editing = session;
+    const active = () => editing === session && mount.isConnected && tab === 'seo';
+    const changed = () => { if (active()) session.dirty = true; };
+    mount.addEventListener('input',changed);
+    mount.addEventListener('change',changed);
+    mount.textContent = 'SEO bölməsi açılır…';
+    import('./seo.js').then(({renderSeo}) => {
+      if (!active()) return;
+      mount.replaceChildren();
+      renderSeo(mount, {data:structuredClone(data), status, apply(seo) {
+        if (!active()) return;
+        const next = {...data, settings:{...data.settings,seo}};
+        try { validateContent(next); }
+        catch (error) { status(error.message); return false; }
+        checkpoint();
+        data = next;
+        render();
+        status('SEO dəyişiklikləri hazırdır. Hələ yayımlanmayıb.');
+        return true;
+      }});
+      session.loading = false;
+    }).catch(() => {
+      if (!active()) return;
+      session.loading = false;
+      mount.textContent = 'SEO bölməsi açılmadı. Başqa bölməyə keçib yenidən yoxlayın.';
+    });
+    return;
+  }
   if(tab==='inbox')return renderInbox18(list,{local,call,status,settings:data.settings,projects:data.projects,gallery:data.gallery,siteBase:base,commit:options=>{
     const next={...data,settings:{...data.settings,reviewOptions:options}};
     validateContent(next);checkpoint();data=next;render();
@@ -1496,6 +1529,7 @@ function renderDesign(list) {
 }
 
 function panelName(key){
+ if(key==='seo')return 'Google SEO və şəxsi brend';
  const custom=data.settings.adminNames?.[key];
  if((key==='projects' && custom==='Portfolio / media') || (key==='gallery' && custom==='Foto qalereya'))return tabs[key];
  return custom || tabs[key];

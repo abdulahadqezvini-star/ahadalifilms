@@ -221,6 +221,61 @@ function siteCopy(value) {
     );
 }
 
+const seoTextLimits = {
+  bio: 8000, roles: 1000, achievements: 8000, projects: 8000,
+  homeTitle: 200, homeDescription: 1000, aboutTitle: 200, aboutDescription: 1000,
+};
+const seoLocales = ['az', 'ru', 'en'];
+const seoKeys = [
+  'enabled', 'videoEnabled', 'name', 'brand', 'portrait', 'birthDate',
+  'startYear', 'brandYear', 'profiles', 'videoDates', ...seoLocales,
+];
+const seoText = (value, limit) => typeof value === 'string' &&
+  value.length <= limit && !/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value);
+
+function seoDate(value) {
+  if (value === '') return true;
+  if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function seoLink(value) {
+  return !!httpsUrl(value) && !/[\u0000-\u001f\u007f]/u.test(value) &&
+    /^https:\/\/[^/?#@]+(?:[/?#]|$)/.test(value);
+}
+
+function validSeo(seo) {
+  if (!record(seo) || !onlyKeys(seo, seoKeys)) return false;
+  for (const key of ['enabled', 'videoEnabled']) {
+    if (seo[key] !== undefined && typeof seo[key] !== 'boolean') return false;
+  }
+  for (const key of ['name', 'brand']) {
+    if (seo[key] !== undefined && !seoText(seo[key], 200)) return false;
+  }
+  for (const key of ['startYear', 'brandYear']) {
+    const year = seo[key];
+    if (year !== undefined && year !== '' &&
+        (typeof year !== 'string' || !/^[1-9]\d{3}$/.test(year))) return false;
+  }
+  if (seo.birthDate !== undefined && !seoDate(seo.birthDate)) return false;
+  const {portrait, profiles, videoDates} = seo;
+  if (portrait !== undefined && portrait !== '' && !seoLink(portrait) &&
+      !(typeof portrait === 'string' && portrait.length <= 512 &&
+        portrait.startsWith('assets/') && isImage(portrait))) return false;
+  if (profiles !== undefined && (!Array.isArray(profiles) ||
+      profiles.length > 20 || !profiles.every(seoLink))) return false;
+  if (videoDates !== undefined && (!record(videoDates) ||
+      Object.keys(videoDates).length > 500 ||
+      !Object.entries(videoDates).every(([id, date]) => projectIdPattern.test(id) &&
+        !['__proto__', 'constructor', 'prototype'].includes(id) && seoDate(date)))) return false;
+  return seoLocales.every(lang => {
+    const copy = seo[lang];
+    return copy === undefined || (record(copy) && onlyKeys(copy, Object.keys(seoTextLimits)) &&
+      Object.entries(copy).every(([key, text]) => seoText(text, seoTextLimits[key])));
+  });
+}
+
 export function validateContent(data) {
   const groups = [
     'projects',
@@ -238,7 +293,7 @@ export function validateContent(data) {
   if (
     !record(s) ||
     !onlyKeys(s, [
-      'reviewOptions',
+      'reviewOptions', 'seo',
       'youtube',
       'tiktok',
       'instagram',
@@ -254,6 +309,7 @@ export function validateContent(data) {
       'backgroundColor',
       'entranceMotion','wfolio','adminNames','backgrounds','imageEdits','phone','whatsapp',
     ]) ||
+    (s.seo !== undefined && !validSeo(s.seo)) ||
     (s.reviewOptions !== undefined && (!record(s.reviewOptions) ||
       !onlyKeys(s.reviewOptions,['stars','avatar','service','reply','badge']) ||
       Object.values(s.reviewOptions).some(v=>typeof v!=='boolean'))) ||
@@ -442,7 +498,7 @@ function validateItem(group, item) {
 
 export function assetReferences(data) {
   const paths = [
-    data.settings.portrait, ...Object.values(data.settings.backgrounds || {}),
+    data.settings.portrait, data.settings.seo?.portrait, ...Object.values(data.settings.backgrounds || {}),
     ...data.projects.flatMap((item) => [item.cover, item.localVideo]),
     ...[...data.equipment, ...data.tools, ...data.reviews, ...data.services, ...(data.gallery || [])].map(
       (item) => item.image,
