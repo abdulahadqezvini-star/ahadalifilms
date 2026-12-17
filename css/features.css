@@ -193,11 +193,16 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
  padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));
  background:#050505;flex-direction:row-reverse;justify-content:space-between;z-index:7;
 }
-#videoModal.compact-player :is(#playerMore,#closeModal){
+#videoModal.compact-player :is(#playerMore,#closeModal,#playerExpand:not([hidden])){
  display:grid;place-items:center;width:48px;height:48px;padding:0;touch-action:manipulation;
  border:0;color:white;background:transparent;font:24px/1 system-ui;cursor:pointer;
 }
 #videoModal.compact-player #playerMore{font-size:28px}
+#playerExpand[hidden]{display:none!important}
+#videoModal.compact-player #playerExpand{margin-right:auto;pointer-events:auto}
+#videoModal.compact-player.edge-player .modal-top{background:transparent;pointer-events:none}
+#videoModal.compact-player.edge-player .modal-top button{pointer-events:auto;filter:drop-shadow(0 1px 3px black)}
+#videoModal.compact-player.edge-player .modal-media{top:0;height:100%}
 #videoModal.compact-player .modal-media{
  top:var(--controls-height);height:calc(100% - var(--controls-height));overflow:hidden;
 }

@@ -125,6 +125,30 @@ const dismissOptions=document.createElement('div');
 dismissOptions.className='dismiss-options';
 options.before(dismissOptions);
 el('closeModal').after(more);
+const expand=document.createElement('button');
+expand.id='playerExpand';
+expand.type='button';
+expand.hidden=true;
+more.before(expand);
+function fitScreen(on){
+ player.classList.toggle('edge-player',on);
+ expand.title=on?L('Tam ekrandan çıx','Выйти из полноэкранного режима','Exit full screen'):L('Tam ekran','Во весь экран','Full screen');
+ expand.setAttribute('aria-label',expand.title);
+ const corners=on?'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6';
+ expand.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+corners+'"/></svg>';
+}
+expand.addEventListener('click',async()=>{
+ const video=el('modalMedia').querySelector('video');
+ if(!video||expand.hidden)return;
+ showOptions(false);
+ if(player.classList.contains('edge-player'))return fitScreen(false);
+ try{
+  if(document.fullscreenEnabled&&video.requestFullscreen){await video.requestFullscreen();return;}
+  if(video.readyState>=1&&video.webkitSupportsFullscreen!==false&&video.webkitEnterFullscreen){video.webkitEnterFullscreen();return;}
+ }catch{}
+ // Embedded browsers can deny native fullscreen. Use the entire viewport instead.
+ if(video===el('modalMedia').firstElementChild&&player.getAttribute('aria-hidden')==='false')fitScreen(true);
+});
 function showOptions(open){
  player.classList.toggle('options-open',open);
  more.setAttribute('aria-expanded',String(open));
@@ -515,7 +539,11 @@ function openModal(button){
  if(frame.tagName==='VIDEO')frame.addEventListener('play',()=>{
   if(parked?.video===frame)frame.pause();
  });
- const compact=adaptive||cleanVertical||socialVertical||(direct&&mediaRatio==='auto');
+ const diskSource=direct&&(local||resolved)?.startsWith('/.netlify/functions/yandex?');
+ const wideDisk=direct&&(isDisk||diskSource)&&mediaRatio==='16:9';
+ expand.hidden=!wideDisk;
+ fitScreen(false);
+ const compact=wideDisk||adaptive||cleanVertical||socialVertical||(direct&&mediaRatio==='auto');
  player.classList.toggle('compact-player',compact);
  showOptions(false);
  if(compact)playerScroll={x:window.scrollX,y:window.scrollY};
@@ -524,7 +552,6 @@ function openModal(button){
 
  // iframe load does not prove playback succeeded; keep external fallback visible.
  el('modalHint').classList.remove('media-error');
- const diskSource=direct&&(local||resolved)?.startsWith('/.netlify/functions/yandex?');
  if(!diskSource)frame.addEventListener('error',()=>{
   if(!frame.isConnected)return;
   el('modalHint').classList.add('media-error');
@@ -533,13 +560,18 @@ function openModal(button){
  if(frame.tagName==='VIDEO'){
   el('modalHint').textContent=L('Videonu izləmək üçün oynatma düyməsinə basın.','Нажмите кнопку воспроизведения, чтобы посмотреть видео.','Press the play button to watch the video.');
   if(mediaRatio==='auto')frame.addEventListener('loadedmetadata',()=>{
+   if(diskSource&&media.firstElementChild===frame&&frame.videoHeight){
+    const aspect=frame.videoWidth/frame.videoHeight;
+    expand.hidden=Math.abs(aspect-16/9)>.02;
+    player.classList.toggle('clean-vertical',Math.abs(aspect-9/16)<.01);
+   }
    if(frame.isConnected&&frame.videoWidth&&frame.videoHeight){media.style.setProperty('--media-aspect',frame.videoWidth+'/'+frame.videoHeight);setCardAspect(button,frame.videoWidth,frame.videoHeight);}
   },{once:true});
   if(adaptive)playAdaptive(frame);
   else if(diskSource)playDisk(frame,local||resolved);
   else frame.play().catch(()=>{});
  }
- if(compact && !navigator.maxTouchPoints && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
+ if(compact && !wideDisk && !(diskSource&&mediaRatio==='auto') && !navigator.maxTouchPoints && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
   try{el('videoModal').requestFullscreen().catch(()=>{});}catch{}
  }
  measure('video_open',platform);
@@ -622,9 +654,11 @@ el('closeModal').addEventListener('click',event=>{
 });
 el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.fullscreenElement?.matches('#modalMedia video'))return;
  if(e.key==='Escape'&&player.classList.contains('options-open')){
   showOptions(false);more.focus({preventScroll:true});return;
  }
+ if(e.key==='Escape'&&player.classList.contains('edge-player')&&player.getAttribute('aria-hidden')==='false'){fitScreen(false);return;}
  if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else if(el('mainNav').classList.contains('open')){closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
  if(e.key==='Tab'&&el('videoModal').getAttribute('aria-hidden')==='false'){
   const first=el('closeModal'),last=[el('modalSimilar'),el('modalComments'),el('modalShare'),el('modalExternal'),el('modalMedia').querySelector('iframe,video'),more].find(node=>node&&!node.hidden&&node.offsetParent!==null)||el('modalExternal');
