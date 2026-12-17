@@ -181,3 +181,38 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
   }
   #videoModal:not(.direct-player) .modal-bottom a:not([hidden]) { display:inline-flex; align-items:center; min-height:44px }
 }
+
+/* Keep the close target outside embedded videos and away from the status bar. */
+#playerMore,.dismiss-options{display:none}
+#videoModal.compact-player .modal-dialog{
+ --controls-height:calc(52px + env(safe-area-inset-top,0px));
+ isolation:isolate;
+}
+#videoModal.compact-player .modal-top{
+ inset:0 0 auto;box-sizing:border-box;height:var(--controls-height);
+ padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));
+ background:#050505;flex-direction:row-reverse;justify-content:space-between;z-index:7;
+}
+#videoModal.compact-player :is(#playerMore,#closeModal){
+ display:grid;place-items:center;width:48px;height:48px;padding:0;touch-action:manipulation;
+ border:0;color:white;background:transparent;font:24px/1 system-ui;cursor:pointer;
+}
+#videoModal.compact-player #playerMore{font-size:28px}
+#videoModal.compact-player .modal-media{
+ top:var(--controls-height);height:calc(100% - var(--controls-height));overflow:hidden;
+}
+#videoModal.compact-player:not(.options-open) #playerOptions{display:none}
+#videoModal.compact-player.options-open .dismiss-options{display:block;position:absolute;inset:0;z-index:4}
+#videoModal.compact-player.options-open #playerOptions{
+ display:flex;flex-flow:column nowrap;align-items:stretch;z-index:6;pointer-events:auto;
+ top:var(--controls-height);left:max(10px,env(safe-area-inset-left));right:auto;
+ max-width:calc(100% - 24px);max-height:calc(100% - var(--controls-height) - 12px);
+ overflow:auto;gap:0;background:#141415fa;border:1px solid #ffffff30;border-radius:14px;
+}
+#videoModal.compact-player #playerOptions :is(a,button):not([hidden]){
+ border:none;border-radius:0;min-height:44px;flex-shrink:0;background:transparent;
+ padding:0 16px;font-size:13px;white-space:normal;text-align:left;
+}
+#videoModal.compact-player #playerOptions [hidden]{display:none}
+#videoModal.compact-player #playerOptions p.media-error{flex:none;max-width:230px}
+#videoModal.compact-player #playerOptions :is(a,button):focus-visible{outline-offset:-3px}

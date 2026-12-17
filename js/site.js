@@ -111,6 +111,27 @@ if('IntersectionObserver' in window){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTikTok();});
 window.addEventListener('pagehide',()=>stopTikTok());
 let lastTrigger=null;
+let playerScroll=null;
+const player=el('videoModal');
+const more=document.createElement('button');
+more.id='playerMore';
+more.type='button';
+more.textContent='⋯';
+more.setAttribute('aria-label',L('Video seçimləri','Действия с видео','Video options'));
+more.setAttribute('aria-controls','playerOptions');
+const options=el('modalExternal').parentElement;
+options.id='playerOptions';
+const dismissOptions=document.createElement('div');
+dismissOptions.className='dismiss-options';
+options.before(dismissOptions);
+el('closeModal').after(more);
+function showOptions(open){
+ player.classList.toggle('options-open',open);
+ more.setAttribute('aria-expanded',String(open));
+}
+more.addEventListener('click',()=>showOptions(!player.classList.contains('options-open')));
+dismissOptions.addEventListener('click',()=>{showOptions(false);more.focus({preventScroll:true});});
+
 let inertRecords=[];
 function setBackgroundInert(on){
  if(on){inertRecords=Array.from(document.body.children).filter(n=>n!==el('videoModal')&&n.tagName!=='SCRIPT').map(n=>[n,n.inert]);inertRecords.forEach(([n])=>n.inert=true);}
@@ -125,11 +146,29 @@ document.addEventListener('fullscreenchange',()=>{
 });
 const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=[^#&]+)?$/i;
 function closeModal(){
+ if(player.getAttribute('aria-hidden')==='true')return;
+ showOptions(false);
+ player.classList.remove('compact-player');
+
  modalFull=false;
  if(document.fullscreenElement===el('videoModal'))document.exitFullscreen().catch(()=>{});
- const video=el('modalMedia').querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}
- el('modalMedia').replaceChildren();el('videoModal').classList.remove('clean-vertical','direct-player','social-vertical');el('videoModal').setAttribute('aria-hidden','true');document.body.style.overflow='';setBackgroundInert(false);
- if(lastTrigger?.isConnected)lastTrigger.focus();lastTrigger=null;
+ const oldMedia=el('modalMedia').firstElementChild;
+ if(oldMedia?.tagName==='VIDEO')oldMedia.pause();
+ player.setAttribute('aria-hidden','true');
+ player.classList.remove('clean-vertical','direct-player','social-vertical');
+ document.body.style.overflow='';
+ setBackgroundInert(false);
+ // Let the browser finish the tap and hide the player before releasing the media.
+ requestAnimationFrame(()=>{
+  oldMedia?.remove();
+  if(oldMedia?.tagName==='VIDEO'){oldMedia.removeAttribute('src');oldMedia.load();}
+ });
+ if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true});
+ lastTrigger=null;
+ if(playerScroll){
+  window.scrollTo({top:playerScroll.y,left:playerScroll.x,behavior:'instant'});
+  playerScroll=null;
+ }
 }
 // Share and comment controls for the item playing in the modal (next to the original link).
 function modalExtras(button){
@@ -221,8 +260,12 @@ function openModal(button){
    window.addEventListener('message',ready);
   }
  }
+ const compact=cleanVertical||socialVertical||(direct&&mediaRatio==='auto');
+ player.classList.toggle('compact-player',compact);
+ showOptions(false);
+ if(compact)playerScroll={x:window.scrollX,y:window.scrollY};
  modalExtras(button);
- media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';el('closeModal').focus();
+ media.append(frame);el('videoModal').setAttribute('aria-hidden','false');setBackgroundInert(true);document.body.style.overflow='hidden';el('closeModal').focus({preventScroll:true});
 
  // iframe load does not prove playback succeeded; keep external fallback visible.
  el('modalHint').classList.remove('media-error');
@@ -238,7 +281,7 @@ function openModal(button){
   },{once:true});
   frame.play().catch(()=>{});
  }
- if((cleanVertical||socialVertical||(direct&&mediaRatio==='auto'))&&document.fullscreenEnabled&&el('videoModal').requestFullscreen){
+ if(compact && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
   try{el('videoModal').requestFullscreen().catch(()=>{});}catch{}
  }
  measure('video_open',platform);
@@ -314,16 +357,24 @@ document.addEventListener('click',e=>{
  const wa=e.target.closest('a[href^="https://wa.me/"]');if(wa)measure('whatsapp_link_open','whatsapp');
 });
 el('shortFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)setFilter(b.dataset.filter);});
-el('closeModal').addEventListener('click',closeModal);el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
+el('closeModal').addEventListener('click',event=>{
+ event.preventDefault();
+ event.stopPropagation();
+ closeModal();
+});
+el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&player.classList.contains('options-open')){
+  showOptions(false);more.focus({preventScroll:true});return;
+ }
  if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else if(el('mainNav').classList.contains('open')){closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
  if(e.key==='Tab'&&el('videoModal').getAttribute('aria-hidden')==='false'){
-  const first=el('closeModal'),last=[el('modalSimilar'),el('modalComments'),el('modalShare'),el('modalExternal')].find(node=>node&&!node.hidden&&node.offsetParent!==null)||el('modalExternal');
+  const first=el('closeModal'),last=[el('modalSimilar'),el('modalComments'),el('modalShare'),el('modalExternal'),el('modalMedia').querySelector('iframe,video'),more].find(node=>node&&!node.hidden&&node.offsetParent!==null)||el('modalExternal');
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
-document.addEventListener('focusin',e=>{if(el('videoModal').getAttribute('aria-hidden')==='false'&&!el('videoModal').contains(e.target))el('closeModal').focus();});
+document.addEventListener('focusin',e=>{if(el('videoModal').getAttribute('aria-hidden')==='false'&&!el('videoModal').contains(e.target))el('closeModal').focus({preventScroll:true});});
 el('bookingForm')?.addEventListener('submit',bookOnWhatsapp);
 el('bookingForm')?.addEventListener('input',()=>{validateBooking();saveDraft();});
 el('bookingForm')?.addEventListener('change',()=>{validateBooking();saveDraft();});
