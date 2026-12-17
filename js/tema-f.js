@@ -221,7 +221,13 @@
   addEventListener('resize',resize,{passive:true});
   addEventListener('scroll',function(){sy=scrollY},{passive:true});
   addEventListener('pointermove',function(e){tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5},{passive:true});
-  doc.addEventListener('visibilitychange',function(){doc.hidden?stop():start()});
+  var videoLayer=doc.getElementById('videoModal');
+  function syncMotion(){
+    if(doc.hidden || videoLayer?.getAttribute('aria-hidden')==='false')stop();
+    else start();
+  }
+  doc.addEventListener('visibilitychange',syncMotion);
+  if(videoLayer)new MutationObserver(syncMotion).observe(videoLayer,{attributes:true,attributeFilter:['aria-hidden']});
   resize();
   if(reduce){T=9000;frame(0)}else start();
 

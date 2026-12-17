@@ -467,7 +467,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  for elem in soup.select('[src],[href]'):
   for attr in ('src','href'):
    u=elem.get(attr,''); clean=u.removeprefix('../');
-   if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=15')
+   if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=16')
  for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф');img_edit(img,'aboutCard')
  for img in soup.select('img.hero-portrait'):img_edit(img,'homeHero')
  if l in ('ru','en'):
@@ -506,7 +506,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   if S.get('phone'):obj['telephone']=phone
   if l=='en':obj['inLanguage']='en'
   js.string=json.dumps(obj,ensure_ascii=False).replace('<','\\u003c');hashes.add(base64.b64encode(hashlib.sha256(js.string.encode()).digest()).decode())
- soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><link rel="stylesheet" href="{PREFIX}css/tema-f.css?v=1">{(f'<link rel="stylesheet" href="{PREFIX}css/image-edits.css?v=1">' if IMAGE_EDITS else '')}{(f'<script defer src="{PREFIX}js/i18n-en.js"></script>' if l=='en' else '')}<script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script><script defer src="{PREFIX}js/tema-f.js?v=1"></script>','html.parser'))
+ soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><link rel="stylesheet" href="{PREFIX}css/tema-f.css?v=1">{(f'<link rel="stylesheet" href="{PREFIX}css/image-edits.css?v=1">' if IMAGE_EDITS else '')}{(f'<script defer src="{PREFIX}js/i18n-en.js"></script>' if l=='en' else '')}<script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script><script defer src="{PREFIX}js/tema-f.js?v=2"></script>','html.parser'))
  # Studio Admin theme: accent/background colours and entrance motion.
  if THEME:soup.html['style']=THEME
  if MOTION:soup.html['data-motion']=MOTION

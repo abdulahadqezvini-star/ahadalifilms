@@ -157,13 +157,30 @@ function playDisk(video,endpoint){
  retry.textContent=L('Yenidən cəhd et','Повторить','Retry');
  retry.hidden=true;
  options.prepend(retry);
- let stage=0,timer,position=0;
+ let stage=0,timer,position=0,stream=null,directURL=null;
+ function stopStream(){stream?.abort();stream=null;}
+ async function segmented(){
+  if(!active()||stage!==2)return;
+  if(!directURL||!(window.ManagedMediaSource||window.MediaSource)){failed();return;}
+  stopTimer();
+  stage=4;
+  const controller=stream=new AbortController();
+  const resume=video.currentTime||position;
+  try{
+   const {streamOriginal}=await import('./disk-stream.mjs');
+   if(controller.signal.aborted)return;
+   await streamOriginal(video,directURL,controller.signal,resume,play);
+  }catch{
+   if(!controller.signal.aborted)failed();
+  }
+ }
  const active=()=>!abort.signal.aborted&&video.isConnected;
  function stopTimer(){clearTimeout(timer);}
  function failed(){
   if(!active())return;
   stopTimer();
   stage=3;
+  stopStream();
   retry.onclick=reset;
   retry.textContent=L('Yenidən cəhd et','Повторить','Retry');
   hint.classList.add('media-error');
@@ -197,13 +214,14 @@ function playDisk(video,endpoint){
    if(url.protocol!=='https:'||!url.hostname.endsWith('.storage.yandex.net'))throw Error();
    if(!active()||stage!==1)return;
    stage=2;
+   directURL=url.href;
    if(position>0)video.addEventListener('loadedmetadata',()=>{
     if(active()&&position<video.duration)video.currentTime=position;
    },{once:true});
    video.crossOrigin='anonymous';
    video.src=url.href;
    video.load();
-   timer=setTimeout(()=>{if(video.readyState<2)failed();},24000);
+   watch(segmented,24000);
    play();
   }catch{if(active())failed();}
   finally{clearTimeout(timeout);}
@@ -218,15 +236,26 @@ function playDisk(video,endpoint){
   video.load();
   start();
  }
+ function watch(next,delay){
+  stopTimer();
+  timer=setTimeout(()=>{if(video.readyState<2)next();},delay);
+ }
+ // Do not discard already received bytes on a slow but progressing connection.
+ video.addEventListener('progress',()=>{
+  if(!active()||video.readyState>=2)return;
+  if(stage===0)watch(resolve,15000);
+  if(stage===2)watch(segmented,24000);
+ });
  function start(){
-  timer=setTimeout(()=>{if(video.readyState<2)resolve();},15000);
+  watch(resolve,15000);
   play();
  }
  retry.onclick=reset;
  video.addEventListener('error',()=>{
   if(!active())return;
   if(stage===0)resolve();
-  else if(stage===2)failed();
+  else if(stage===2)segmented();
+  else if(stage===4&&video.src.startsWith('blob:'))failed();
  });
  video.addEventListener('playing',()=>{
   if(!active())return;
@@ -234,34 +263,37 @@ function playDisk(video,endpoint){
   hint.classList.remove('media-error');
   retry.hidden=true;
  });
- releaseDisk=()=>{stopTimer();abort.abort();retry.remove();};
+ releaseDisk=()=>{stopTimer();stopStream();abort.abort();retry.remove();};
  start();
 }
-function closeModal(){
+function closeModal(restoreFocus=true){
  if(player.getAttribute('aria-hidden')==='true')return;
- showOptions(false);
- player.classList.remove('compact-player');
-
- modalFull=false;
- if(document.fullscreenElement===el('videoModal'))document.exitFullscreen().catch(()=>{});
  const oldMedia=el('modalMedia').firstElementChild;
- if(oldMedia?.tagName==='VIDEO')oldMedia.pause();
+ const video=oldMedia?.tagName==='VIDEO';
+ const origin=lastTrigger,position=playerScroll;
+ playerScroll=null;
+ lastTrigger=null;
+ modalFull=false;
+ if(video)oldMedia.pause();
+ player.setAttribute('aria-hidden','true');
+ if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>{});
  releaseDisk?.();
  releaseDisk=null;
- player.setAttribute('aria-hidden','true');
- player.classList.remove('clean-vertical','direct-player','social-vertical');
+ showOptions(false);
+ player.classList.remove('compact-player','clean-vertical','direct-player','social-vertical');
  document.body.style.overflow='';
  setBackgroundInert(false);
- // Let the browser finish the tap and hide the player before releasing the media.
- requestAnimationFrame(()=>{
-  oldMedia?.remove();
-  if(oldMedia?.tagName==='VIDEO'){oldMedia.removeAttribute('src');oldMedia.load();}
- });
- if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true});
- lastTrigger=null;
- if(playerScroll){
-  window.scrollTo({top:playerScroll.y,left:playerScroll.x,behavior:'instant'});
-  playerScroll=null;
+ // Avoid tearing down the iOS media layer in the tap handler. Never call
+ // load() on a detached video. A newly opened player owns a different node.
+ if(video){
+  setTimeout(()=>{
+   oldMedia.removeAttribute('src');
+   oldMedia.remove();
+  },250);
+ }else oldMedia?.remove();
+ if(restoreFocus&&origin?.isConnected)origin.focus({preventScroll:true});
+ if(position && (Math.abs(window.scrollY-position.y)>1 || Math.abs(window.scrollX-position.x)>1)){
+  window.scrollTo({left:position.x,top:position.y,behavior:'instant'});
  }
 }
 // Share and comment controls for the item playing in the modal (next to the original link).
@@ -377,7 +409,7 @@ function openModal(button){
   if(diskSource)playDisk(frame,local||resolved);
   else frame.play().catch(()=>{});
  }
- if(compact && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
+ if(compact && !navigator.maxTouchPoints && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
   try{el('videoModal').requestFullscreen().catch(()=>{});}catch{}
  }
  measure('video_open',platform);
@@ -456,7 +488,7 @@ el('shortFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data
 el('closeModal').addEventListener('click',event=>{
  event.preventDefault();
  event.stopPropagation();
- closeModal();
+ closeModal(event.detail===0);
 });
 el('videoModal').querySelector('[data-close]').addEventListener('click',closeModal);
 document.addEventListener('keydown',e=>{
