@@ -94,3 +94,17 @@
 }
 .header-booking {max-inline-size:12ch;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
 .nav-dropdown a {white-space:normal;overflow-wrap:anywhere}
+
+/* Keep the source artwork unmodified, including the wide ByteDance Seed wordmark. */
+.scenic-studio [data-tool-kind="ai"] {scroll-margin-top:110px}
+.scenic-studio [data-tool-kind="ai"] .gear-photo {
+  background:#f6f4ef; border-radius:14px; padding:13px;
+  box-shadow:inset 0 0 0 1px #fff8,0 3px 12px #0002;
+}
+.scenic-studio [data-tool-kind="ai"] .gear-photo[src$="/tool-7.png"] {
+  width:min(100%,186px); padding:12px 15px;
+}
+
+:is([data-page="bts"],[data-page="ai-videos"],[data-page^="project/"]) .card-content p:not(:empty) {
+  display:block; white-space:pre-line; overflow-wrap:anywhere;
+}

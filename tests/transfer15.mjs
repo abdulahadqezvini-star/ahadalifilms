@@ -7,7 +7,7 @@ const source=read('admin/admin.js');
 if(existsSync(new URL('../dist/admin/admin.js',import.meta.url)))assert.equal(source,read('dist/admin/admin.js'));
 else console.log('NOTE dist/admin/admin.js missing: build check skipped');
 const data=JSON.parse(read('data/content.json'));
-// AHADALIFILMS has no BTS videos yet: add one fixture video for the move test.
+// The fixture uses default labels even if real BTS projects have custom categories.
 const bts={id:'bts-fixture',platform:'mp4',section:'bts',ratio:'auto',url:'https://disk.yandex.ru/i/btsfixture',
   cover:'assets/video-preview.svg',localVideo:'',title:{az:'Kadr arxası',ru:'За кадром'},description:{az:'',ru:''},
   category:{az:'Backstage / BTS',ru:'Backstage / BTS'},featured:false,published:true};
@@ -22,12 +22,12 @@ const env={validateContent,isPhotoSource,data,local:true,weddingLabel13:{az:'Toy
  $:id=>({value:'bts',onchange(){}}),render(){},status:msg=>{if(!msg.includes('→'))throw Error(msg)}};
 const block=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
 const api=Function(...Object.keys(env),block('function el(tag','function confirmDiscard')+block('function checkpoint()', 'function usedUploads')+block('function title(record)','\n}')+'\n}\n'+block('const destinations15','function move(index')+'return {transferControls15,transfer15,get:()=>data}')( ...Object.values(env));
-const index=data.projects.findIndex(p=>p.section==='bts'),item=data.projects[index];
+const index=data.projects.indexOf(bts),item=data.projects[index];
 const row={querySelector(){},insertBefore(group){this.group=group}};
 api.transferControls15(row,item,index);
 const [select,btn]=row.group.children;
-// Toy klipləri (love-story) was removed: only the four site sections are offered.
-assert.deepEqual(select.children.map(o=>o.value),['','portfolio','music','shorts']);
+// Toy klipləri (love-story) was removed: only the six site sections are offered.
+assert.deepEqual(select.children.map(o=>o.value),['','portfolio','music','shorts','ai-videos','drone']);
 assert(!/gizlidir/.test(select.children.find(o=>o.value==='music').label));
 assert(btn.disabled);select.value='shorts';select.onchange();assert(!btn.disabled);btn.onclick();
 const next=api.get(),moved=next.projects[index];
@@ -42,9 +42,16 @@ assert.throws(()=>api.transfer15(item,{...item,platform:'image',section:'music'}
 assert.throws(()=>api.transfer15(item,{...item,section:'love-story'}));
 // Existing music clips keep their own upper-case category label when moved.
 const clip=initial.projects.find(p=>p.section==='music'&&p.category.az==='MUSİQİ KLİPİ');
-if(clip)assert.deepEqual(api.transfer15(clip,{...clip,section:'portfolio'}).category,{az:'Portfolio',ru:'Портфолио'});
-for(const section of ['shorts','portfolio']){
- const custom={...item,category:{az:'Reklam',ru:'Реклама'},cover:'assets/video-preview.svg'};
+if(clip)assert.deepEqual(api.transfer15(clip,{...clip,section:'portfolio'}).category,{az:'Portfolio',ru:'Портфолио',...(clip.category.en?{en:'Portfolio'}:{})});
+const english={...item,category:{...item.category,en:'BACKSTAGE / BTS'}};
+const ai=api.transfer15(english,{...english,section:'ai-videos'});
+assert.deepEqual(ai.category,{az:'Süni intellekt videoları',ru:'Видео с ИИ',en:'AI videos'});
+assert.deepEqual(api.transfer15(ai,{...ai,section:'shorts'}).category.en,'Short videos');
+const drone=api.transfer15(ai,{...ai,section:'drone'});
+assert.deepEqual(drone.category,{az:'Dron çəkilişləri',ru:'Аэросъёмка',en:'Drone Videography'});
+assert.deepEqual(api.transfer15(drone,{...drone,section:'ai-videos'}),ai);
+for(const section of ['shorts','portfolio','ai-videos','drone']){
+ const custom={...item,category:{az:'Reklam',ru:'Реклама',en:'Campaign'},cover:'assets/video-preview.svg'};
  assert.deepEqual(api.transfer15(custom,{...custom,section}),{...custom,section});
 }
 assert.deepEqual(initial,data);

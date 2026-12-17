@@ -1,3 +1,6 @@
+import { mountOps } from './media-ops.js';
+import { setupVideoTools, setupFocus } from './video-tools.js';
+import {inspectDraft,showPreflight} from './preflight.mjs';
 import {openVideoFolder} from './video-folder.js';
 import {setupCover18} from './cover18.js';
 import {photoSrc,isPhotoLink} from '../js/photo18.mjs';
@@ -123,7 +126,7 @@ const schemas = {
       ['youtube', 'tiktok', 'instagram', 'mp4', 'image'],
     ],
     ['url', 'Video / şəkil linki', 'url'],
-    ['section', 'Bölmə', 'select', ['portfolio', 'music', 'shorts', 'bts']],
+    ['section', 'Bölmə', 'select', ['portfolio', 'music', 'shorts', 'bts', 'ai-videos', 'drone']],
     // 'auto' (Orijinal) is only valid for direct MP4 / Yandex Disk files; media11 hides it otherwise.
     ['ratio', 'Format', 'select', ['auto', '16:9', '9:16', '1:1', '3:4', '4:5']],
     ['title', 'Başlıq', 'pair'],
@@ -449,6 +452,19 @@ function render() {
   menu.insertBefore(more,menu.children[2]);
   $('sectionTitle').textContent = panelName(tab);
   $('addFolder').hidden = tab!=='projects';
+  document.querySelector('.pick-admin').hidden = tab!=='projects';
+  mountOps($('addFolder'), {
+    active:tab==='projects', data, local, confirmDiscard, imageUrl, transfer:transfer15,
+    sections:Object.fromEntries(Object.keys(destinations15).map(id=>[id,sectionName(id)])),
+    commit(projects) {
+      const next={...data,projects};
+      validateContent(next);
+      checkpoint();
+      data=next;
+      render();
+      status('Toplu düzəlişlər hazırdır. Hələ yayımlanmayıb.');
+    }
+  });
   $('add').textContent = tab==='projects' ? '+ Video əlavə et' : '+ Əlavə et';
   $('add').classList.toggle('video-add',tab==='projects');
   $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images','seo'].includes(tab);
@@ -581,6 +597,7 @@ function render() {
       const image = el('img');
       image.addEventListener('error',()=>{image.src=imageSource11('assets/video-preview.svg')},{once:true});
       showImage(image, item.cover || item.image);
+      if (item.coverFocus) image.style.objectPosition = item.coverFocus.join('% ') + '%';
       image.alt = '';
       image.loading = 'lazy';
       row.append(image);
@@ -633,14 +650,16 @@ function render() {
 }
 
 const destinations15={
-  portfolio:{az:'Portfolio',ru:'Портфолио'},
-  music:musicLabel,
-  shorts:{az:'Qısa videolar',ru:'Короткие видео'},
-  bts:{az:'Backstage / BTS',ru:'Backstage / BTS'}
+  portfolio:{az:'Portfolio',ru:'Портфолио',en:'Portfolio'},
+  music:{...musicLabel,en:'Music videos'},
+  shorts:{az:'Qısa videolar',ru:'Короткие видео',en:'Short videos'},
+  bts:{az:'Backstage / BTS',ru:'Backstage / BTS',en:'Backstage / BTS'},
+  'ai-videos':{az:'Süni intellekt videoları',ru:'Видео с ИИ',en:'AI videos'},
+  drone:{az:'Dron çəkilişləri',ru:'Аэросъёмка',en:'Drone Videography'}
 };
 // Section names inside the panel; a section without a public page is marked.
 function sectionName(key){
-  const name=destinations15[key]?.az||key;
+  const name=data?.settings?.copy?.menu?.[key]?.az || destinations15[key]?.az || key;
   return data?.settings?.hiddenPages?.includes(key)?name+' (səhifə gizlidir)':name;
 }
 function destinationAllowed15(item,key){
@@ -659,11 +678,12 @@ function transfer15(previous,item){
   item=cleanAlsoIn15(item);
   if(!destinationAllowed15(item,item.section))throw Error('Bu bölməyə yalnız video əlavə etmək olar.');
   const old=destinations15[previous.section];
-  const defaults=previous.section==='music'?{az:'Musiqi klipi',ru:'Музыкальный клип'}:old;
+  const defaults=previous.section==='music'?{az:'Musiqi klipi',ru:'Музыкальный клип',en:'Music video'}:old;
   const category={...item.category};
-  const same=(a,b)=>String(a).toLocaleUpperCase('az')===String(b).toLocaleUpperCase('az');
-  for(const l of ['az','ru']){
-    if(category[l]===previous.category[l] && [old[l],defaults[l],''].some(v=>same(v,category[l])))
+  const same=(a,b,locale)=>String(a).toLocaleUpperCase(locale)===String(b).toLocaleUpperCase(locale);
+  for(const l of ['az','ru','en']){
+    if(!Object.hasOwn(category,l))continue;
+    if(category[l]===previous.category[l] && [old[l],defaults[l],''].some(v=>same(v,category[l],l)))
       category[l]=destinations15[item.section][l];
   }
   return {...item,category};
@@ -882,8 +902,17 @@ function imageField(form, editor, key, label) {
   input.value = editor.target[key] || '';
   showImage(preview, input.value);
   input.oninput = () => {
+    // Typing a link supersedes both the current crop and any pending decode.
+    releaseSelection();
     editor.target[key] = input.value.trim();
-    showImage(preview, editor.target[key], editor.pending);
+    input.setCustomValidity('');
+    try {
+      showImage(preview, editor.target[key], editor.pending);
+    } catch (error) {
+      preview.removeAttribute('src');
+      input.setCustomValidity(error.message || 'Şəkil linkini yoxlayın.');
+      return;
+    }
     if(/^(https:\/\/)(disk\.|yadi\.)/i.test(editor.target[key]))status('Yalnız bir şəkil üçün açıq Yandex Disk linki istifadə edin. Önizləmə canlı server tələb edir.');
   };
   const file = el('input');
@@ -902,7 +931,19 @@ function imageField(form, editor, key, label) {
   let bitmap;
   let path;
   let generation = 0;
-  editor.dispose.push(() => bitmap?.close());
+  let decoding = false;
+  function finishDecode() {
+    if (!decoding) return;
+    decoding = false;
+    editor.apply.disabled = --editor.loading > 0;
+  }
+  function releaseSelection() {
+    ++generation;
+    finishDecode();
+    bitmap?.close();
+    bitmap = null;
+  }
+  editor.dispose.push(releaseSelection);
 
   function updateCrop() {
     if (!bitmap) return;
@@ -914,14 +955,19 @@ function imageField(form, editor, key, label) {
     path ||= 'assets/uploads/' + crypto.randomUUID() + '.webp';
     editor.pending[path] = encoded;
     editor.target[key] = path;
+    input.setCustomValidity('');
     input.value = path;
     editor.dirty = true;
     showImage(preview, path, editor.pending);
   }
-  file.onchange = async () => {
-    const selected = file.files[0];
+  async function selectImage(selected, fromVideo = false) {
     if (!selected) return;
+    // Retain the File reference, but let the picker fire change for the same file.
+    file.value = '';
+    const videoUrl = editor.target.url;
+    finishDecode();
     const current = ++generation;
+    decoding = true;
     editor.loading++;
     editor.apply.disabled = true;
     try {
@@ -930,9 +976,9 @@ function imageField(form, editor, key, label) {
       if (selected.size > 20 * 1024 * 1024)
         throw Error('Şəkil maksimum 20 MB ola bilər.');
       const next = await createImageBitmap(selected);
-      if (editing !== editor || generation !== current) {
+      if (editing !== editor || generation !== current || (fromVideo && editor.target.url !== videoUrl)) {
         next.close();
-        return;
+        return false;
       }
       if (next.width * next.height > 40_000_000) {
         next.close();
@@ -940,16 +986,23 @@ function imageField(form, editor, key, label) {
       }
       bitmap?.close();
       bitmap = next;
+      if (fromVideo) {
+        crop.value = 'auto';
+        for (const axis of axes) axis.value = 50;
+      }
       updateCrop();
       status('Şəkil hazırdır.');
+      return true;
     } catch (error) {
       if (editing === editor && generation === current)
         status(error.message || 'Şəkil açıla bilmədi.');
+      return false;
     } finally {
-      editor.loading--;
-      editor.apply.disabled = editor.loading > 0;
+      if (current === generation) finishDecode();
     }
-  };
+  }
+  file.onchange = () => selectImage(file.files[0]);
+  if (key === 'cover') editor.pickCover = blob => selectImage(blob, true);
   for (const control of [crop, ...axes]) {
     control.onchange = () => {
       try {
@@ -968,9 +1021,10 @@ function imageField(form, editor, key, label) {
     preview,
   );
   form.append(wrapper);
+  if (tab === 'projects' && key === 'cover') setupFocus(editor, preview);
 }
 
-function prepareProject(item, previous) {
+function prepareProject(item, previous, keepCover) {
   if (!httpsUrl(item.url)) throw Error('Tam HTTPS linki tələb olunur.');
   const social = ['youtube', 'tiktok', 'instagram'].includes(item.platform);
   if (social) {
@@ -987,7 +1041,7 @@ function prepareProject(item, previous) {
     if (
       item.platform === 'youtube' &&
       (!item.cover ||
-        ['maxresdefault','hqdefault'].some(size => item.cover ===
+        !keepCover && ['maxresdefault','hqdefault'].some(size => item.cover ===
           'https://i.ytimg.com/vi/' + previous?.id + '/' + size + '.jpg'))
     ) {
       item.cover = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
@@ -1117,6 +1171,7 @@ function edit(record, index) {
     platform.addEventListener('input',updateVideoSection);
     link.addEventListener('input',updateVideoSection);
     updateVideoSection();
+    setupVideoTools(form,editor,index >= 0 ? record : null);
   }
   form.onsubmit = (event) => {
     event.preventDefault();
@@ -1124,7 +1179,7 @@ function edit(record, index) {
     try {
       if (tab === 'projects') {
         if(videoOnlySections.includes(target.section) && !destinationAllowed15(target,target.section))throw Error('Bu bölməyə yalnız video əlavə etmək olar.');
-        prepareProject(target, index >= 0 ? record : null);
+        prepareProject(target, index >= 0 ? record : null, editor.keepCover);
         if (
           data.projects.some((item, i) => i !== index && item.id === target.id)
         )
@@ -1182,6 +1237,11 @@ $('undo').onclick = () => {
     $('filter11').onchange();
   }
   status('Son dəyişiklik geri alındı.');
+};
+
+$('preflight').onclick = () => {
+  const report = inspectDraft(data, uploads, revision, editing?.dirty || editing?.loading);
+  showPreflight($('preflightReport'), report);
 };
 
 $('save').onclick = async () => {
@@ -1341,6 +1401,8 @@ async function renderSiteCopy(list) {
       for (const scope of ['menu','titles']) {
         siteLabelDefaults[scope] ??= {};
         siteLabelDefaults[scope].music ??= musicLabel;
+        siteLabelDefaults[scope]['ai-videos'] ??= destinations15['ai-videos'];
+        siteLabelDefaults[scope].drone ??= destinations15.drone;
         for (const key of droppedPages) delete siteLabelDefaults[scope][key];
       }
     }
@@ -1352,7 +1414,7 @@ async function renderSiteCopy(list) {
       titles: 'Səhifə başlıqları',
       sections: 'Səhifə daxilindəki bölmələr',
     };
-    const hideable = ['portfolio', 'music', 'shorts', 'bts', 'services', 'gallery',
+    const hideable = ['portfolio', 'music', 'shorts', 'bts', 'ai-videos', 'drone', 'services', 'gallery',
       'equipment', 'studio', 'about', 'booking', 'contact', 'reviews', 'search'];
     const visibility = new Map();
     const inputs = [];
@@ -1565,13 +1627,15 @@ const coversMap11={
  home:['Ana səhifə','assets/production.webp'],portfolio:['Portfolio','assets/scenes/portfolio.webp'],
  music:[musicLabel.az,'assets/scenes/music.webp'],shorts:['Qısa videolar','assets/scenes/shorts.webp'],
  bts:['Backstage / BTS','assets/scenes/bts.webp'],
+ 'ai-videos':['Süni intellekt videoları','assets/ai-videos.webp'],
+ drone:['Dron çəkilişləri','assets/drone.webp'],
  gallery:['Foto qalereya','assets/scenes/photo-service.webp'],services:['Xidmətlər','assets/scenes/services.webp'],
  equipment:['Avadanlıqlar','assets/equipment/studio-room.webp'],studio:['Post-production & AI','assets/scenes/studio.webp'],
  about:['Haqqımda · ayrıca fon','P'],booking:['Sifariş','assets/scenes/booking.webp'],contact:['Əlaqə','assets/scenes/contact.webp'],
  reviews:['Rəylər','assets/scenes/reviews.webp'],search:['Axtarış',''],privacy:['Məxfilik','']
 };
 
-const wallDefaults14={"home":"assets/scenes/studio.webp","about":"assets/scenes/contact.webp","portfolio":"assets/scenes/portfolio.webp","music":"assets/scenes/music.webp","studio":"assets/scenes/studio.webp","equipment":"assets/equipment/studio-room.webp","contact":"assets/scenes/contact.webp","booking":"assets/scenes/booking.webp","search":"assets/scenes/portfolio.webp","reviews":"assets/scenes/reviews.webp","privacy":"assets/scenes/contact.webp","bts":"assets/scenes/bts.webp","gallery":"assets/scenes/photo-service.webp","shorts":"assets/scenes/shorts.webp","services":"assets/scenes/services.webp"};
+const wallDefaults14={"home":"assets/scenes/studio.webp","about":"assets/scenes/contact.webp","portfolio":"assets/scenes/portfolio.webp","music":"assets/scenes/music.webp","studio":"assets/scenes/studio.webp","equipment":"assets/equipment/studio-room.webp","contact":"assets/scenes/contact.webp","booking":"assets/scenes/booking.webp","search":"assets/scenes/portfolio.webp","reviews":"assets/scenes/reviews.webp","privacy":"assets/scenes/contact.webp","bts":"assets/scenes/bts.webp","ai-videos":"assets/ai-videos.webp","drone":"assets/drone.webp","gallery":"assets/scenes/photo-service.webp","shorts":"assets/scenes/shorts.webp","services":"assets/scenes/services.webp"};
 let currentCover11='wall-equipment';
 const imageEditState={slot:'aboutHero'};
 function covers11(list){

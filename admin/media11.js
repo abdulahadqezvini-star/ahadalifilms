@@ -1,3 +1,4 @@
+import { attachFramePicker } from './frame-picker.js';
 import { lookupYouTubeText } from '../js/youtube10.js';
 import { httpsUrl, projectMediaId, isDiskVideo } from '../js/studio-content.mjs';
 import { MAX_VIDEO_BYTES, uploadVideo } from './video11.js';
@@ -90,7 +91,10 @@ export function setupMedia(form, editor, local, call, status) {
   const original = ratio.querySelector('option[value="auto"]');
   let manualRatio = !!item.url;
   ratio.addEventListener('change', () => { manualRatio = true; });
-  const textFields = [...form.querySelectorAll('textarea')].slice(0, 6);
+  // Match the pair controls in admin.js, leaving the following category fields alone.
+  const keys = ['title', 'description'].flatMap(key =>
+    ['az', 'ru', 'en'].map(lang => [key, lang]));
+  const textFields = [...form.querySelectorAll('textarea')].slice(0, keys.length);
   const info = document.createElement('section');
   info.className = 'wide video-text-mode';
   const modeLabel = document.createElement('label');
@@ -113,13 +117,12 @@ export function setupMedia(form, editor, local, call, status) {
   // Only remove values inserted by this editor when switching posts.
   const inserted = new Map();
   const edited = new Set();
-  textFields.slice(0, 4).forEach(control => control.addEventListener('input', () => {
+  textFields.forEach(control => control.addEventListener('input', () => {
     inserted.delete(control);
     edited.add(control);
   }));
   let textTicket = 0;
   let textKey = item.platform + ':' + item.url;
-  const keys = [['title','az'], ['title','ru'], ['description','az'], ['description','ru']];
   async function importText(explicit = false) {
     const ticket = ++textTicket;
     if (explicit) edited.clear();
@@ -144,9 +147,11 @@ export function setupMedia(form, editor, local, call, status) {
       let filled = 0;
       keys.forEach(([key,lang], i) => {
         const control = textFields[i];
-        if (!data[key] || control.value.trim() || edited.has(control)) return;
-        control.value = item[key][lang] = data[key];
-        inserted.set(control, [key,lang,data[key]]);
+        if (typeof data[key] !== 'string' || !data[key].trim() ||
+            control.value.trim() || edited.has(control)) return;
+        control.value = data[key];
+        item[key][lang] = control.value;
+        inserted.set(control, [key,lang,control.value]);
         editor.dirty = true;
         filled++;
       });
@@ -169,9 +174,14 @@ export function setupMedia(form, editor, local, call, status) {
       message.textContent = '';
     }
     if (changed) {
-      for (const [control, [key,lang,value]] of inserted)
-        if (control.value === value) control.value = item[key][lang] = '';
+      for (const [control, [key,lang,value]] of inserted) {
+        if (control.value !== value || item[key][lang] !== value) continue;
+        control.value = '';
+        if (lang === 'en') delete item[key].en;
+        else item[key][lang] = '';
+      }
       inserted.clear();
+      edited.clear();
       textKey = nextKey;
     }
     info.hidden = item.platform === 'image';
@@ -197,7 +207,7 @@ export function setupMedia(form, editor, local, call, status) {
     const direct = item.platform === 'mp4';
     original.hidden = original.disabled = !direct;
     if (!manualRatio || (!direct && ratio.value === 'auto')) {
-      fieldValue(ratio, direct ? 'auto' : (['instagram','tiktok'].includes(item.platform) || (item.platform==='youtube' && item.url.includes('/shorts/'))) ? '9:16' : '16:9');
+      fieldValue(ratio, direct ? ((uploading || url.value.trim()===editor.detectedSource) && editor.detectedRatio?.() || 'auto') : (['instagram','tiktok'].includes(item.platform) || (item.platform==='youtube' && item.url.includes('/shorts/'))) ? '9:16' : '16:9');
     }
     textOptions();
   }
@@ -342,7 +352,7 @@ export function setupMedia(form, editor, local, call, status) {
     else if (isLocalVideoUrl(item.url)) linkHelp.textContent = localWarning;
     else if (item.platform === 'tiktok') linkHelp.textContent = shortNote || 'TikTok videosunun qısa və ya tam HTTPS linkini daxil edin.';
     else if (item.platform === 'instagram') linkHelp.textContent = 'Instagram paylaşımının və ya Reels videosunun HTTPS linkini daxil edin.';
-    else if (item.platform === 'mp4') linkHelp.textContent = 'Birbaşa MP4 faylının və ya Yandex Disk paylaşımının HTTPS linkini daxil edin. MP4 faylını yuxarıdan da seçə bilərsiniz.';
+    else if (item.platform === 'mp4') linkHelp.textContent = 'Birbaşa MP4, M4V, WebM faylının və ya Yandex Disk paylaşımının HTTPS linkini daxil edin. Kompüterdən yalnız MP4 faylı seçə bilərsiniz.';
     else if (item.platform === 'image') linkHelp.textContent = 'Şəklin birbaşa HTTPS linkini daxil edin.';
     else linkHelp.textContent = 'YouTube, TikTok, Instagram, Yandex Disk və ya birbaşa MP4, M4V, WebM linkini yapışdırın. Platforma avtomatik seçilir.';
     void preview();
@@ -453,6 +463,13 @@ export function setupMedia(form, editor, local, call, status) {
     disposed = true;
     previewGeneration++;
     showPreview(null);
+  });
+  if (editor.pickCover) attachFramePicker({
+    editor, form, item, fileInput, url,
+    getSource: () => video.getAttribute('src') || (
+      /^assets\/instagram\/[\w.-]+\.mp4$/i.test(item.localVideo || '')
+        ? new URL('../' + item.localVideo, import.meta.url).href : ''),
+    onPick: editor.pickCover,
   });
   refresh();
 }

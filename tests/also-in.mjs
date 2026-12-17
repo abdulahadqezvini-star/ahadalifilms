@@ -4,7 +4,7 @@ import {validateContent,isPhotoSource,projectSections} from '../js/studio-conten
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=read('admin/admin.js');
 const data=JSON.parse(read('data/content.json'));
-const short=data.projects.findIndex(p=>p.section==='shorts');
+const short=data.projects.findIndex(p=>p.section==='shorts'&&!p.alsoIn?.length&&!isPhotoSource(p.platform,p.url));
 assert(short>=0);
 const item=data.projects[short];
 const initial=structuredClone(data);
@@ -12,12 +12,12 @@ const withAlso=alsoIn=>({...data,projects:data.projects.map((p,i)=>i===short?{..
 
 // Schema: valid placements.
 validateContent(data);                                   // old data without alsoIn
-for(const alsoIn of [[],['bts'],['bts','portfolio'],['music','bts','portfolio']])
+for(const alsoIn of [[],['bts'],['bts','portfolio'],['music','bts','portfolio'],['music','bts','portfolio','ai-videos'],['music','bts','portfolio','ai-videos','drone']])
   validateContent(withAlso(alsoIn));
 assert.deepEqual(projectSections({section:'shorts'}),['shorts']);
 assert.deepEqual(projectSections({section:'shorts',alsoIn:['bts']}),['shorts','bts']);
 // Schema: invalid placements.
-for(const alsoIn of [['shorts'],['bts','bts'],['gallery'],['singer-clips'],['video'],[1],'bts',{bts:true},null,
+for(const alsoIn of [['shorts'],['bts','bts'],['drone','drone'],['gallery'],['singer-clips'],['video'],[1],'bts',{bts:true},null,
   ['love-story'],['bts','love-story'],['music','bts','portfolio','shorts']])
   assert.throws(()=>validateContent(withAlso(alsoIn)),String(alsoIn));
 // Photo posts cannot be shown elsewhere.
@@ -38,6 +38,8 @@ const make=()=>Function(...Object.keys(env),block('function el(tag','function co
 let api=make();
 const controls=(index)=>{const row={querySelector(){},insertBefore(group){this.group=group}};api.transferControls15(row,api.get().projects[index],index);return row.group.children};
 let [select,move,also,chips]=controls(short);
+assert(select.children.some(o=>o.value==='ai-videos'));
+assert(select.children.some(o=>o.value==='drone'));
 assert.equal(move.children.length,0);
 assert.deepEqual([move.textContent,also.textContent],['Köçür','Burada da göstər']);
 assert(move.disabled&&also.disabled&&chips===undefined);

@@ -53,10 +53,12 @@
             <h1 id="sectionTitle">Studio</h1>
             <div class="primary-actions">
               <button type="button" id="add" aria-controls="editor">+ Video əlavə et</button>
+              <a class="video-add pick-admin" href="../selection/" target="_blank" rel="noopener">Fərdi portfolio yarat ↗</a>
               <button type="button" id="addFolder" class="video-add">+ Yandex qovluğundan əlavə et</button>
               <button type="button" id="save" class="gold">Yadda saxla və yayımla</button>
             </div>
             <div class="secondary-actions">
+              <button type="button" id="preflight" aria-haspopup="dialog" aria-controls="preflightReport">Yayımdan əvvəl yoxla</button>
               <button type="button" id="export">Ehtiyat nüsxə</button>
               <button type="button" id="importButton">Nüsxəni aç</button>
               <input
@@ -69,6 +71,7 @@
             </div>
           </div>
           <p id="mode"></p>
+          <dialog id="preflightReport" aria-labelledby="preflightHeading" aria-describedby="preflightSummary"></dialog>
           <form id="editor" hidden></form>
           <div id="list"></div>
         </div>

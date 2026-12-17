@@ -115,3 +115,8 @@
 .ratio-auto{aspect-ratio:var(--card-aspect,16/9)!important}
 .short-cover.ratio-auto{aspect-ratio:var(--card-aspect,9/16)!important}
 .ratio-auto img{object-fit:cover}
+
+.search-item{overflow-wrap:anywhere}.search-item small{display:block;margin-top:.35rem;font-size:.85em;line-height:1.5;opacity:.78}
+
+.search-item small.result-section{color:var(--gold);opacity:1}
+[id^="faq-"],#service-live-info{scroll-margin-top:110px}

@@ -55,6 +55,52 @@ try{
   const page=await r.json();
   assert.equal(page.items.length,20);
   assert.equal(page.next,null);
+  // Public resource paths are relative to the shared directory, not the account.
+  // Exercise a root photo and an explicitly selected, URL-encoded subdirectory.
+  const album='/Toy/Çəkiliş + 1';
+  for(const path of ['',album]){
+    const direct={...item,path:path+'/'+item.name};
+    const entries=[
+      direct,
+      {...direct,path:'/Other/'+item.name},
+      {...direct,path:path+'/nested/'+item.name},
+      {...direct,name:'not-the-returned-name.jpg'},
+      {...direct,name:'not-a-photo.mp4',path:path+'/not-a-photo.mp4'},
+      {type:'dir',name:'nested',path:path+'/nested'}
+    ];
+    respond=()=>Response.json({type:'dir',path:path||'/',_embedded:{offset:0,limit:100,total:entries.length,items:entries}});
+    const result=await folder(path?base+'?path='+encodeURIComponent(path):base);
+    assert.equal(result.status,200);
+    assert.equal(params.get('path'),path||null);
+    const listed=await result.json();
+    assert.equal(listed.items.length,1);
+    assert.equal(listed.skipped,4);
+    assert.equal(listed.folders,1);
+    assert.equal(listed.next,null);
+    assert.deepEqual(publicRef(listed.items[0].image),{key:base,path:direct.path});
+    respond=()=>Response.json({...direct,preview,file});
+    assert.equal((await photo(listed.items[0].image,'&width=640')).headers.get('location'),preview);
+    assert.equal(params.get('path'),direct.path);
+  }
+  // A partial final page is valid. An empty continuation while total says more
+  // files remain must fail instead of silently committing a truncated selection.
+  for(const invalid of [
+    {items:[],total:101}, {items:[item],total:100}, {items:[item],total:'101'},
+    {items:[item],total:101,limit:0}, {items:[item,item],total:102,limit:1}
+  ]){
+    respond=()=>Response.json({type:'dir',_embedded:{offset:100,...invalid}});
+    const failure=await folder(base+'/Toy',100);
+    assert.equal(failure.status,502);
+    assert.ok((await failure.json()).error);
+  }
+  for(const items of [[],[item]]){
+    respond=()=>Response.json({type:'dir',_embedded:{items,offset:100,limit:100,total:100+items.length}});
+    const final=await folder(base+'/Toy',100);
+    assert.equal(final.status,200);
+    const last=await final.json();
+    assert.equal(last.items.length,items.length);
+    assert.equal(last.next,null);
+  }
   respond=()=>Response.json(media);
   assert.equal((await photo(image,'&width=640')).headers.get('location'),preview);
   assert.equal(params.get('preview_size'),'640x');

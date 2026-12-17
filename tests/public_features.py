@@ -185,7 +185,7 @@ def main():
         assert hidden and not hidden.select('h3, .tag, .card-content > p'), hidden
         public = json.loads((out / 'data/content.json').read_text(encoding='utf-8'))
         quiet = next(p for p in public['projects'] if p.get('textMode') == 'none')
-        assert quiet['description'] == {'az': '', 'ru': ''} and quiet['title'] == {'az': 'Video', 'ru': 'Видео'}
+        assert quiet['description'] == {'az': '', 'ru': ''} and quiet['title'] == {'az': 'Video', 'ru': 'Видео', 'en': 'Video'}
         assert not any(x['url'] == 'project/' + quiet['id'] for x in search)
         untitled = page(out, 'music').select_one('button[data-id="aaaaaaaaaaa"]').find_parent('article')
         assert not untitled.h3 and untitled.select_one('.card-content > p').get_text() == 'Yalnız təsvir'

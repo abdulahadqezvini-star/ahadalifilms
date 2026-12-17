@@ -419,3 +419,50 @@ button:disabled { opacity: .45; cursor: default }
 .imgedit-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
 .imgedit-actions button{min-height:44px}
 @media (max-width:560px){.imgedit-row{grid-template-columns:1fr 4rem}.imgedit-row span{grid-column:1/-1}}
+
+#preflight { color: var(--gold-light); border-color: var(--gold) }
+#preflightReport {
+  width: min(42rem, 94vw);
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 0 clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+#preflightReport::backdrop { background: #000b }
+#preflightReport header { position: sticky; top: 0; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem 0; border-bottom: 1px solid var(--border) }
+#preflightReport h2 { font-size: 1.2rem }
+#preflightReport p { color: var(--muted); font-size: .94rem; margin-top: .75rem }
+#preflightReport #preflightSummary { color: var(--gold-light); font-weight: 600 }
+#preflightReport details { margin-top: .75rem; padding: .6rem .85rem; border-radius: .5rem; background: var(--field) }
+#preflightReport summary { cursor: pointer; padding-block: .6rem; font-weight: 650 }
+#preflightReport ul { padding-left: 1.2rem; font-size: .92rem; margin-block: .4rem }
+#preflightReport li { padding-block: .4rem }
+
+#editor .frame-picker{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.75rem}
+#editor .frame-picker button{min-height:44px;white-space:normal}
+#framePickerButton{color:var(--gold-light);border-color:var(--gold)}
+#framePickerStatus{flex-basis:100%;overflow-wrap:anywhere}
+#framePickerStatus:empty,#editor .frame-picker-grid:empty{display:none}
+#editor .frame-picker-grid{display:grid;flex:1 1 100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.5rem}
+#editor .frame-picker-grid button{padding:.4rem;display:grid;gap:.35rem;min-width:0;max-width:15rem;font-variant-numeric:tabular-nums}
+#editor .frame-picker-grid canvas{width:100%;height:clamp(7rem,16vw,11rem);object-fit:contain;background:#0c0b0a;border-radius:.3rem}
+
+#editor .frame-precise{flex:1 1 100%;min-width:0}
+#editor .frame-precise video{display:block;max-height:46vh;width:100%;background:#101010;margin:.7rem auto}
+#editor .frame-precise label{max-width:13rem;margin-bottom:.6rem}
+#editor :is(.cover-focus,.replace-video,.frame-precise) summary{cursor:pointer;padding:.75rem 0;color:inherit}
+#editor .cover-focus div{display:flex;align-items:center;gap:4%;max-width:28rem}
+#editor .cover-focus img{display:block;object-fit:cover;aspect-ratio:9/16;width:26%;border-radius:.5rem}
+#editor .cover-focus img+img{width:70%;aspect-ratio:16/9}
+#editor .replace-video{min-width:0;overflow-wrap:anywhere}
+#editor .replace-video label{display:inline-flex;align-items:center;gap:.45rem;margin:.7rem .9rem .7rem 0}
+#editor .replace-video small{display:block;margin:.35rem 0}
+#editor .replace-video button{display:block;max-width:100%;white-space:normal}
+
+.pick-admin{align-self:center;padding:.55rem;color:inherit;font-size:.9rem}
+.pick-admin[hidden]{display:none!important}

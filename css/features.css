@@ -125,6 +125,10 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
 
 /* Share + comments row under every card. */
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card-content .style-inquiry{display:inline-flex;align-items:center;gap:.45rem;max-width:100%;min-height:44px;color:var(--gold-light,#e8c48b);font-size:.79rem;font-weight:600;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+.style-inquiry svg{flex:none}
+.style-inquiry:hover span,.style-inquiry:focus-visible span{text-decoration:underline;text-underline-offset:3px}
+.style-inquiry:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .card-actions>*{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #5c554e;border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:.76rem;font-weight:700;text-decoration:none;cursor:pointer}
 .card-actions>*:hover{border-color:var(--gold);color:var(--gold)}
 .card-actions span{color:var(--gold);font-size:.9rem}
@@ -164,4 +168,16 @@ button.btn:disabled{opacity:.6;cursor:progress;transform:none}
 @media(max-width:560px){
   .header-actions .language a{min-width:0;padding-inline:3px;font-size:.7rem}
   .header-inner .header-actions .language a{min-width:0;padding-inline:3px}
+}
+
+/* Keep embedded widescreen players usable in short landscape viewports.
+   Extra controls scroll inside the dialog instead of shrinking the film. */
+@media (orientation:landscape) and (max-height:480px) {
+  #videoModal:not(.direct-player) #modalMedia.ratio-wide { min-height:55dvh }
+  #videoModal:not(.direct-player) .modal-top { padding:5px 12px }
+  #videoModal:not(.direct-player) .modal-top h3 { margin:0; font-size:.85rem }
+  #videoModal:not(.direct-player) .modal-bottom {
+    flex-direction:row; align-items:center; gap:4px 8px; padding:5px 12px;
+  }
+  #videoModal:not(.direct-player) .modal-bottom a:not([hidden]) { display:inline-flex; align-items:center; min-height:44px }
 }

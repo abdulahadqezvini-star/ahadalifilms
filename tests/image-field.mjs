@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const s=fs.readFileSync(new URL('../admin/admin.js',import.meta.url),'utf8');
+const fn=s.slice(s.indexOf('function imageField('),s.indexOf('function prepareProject('));
+const image='https://disk.yandex.ru/i/publicTest',direct='https://cdn.example.org/photo.png';
+const warnings=[],jobs=[];
+const el=tag=>({tag,children:[],value:'',files:[],append(...c){this.children.push(...c)},removeAttribute(){},setCustomValidity(v){this.err=v}});
+let focusEditor;
+const ctx={tab:'projects',setupFocus:e=>{focusEditor=e},el,labelInput:(_,input)=>input,optionList(){},showImage:(p,v)=>p.src=v,cropImage:()=> 'x'.repeat(24),status:txt=>warnings.push(txt),createImageBitmap:()=>new Promise(resolve=>jobs.push(resolve)),editing:null,isPhotoLink:()=>true,isImage:()=>true};
+const editor=ctx.editing={target:{cover:''},apply:{},dirty:false,dispose:[],pending:{},loading:0};const form=ctx.form=el('form');
+Function(...Object.keys(ctx),fn+';imageField(form,editing,"cover","Cover")')(...Object.values(ctx));
+assert.equal(focusEditor,editor);
+const [input,file,crop,x,y,pic]=form.children[0].children;
+const start=()=>{file.value='sample.jpg';file.files=[{size:99,type:'image/jpeg'}];return file.onchange()};
+const paste=v=>{input.value=v;input.oninput()};
+const bitmap=()=>({width:7,height:6,close(){this.closed=true}});
+let task=start();const first=bitmap();jobs.shift()(first);await task;assert(input.value.startsWith('assets/uploads/'));const initial=file.value;
+paste(image);crop.onchange();x.onchange();y.onchange();const cropOverride=input.value!==image;
+task=start();const slow=bitmap();paste(direct);jobs.shift()(slow);await task;const slowOverride=input.value!==direct;
+console.log({cropOverride,slowOverride,reselect:initial==='',closed:!!first.closed&&!!slow.closed});assert(!cropOverride&&!slowOverride);assert.equal(initial,'');assert(first.closed&&slow.closed);assert.equal(pic.src,direct);assert.equal(editor.loading,0);assert(!editor.apply.disabled);assert.equal(editor.target.cover,direct);
+const a=start(),b=start(),early=bitmap(),last=bitmap();jobs.pop()(last);await b;jobs.shift()(early);await a;assert(early.closed);assert(!last.closed);assert.equal(editor.loading,0);assert(!editor.apply.disabled);assert(input.value.startsWith('assets/uploads/'));const value=input.value;crop.onchange();assert.equal(input.value,value);editor.dispose.forEach(f=>f());assert(last.closed);
+console.log('PASS reselect same file, axes, linked preview, race and cleanup')

@@ -6,8 +6,9 @@ import json,os,shutil,re,hashlib,base64
 from urllib.parse import urlsplit, quote
 from site_features import (normalize_content, public_project, text_mode_attr, is_disk, disk_proxy,
                            theme_style, motion, css_url, photo_card, gallery_dialog, review_form, page_wall,
-                           COVER_FUNCTION, DEFAULT_COVER, project_comments, card_actions,
+                           COVER_FUNCTION, DEFAULT_COVER, project_comments, card_actions, style_inquiry,
                            clean_image_edits, image_edit_style, image_edit_height)
+from selection import selection_title, selection_page, similar, focus_style, plan_terms, wedding
 from i18n_en import en_text, MISSING as MISSING_EN
 R=Path(__file__).resolve().parents[1]
 # BUILD_OUT / CONTENT_JSON are only for tests that build sample content into a temporary folder.
@@ -43,7 +44,7 @@ if (parsed.scheme not in ('http','https') or not parsed.hostname or parsed.usern
 PREFIX=parsed.path+'/'
 PREVIEW=os.getenv('SITE_NOINDEX')=='1' or os.getenv('CONTEXT') in ('deploy-preview','branch-deploy')
 UPLOAD_PREFIX='assets/uploads/'
-VIDEO_SECTIONS=('portfolio','music','shorts','bts')
+VIDEO_SECTIONS=('portfolio','music','shorts','bts','ai-videos','drone')
 
 if OUT.exists():shutil.rmtree(OUT)
 OUT.mkdir(); hashes=set(); urls=[]
@@ -98,7 +99,7 @@ def t(obj,l):
  if not isinstance(obj,dict):return str(obj or '')
  if l=='en':return obj.get('en') or en_text(obj.get('az',''),obj.get('ru',''))
  return obj.get(l) or obj.get('az','')
-labels={'home':('Ana səhifə','Главная'),'portfolio':('Portfolio','Портфолио'),'music':('Musiqi klipləri','Клипы'),'shorts':('Qısa videolar','Короткие видео'),'services':('Xidmətlər','Услуги'),'gallery':('Foto qalereya','Фотогалерея'),'equipment':('Avadanlıqlar','Оборудование'),'studio':('Post-production & AI','Постпродакшн и AI'),'bts':('Backstage / BTS','Backstage / BTS'),'about':('Haqqımda','Обо мне'),'booking':('Sifariş','Заказать'),'contact':('Əlaqə','Контакты'),'reviews':('Rəylər','Отзывы'),'search':('Axtarış','Поиск'),'privacy':('Məxfilik','Конфиденциальность')}
+labels={'home':('Ana səhifə','Главная'),'portfolio':('Portfolio','Портфолио'),'music':('Musiqi klipləri','Клипы'),'shorts':('Qısa videolar','Короткие видео'),'services':('Xidmətlər','Услуги'),'gallery':('Foto qalereya','Фотогалерея'),'equipment':('Avadanlıqlar','Оборудование'),'studio':('Post-production & AI','Постпродакшн и AI'),'bts':('Backstage / BTS','Backstage / BTS'),'ai-videos':('Süni intellekt videoları','Видео с ИИ'),'drone':('Dron çəkilişləri','Аэросъёмка'),'about':('Haqqımda','Обо мне'),'booking':('Sifariş','Заказать'),'contact':('Əlaqə','Контакты'),'reviews':('Rəylər','Отзывы'),'search':('Axtarış','Поиск'),'privacy':('Məxfilik','Конфиденциальность')}
 catlabels={'camera':('Kameralar və BTS','Камеры и BTS'),'lens':('Obyektivlər','Объективы'),'drone':('Dronlar','Дроны'),'light':('İşıq sistemləri','Освещение'),'audio':('Səs sistemləri','Звук'),'gimbal':('Stabilizatorlar','Стабилизаторы'),'software':('Montaj proqramları','Программы монтажа'),'ai':('AI alətləri','AI-инструменты')}
 gear_titles=('Çəkiliş avadanlıqları','Съёмочное оборудование')
 template_text={l:{key:node.get_text(strip=True) for key in ('aboutTitle','bookingTitle','contactTitle')
@@ -108,9 +109,9 @@ template_text['en']={}
 # Editable labels (settings.copy). Defaults are exactly the labels the site shows today; Studio Admin
 # reads them from data/site-labels.json, so it only offers names that the public site really uses.
 copy_defaults={
- 'menu':{**{key:labels[key] for key in ('home','portfolio','music','shorts','gallery','services','equipment','studio','bts','about','booking','contact','reviews','search','privacy')},
+ 'menu':{**{key:labels[key] for key in ('home','portfolio','music','shorts','gallery','services','equipment','studio','bts','ai-videos','drone','about','booking','contact','reviews','search','privacy')},
          'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'booking':('Sifariş et','Заказать')},
- 'titles':{**{key:labels[key] for key in ('portfolio','music','shorts','services','studio','bts','about','booking','contact','reviews','search','privacy')},
+ 'titles':{**{key:labels[key] for key in ('portfolio','music','shorts','services','studio','bts','ai-videos','drone','about','booking','contact','reviews','search','privacy')},
            'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'home':('Videoqraf Ahad Aliyev','Видеограф Ахад Алиев'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'equipment':gear_titles},
  'sections':{**{key:(template_text['az'][key],template_text['ru'][key]) for key in template_text['az'] if key in template_text['ru']},
              'busyDates':('Məşğul tarixlər','Занятые даты'),'faq':('FAQ','Частые вопросы'),'comparison':('Before / After','Before / After'),
@@ -125,6 +126,8 @@ def override(scope,key,l):
 def copy_text(scope,key,l):return override(scope,key,l) or pick(l,copy_defaults[scope][key])
 def title_of(l,key):return copy_text('titles',key,l)
 section_descriptions={
+ 'drone':('AHADALIFILMS-in dronla çəkdiyi videolar.','Видео AHADALIFILMS, снятые с дрона.'),
+ 'ai-videos':('AHADALIFILMS-in süni intellektlə hazırladığı videolar.','Видео AHADALIFILMS, созданные с помощью искусственного интеллекта.'),
  'gallery':('AHADALIFILMS toy, nişan və xına foto qalereyası.','Фотографии свадеб, помолвок и вечеров хны от AHADALIFILMS.'),
  'home':('Toy və tədbir çəkilişi, musiqi klipləri, reklam, dron və post-production. Masallı, Bakı və Azərbaycan.',
          'Съёмка свадеб и мероприятий, музыкальные клипы, реклама, аэросъёмка и постпродакшн. Масаллы, Баку и Азербайджан.'),
@@ -138,9 +141,10 @@ section_descriptions={
  'contact':('AHADALIFILMS-in telefonu, sosial profilləri və Masallı, Qəzvinobada ünvanı.','Телефон, социальные сети и адрес AHADALIFILMS в Газвинобе, Масаллы.'),
 }
 # Header menu as on the live site: two dropdown groups, then single links. The logo links home.
-NAV_GROUPS=((('Portfolio','Портфолио'),('portfolio','gallery','music','shorts','bts')),
+NAV_GROUPS=((('Portfolio','Портфолио'),('portfolio','gallery','music','shorts','bts','ai-videos','drone')),
             (('Xidmətlər','Услуги'),('services','equipment','studio')))
 NAV_LINKS=('about','contact')
+ALL_WORK=('Bütün portfolioya bax','Смотреть всё портфолио')
 ALL_SERVICES=('Bütün xidmətlər','Все услуги')
 hidden=set(S.get('hiddenPages',[]))
 import site_features as _sf
@@ -169,6 +173,7 @@ def project_cover(p):
 def projectcard(p,l,detail=True):
  title=h(t(p['title'],l)); tag=h(t(p.get('category',{}),l)); desc=h(t(p.get('description',{}),l)); ratio=p['ratio']; platform=p['platform']; short=p['section']=='shorts' or ratio=='9:16'; external=platform=='instagram' and not p.get('localVideo'); cover=project_cover(p); url=h(p['url']); c='short' if short else 'video'; w,ht=(1080,1920) if ratio=='9:16' else (1920,1080) if ratio=='16:9' else (1080,1080) if ratio=='1:1' else (1080,1350) if ratio=='4:5' else (1080,1440) if ratio=='3:4' else (1080,1920) if short else (1920,1080)
  cls='short-cover original-social-cover' if short else 'video-cover'; attrs=f'data-platform="{h(platform)}" data-id="{h(p["id"])}" data-title="{title}" data-url="{url}" data-ratio="{ratio}" data-cover="{h(cover)}" data-local="{h(path(p["localVideo"])) if p.get("localVideo") else ""}"'; caption=tr(l,'Orijinalda izlə ↗','Смотреть оригинал ↗') if external else tr(l,'Saytda izlə','Смотреть на сайте'); img=f'<img class="{"tiktok-original-poster" if platform=="tiktok" else "instagram-local-poster" if platform=="instagram" else ""}" src="{h(cover)}" alt="{title}" width="{w}" height="{ht}" loading="lazy" decoding="async">'; overlay=f'<span class="play-icon" aria-hidden="true">{"↗" if external else "▣" if platform=="image" else "▶"}</span>'
+ if focus_style(p):img=img.replace('<img ',f'<img {focus_style(p)} ',1)
  if short:overlay+=f'<span class="platform-stamp">{h(platform.upper())}</span><span class="short-cover-label">{caption}</span>'
  control=f'<a class="{cls} ratio-{ratio.replace(":","-")}" href="{url}" target="_blank" rel="noopener noreferrer">{img}{overlay}</a>' if external else f'<button type="button" class="{cls} media-play ratio-{ratio.replace(":","-")}" {attrs} aria-label="{caption}: {title}">{img}{overlay}</button>'
  if short or platform=='tiktok':control=f'<div class="social-cover-host {cls} ratio-{ratio.replace(":","-")}">{control}</div>'
@@ -176,14 +181,20 @@ def projectcard(p,l,detail=True):
  original=tr(l,'Yandex Diskdə aç','Открыть на Яндекс Диске') if is_disk(p['url']) else tr(l,"Orijinal paylaşım","Оригинал публикации")
  # textMode "none" / hideInfo hide all card text; untitled records keep the description only.
  info='' if p.get('textMode')=='none' else f'<span class="tag">{tag}</span>'+('' if p['id'] in untitled else f'<h3>{title}</h3>')+f'<p>{desc}</p>'
- return f'<article class="{c}-card searchable" data-short-platform="{platform}" data-category="{tag}"{text_mode_attr(p)}>{control}<div class="card-content">{info}<div class="card-footer"><a href="{url}" target="_blank" rel="noopener noreferrer">{original}</a>{detail_link}</div>{card_actions(l,BASE+'/'+loc(l,'project/'+p['id']),link(l,'project/'+p['id'])+'#comments',t(p['title'],l)) if detail else ''}</div></article>'
+ project_key='project/'+p['id']
+ canonical=BASE+'/'+loc(l,project_key)
+ inquiry=style_inquiry(l,p,booking_url,canonical)
+ actions=card_actions(l,canonical,link(l,project_key)+'#comments',t(p['title'],l)) if detail else ''
+ return f'<article class="{c}-card searchable" data-short-platform="{platform}" data-category="{tag}"{text_mode_attr(p)}>{control}<div class="card-content">{info}<div class="card-footer"><a href="{url}" target="_blank" rel="noopener noreferrer">{original}</a>{detail_link}</div>{actions}{inquiry}</div></article>'
 
 def grid(items,l,short=False):return '<div class="'+('short-grid' if short else 'work-grid')+'">'+''.join(projectcard(p,l) for p in items)+'</div>'
 def visible(k):return public[k]
 def cards(items,l,typ):
  result=''
  for i,x in enumerate(items):
-  name=t(x.get('title',x.get('name','')),l); desc=t(x.get('description',{}),l); img=x.get('image',''); n=x.get('quantity'); result+=f'<article class="service-card searchable"><span class="service-number">{i+1:02}</span>'+ (f'<img class="gear-photo" src="{h(path(img))}" alt="{h(name)}" loading="lazy">' if img else '')+f'<h3>{h(name)}</h3>'+ (f'<span class="tag">{n} {tr(l,"ədəd / komplekt","шт. / комплект")}</span>' if n else '')+f'<p>{h(desc)}</p>'+ (f'<a class="text-link" href="{link(l,"gear/"+x["id"])}">{tr(l,"Ətraflı","Подробнее")} ↗</a>' if typ=='equipment' else '')+'</article>'
+  name=t(x.get('title',x.get('name','')),l); desc=t(x.get('description',{}),l); img=x.get('image',''); n=x.get('quantity')
+  attrs=f' id="tool-{h(x["id"])}" data-tool-kind="{h(x["category"])}"' if typ=='tools' else ''
+  result+=f'<article class="service-card searchable"{attrs}><span class="service-number">{i+1:02}</span>'+ (f'<img class="gear-photo" src="{h(path(img))}" alt="{h(name)}" loading="lazy">' if img else '')+f'<h3>{h(name)}</h3>'+ (f'<span class="tag">{n} {tr(l,"ədəd / komplekt","шт. / комплект")}</span>' if n else '')+f'<p>{h(desc)}</p>'+ (f'<a class="text-link" href="{link(l,"gear/"+x["id"])}">{tr(l,"Ətraflı","Подробнее")} ↗</a>' if typ=='equipment' else '')+'</article>'
  return '<div class="services-grid">'+result+'</div>'
 def wrap(c):return '<section class="section"><div class="wrap">'+c+'</div></section>'
 def empty(l):return '<p class="empty">'+tr(l,'Bu bölməyə yeni materiallar əlavə ediləcək.','В этом разделе появятся новые материалы.')+'</p>'
@@ -262,6 +273,8 @@ def gear_card(item, lang):
 
 SECTION_ART = {key: 'assets/scenes/'+key+'.webp' for key in
                ('portfolio','music','shorts','bts','studio','services','booking','contact','reviews')}
+SECTION_ART['ai-videos']='assets/ai-videos.webp'
+SECTION_ART['drone']='assets/drone.webp'
 SECTION_ART.update(equipment='assets/equipment/studio-room.webp', about=S['portrait'], gallery='assets/scenes/photo-service.webp')
 # Studio Admin page backgrounds replace the scene picture of that page.
 SECTION_ART.update({key:value for key,value in backgrounds.items() if not key.startswith('wall-')})
@@ -354,6 +367,7 @@ def service_note(service_id,l):
   note+=f'<p><a class="text-link" href="{link(l,"project/"+project_id)}">{h(pick(l,more))}</a></p>'
  return note
 def nav_group_of(key,parent=None):
+ if key=='work':return 0
  route=parent or key
  for index,(_,keys) in enumerate(NAV_GROUPS):
   if route in keys:return index
@@ -367,6 +381,9 @@ def nav_html(l,key,parent=None):
    text=pick(l,ALL_SERVICES) if k=='services' else label(l,k)
    items+=f'<a href="{link(l,k)}"'+(' aria-current="page"' if key==k else '')+f'>{h(text)}</a>'
   if not items:continue
+  if index==0:
+   active=' aria-current="page"' if key=='work' else ''
+   items=f'<a href="{link(l,"work")}"{active}>{h(pick(l,ALL_WORK))}</a>'+items
   summary=' class="current-group"' if current==index else ''
   out+=f'<details class="nav-group"><summary{summary}>{h(pick(l,name))}</summary><div class="nav-dropdown">{items}</div></details>'
  for k in NAV_LINKS:
@@ -395,12 +412,16 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   node=soup.main.select_one(f'h2[data-i18n="{name}"]')
   if node and override('sections',name,l):node.string=copy_text('sections',name,l)
  if key=='booking' and booking_url!=DEFAULT_WHATSAPP:soup.select_one('#bookingForm')['action']=booking_url
- art=SECTION_ART.get(key) or (SECTION_ART.get(parent) if parent=='services' else None)
+ art_key='portfolio' if key in ('work','selection') else key
+ if key=='booking':soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/wedding.css"><script defer src="{PREFIX}js/wedding.js"></script>','html.parser'))
+ if key=='selection':soup.head.append(B(f'<script defer src="{PREFIX}js/selection.js"></script>','html.parser'))
+ if key=='selection' or key.startswith('project/'):soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/selection.css">','html.parser'))
+ art=SECTION_ART.get(art_key) or (SECTION_ART.get(parent) if parent=='services' else None)
  page_head=soup.select_one('.page-heading')
  if page_head and art:
   page_head['class'].append('scene-heading')
   head_img=soup.new_tag('img',src=path(art),alt='')
-  head_edit=img_edit(head_img,'aboutHero' if key=='about' else 'head-'+(key if key in SECTION_ART else parent or key))
+  head_edit=img_edit(head_img,'aboutHero' if key=='about' else 'head-'+(art_key if art_key in SECTION_ART else parent or key))
   if head_edit and image_edit_height(head_edit):page_head['class'].append('has-img-h');page_head['style']=image_edit_height(head_edit)
   page_head.insert(0,head_img)
   eyebrow=page_head.select_one('.eyebrow')
@@ -413,7 +434,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  brand.select_one('.brand-emblem')['aria-hidden']='true'
  emblem=brand.select_one('.brand-emblem'); emblem.clear(); emblem.append(B(f'<img src="{PREFIX}assets/ahad-avatar.webp" alt="" width="39" height="39" decoding="async">','html.parser'))
  img_edit(emblem.img,'headerEmblem')
- brand.small.string='FILM & LIVE PRODUCTION'
+ brand.small.string='VIDEOGRAPHY & EDITING'
  n=soup.select_one('#mainNav')
  n.clear()
  n.append(B(nav_html(l,key,parent),'html.parser'))
@@ -458,6 +479,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  desc=desc or (pick(l,section_descriptions[key]) if key in section_descriptions else title)
  canon=BASE+'/'+loc(l,key)
  indexable=index and not PREVIEW and key not in ('search','reviews') and (parent or key) not in hidden
+ if key=='drone':image='assets/drone.webp'
  if backgrounds.get(key) and not is_disk(backgrounds[key]):image=backgrounds[key]
  og_image=image if image and image.startswith('https://') else BASE+'/'+(image or 'assets/ahadalifilms-original-logo.webp').lstrip('/')
  soup.title.string=title
@@ -497,7 +519,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   cover_rules=f'.shelf-room{{background:linear-gradient(#0c0a0c77,#0e0b0de3),{css_url(path(backgrounds["equipment"]))} center/cover no-repeat,#241e1b}}'
  if cover_rules:
   style=soup.new_tag('style');style.string=cover_rules;soup.head.append(style)
- route=key
+ route=art_key
  if key.startswith('gear/'):route='equipment'
  elif key.startswith('service/'):route='services'
  elif key.startswith('project/'):route=parent or key
@@ -544,8 +566,23 @@ for l in LANGS:
   hero.select_one('.hero-visual').append(no_script)
  elif btn:
   hero.select_one('.hero-visual').decompose()
- quick=''.join(visual_link(l,k) for k in ['portfolio','music','shorts','gallery','bts','equipment','studio','services','about','booking','contact'] if k not in hidden)
- render(l,'home',str(hero)+wrap('<div class="services-grid">'+quick+'</div>'),title=title_of(l,'home'))
+ portfolio_keys=[k for k in ('portfolio','music','shorts','gallery','bts','ai-videos','drone') if k not in hidden]
+ portfolio_cta=hero.select_one('.hero-actions a[href="#portfolio"]')
+ if portfolio_cta:
+  if portfolio_keys:
+   portfolio_cta['href']=link(l,'work')
+   portfolio_cta.string=pick(l,ALL_WORK)
+   portfolio_cta.attrs.pop('data-i18n',None)
+  else:portfolio_cta.decompose()
+ if portfolio_keys:
+  work_title=pick(l,NAV_GROUPS[0][0])
+  eligible=[x for x in p if x['section'] in portfolio_keys and x['platform']!='image']
+  render(l,'selection',heading(l,selection_title[l])+wrap(selection_page(l,eligible,projectcard,label,t)),title=selection_title[l],index=False)
+  work_cards=''.join(visual_link(l,k) for k in portfolio_keys)
+  if eligible:work_cards+=f'<a class="text-link" href="{link(l,"selection")}">{h(selection_title[l])} ↗</a>'
+  render(l,'work',heading(l,work_title)+wrap('<div class="services-grid">'+work_cards+'</div>'),title=work_title,desc=' · '.join(label(l,k) for k in portfolio_keys))
+ quick=''.join(visual_link(l,k) for k in [*portfolio_keys,'equipment','studio','services','about','booking','contact'] if k not in hidden)
+ render(l,'home',str(hero)+wrap('<div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'),title=title_of(l,'home'))
  for k in VIDEO_SECTIONS:
   # Own-section items plus videos that are ALSO listed here (alsoIn), in content order, once each.
   items=[x for x in p if x['section']==k or (k not in hidden and k in (x.get('alsoIn') or []))]; filters=''
@@ -553,7 +590,7 @@ for l in LANGS:
   if k=='portfolio':filters=f'<label>{tr(l,"Kateqoriya","Категория")} <select id="categoryFilter"><option value="">{tr(l,"Hamısı","Все")}</option>'+''.join(f'<option>{h(c)}</option>' for c in sorted({t(x['category'],l) for x in items} - {''}))+'</select></label>'
   listing=wrap(filters+(grid(items,l,k=='shorts') if items else empty(l)))
   # An empty section page stays reachable but is not indexed (as on the live site).
-  render(l,k,heading(l,title_of(l,k))+(scenic(k,listing) if k!='bts' else listing),index=bool(items))
+  render(l,k,heading(l,title_of(l,k))+(scenic(k,listing) if k not in ('bts','ai-videos','drone') else listing),index=bool(items))
  for x in p:
   back=x['section']
   service=project_service(x)
@@ -561,9 +598,7 @@ for l in LANGS:
   actions=(f'<div class="project-actions">'+(f'<a class="btn btn-gold" href="{order}">{tr(l,"Bu üslubda çəkiliş sifariş et","Заказать съёмку в этом стиле")}</a>' if 'booking' not in hidden else '')
            +f'<button class="btn btn-outline share-project">{tr(l,"Layihəni paylaş","Поделиться")}</button>'
            +f'<a class="text-link" href="{link(l,back)}">{h(label(l,back))}</a></div>')
-  others=[y for y in p if y['section']==x['section'] and y['id']!=x['id']][:2]
-  related=(f'<section class="related-projects"><h2>{tr(l,"Digər layihələr","Другие проекты")}</h2><ul>'
-           +''.join(f'<li><a href="{link(l,"project/"+y["id"])}">{h(t(y["title"],l))}</a></li>' for y in others)+'</ul></section>') if others else ''
+  related=similar(l,x,eligible if portfolio_keys else [],link,t,project_cover,untitled)
   render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
  gear_title=pick(l,gear_titles)
  gear_intro=tr(l,'Kamera və obyektivlərdən işıq və səsə qədər çəkilişdə istifadə etdiyim avadanlıqlar.',
@@ -585,11 +620,11 @@ for l in LANGS:
   order=link(l,'booking')+'?service='+quote(x['id'],safe='')
   service_link=order if x['id']=='live-info' else link(l,'service/'+x['id'])
   gallery_link=f'<a href="{link(l,"gallery")}">{h(label(l,"gallery"))}</a>' if x['id']=='photo' and 'gallery' not in hidden else ''
-  service_cards.append(f'<article class="service-card service-scene"><img alt="" decoding="async" loading="lazy" src="{h(path(service_art(x)))}"><div><h3><a href="{service_link}">{h(t(x["title"],l))}</a></h3><p>{h(t(x["description"],l))}</p>{gallery_link}</div></article>')
+  service_cards.append(f'<article id="service-{h(x["id"])}" class="service-card service-scene"><img alt="" decoding="async" loading="lazy" src="{h(path(service_art(x)))}"><div><h3><a href="{service_link}">{h(t(x["title"],l))}</a></h3><p>{h(t(x["description"],l))}</p>{gallery_link}</div></article>')
   if x['id']=='live-info':continue
   render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+scenic('services',wrap(service_note(x['id'],l)+f'<a class="btn btn-gold" href="{order}">{h(label(l,"booking"))}</a>'+gallery_link)),t(x['title'],l),t(x['description'],l),image=service_art(x),parent='services')
  more=''.join(f'<a class="btn btn-outline" href="{link(l,k)}">{h(label(l,k))}</a>' for k in ('equipment','studio') if k not in hidden)
- render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq')))))
+ render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq')))))
  photos=visible('gallery')
  photo_grid='<div class="photo-grid">'+''.join(photo_card(x,l,path,t,i) for i,x in enumerate(photos))+'</div>'+gallery_dialog(l,S.get('reviewOptions') or {}) if photos else empty(l)
  render(l,'gallery',heading(l,title_of(l,'gallery'))+scenic('gallery',wrap(photo_grid)),image=photos[0]['image'] if photos and not is_disk(photos[0]['image']) else None)
@@ -597,6 +632,7 @@ for l in LANGS:
  review_link=wrap(f'<a class="text-link" href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>') if 'reviews' not in hidden else ''
  render(l,'about',heading(l,title_of(l,'about'))+str(about)+review_link)
  booking=original(l,'#booking')
+ booking.select_one('#location').find_parent(class_='form-row').insert_after(B('<div id="wedding-plan"></div>','html.parser'))
  # Booking options are the services from Studio Admin (value = service id, used by ?service=).
  select=booking.select_one('#service')
  for option in select.select('option[value]'):
@@ -616,16 +652,38 @@ for l in LANGS:
                   'Для подсчёта посещений сайт сохраняет в браузере случайный идентификатор. В панели видны только общие числа. Имя, отзыв и выбранные дополнительные данные могут быть показаны на сайте после проверки. Внешние фото загружаются с исходных сайтов.')
  render(l,'privacy',heading(l,title_of(l,'privacy'))+wrap('<p>'+tr(l,'Sifariş forması WhatsApp-a keçid hazırlayır; mesaj yalnız göndərildikdən sonra çatır. Video və xəritə xidmətləri xarici platformalardır. Forma sessiyada yalnız xidmət və tarixi saxlayır.','Форма создаёт ссылку WhatsApp; сообщение доставляется только после отправки. Видео и карты используют внешние сервисы. В сессии сохраняются только услуга и дата.')+'</p><p>'+privacy_visits+'</p>'))
 # Search index and sitemap
-search=[dict(title=x['title'], url='project/'+x['id'], description=x['description'], category=x['category'])
-        for x in visible('projects') if x['section'] not in hidden and x.get('textMode')!='none']
+search=[]
+def search_page(k):
+ return dict(title={l:label(l,k) for l in LANGS},url=k,description={l:title_of(l,k) for l in LANGS})
+if portfolio_keys:
+ search.append(dict(title={l:pick(l,ALL_WORK) for l in LANGS},url='work',keywords=['Portfolio']))
+ search.extend(search_page(k) for k in portfolio_keys)
+ if eligible:search.append(dict(title=selection_title,url='selection',keywords=['portfolio linki','подборка','selected work','playlist']))
+for x in visible('projects'):
+ if x['section'] in hidden or x.get('textMode')=='none' or x.get('hideInfo'):continue
+ places=[k for k in [x['section'],*(x.get('alsoIn') or [])] if k in portfolio_keys]
+ search.append(dict(title=x['description'] if x['id'] in untitled and x['description'].get('az') else x['title'],url='project/'+x['id'],description=x['description'],category=x['category'],
+                    sections={l:' · '.join(label(l,k) for k in places) for l in LANGS},
+                    keywords=['Yandex Disk' if is_disk(x['url']) else x['platform'],x['ratio'],*(['toy','wedding','свадьба'] if wedding(x) else [])]))
+if 'booking' not in hidden:search.append(dict(title=plan_terms,url='booking',fragment='wedding-plan',keywords=['bəy evi','gəlin evi','park','şadlıq sarayı','toy planı','свадьба','wedding']))
+# Build search from published content and the actual localized labels.
+search.append(dict(title={l:label(l,'home') for l in LANGS},url='',
+                   description={l:' '.join([t(S['heroTitle'],l),t(S['heroText'],l),templates[l].select_one('.hero-detail').get_text(' ',strip=True)]) for l in LANGS},
+                   keywords=['AHADALIFILMS','VIDEOGRAPHY & EDITING']))
+search.extend(search_page(k) for k in ('services','equipment','studio','about','booking','contact','reviews','privacy') if k not in hidden)
 if 'services' not in hidden:
- search.extend(dict(title=x['title'],url='services' if x['id']=='live-info' else 'service/'+x['id'],description=x['description'])
+ search.extend(dict(title=x['title'],url='services',fragment='faq-'+x['id'],description=x['description'],keywords=['FAQ']) for x in visible('faq'))
+ search.extend(dict(title=x['title'],url='services' if x['id']=='live-info' else 'service/'+x['id'],fragment='service-live-info' if x['id']=='live-info' else '',description=x['description'])
                for x in visible('services'))
 if 'gallery' not in hidden:
- search.extend(dict(title=x['title'],url='gallery',fragment=x['id'],description=x['description']) for x in visible('gallery'))
+ for index,x in enumerate(visible('gallery'),1):
+  photo_title={l:t(x['title'],l).strip() or t(x['description'],l).strip() or tr(l,'Foto ','Фото ')+str(index) for l in LANGS}
+  search.append(dict(title=photo_title,url='gallery',fragment=x['id'],description=x['description'],keywords=[x.get('album') or '']))
 if 'equipment' not in hidden:
  search.extend(dict(title={'az':x['name'],'ru':x['name']},url='gear/'+x['id'],description=x['description'])
                for x in visible('equipment'))
+if 'studio' not in hidden:
+ search.extend(dict(title=dict.fromkeys(LANGS,x['name']),url='studio',fragment='tool-'+x['id'],description=x['description'],sections={l:copy_text('sections',x['category'],l) for l in LANGS}) for x in visible('tools'))
 # English entries: admin-written "en" wins, otherwise the dictionary translation (same text the EN pages show).
 for entry in search:
  for field in ('title','description','category'):

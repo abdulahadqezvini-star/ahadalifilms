@@ -39,7 +39,7 @@ export function setupCover18(form,editor,local,call) {
     area.hidden=!social||!id;
     if(area.hidden)return;
     if(lastSource!==id){
-      if(previous!==id && original===p.cover && /^assets\/posters\//.test(original||'')){
+      if(!editor.keepCover && previous!==id && original===p.cover && /^assets\/posters\//.test(original||'')){
         cover.value=p.cover='';pic.removeAttribute('src');
       }
       if(!previous || previous!==id){

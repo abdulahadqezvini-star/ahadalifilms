@@ -13,7 +13,7 @@ export const entranceMotions = Object.freeze({
   none: 'Animasiyasız',
 });
 // AHADALIFILMS section model. 'music' (/music/) is the clip section.
-export const sections = ['portfolio', 'music', 'shorts', 'bts'];
+export const sections = ['portfolio', 'music', 'shorts', 'bts', 'ai-videos', 'drone'];
 // Sections that may only hold videos (no photo posts).
 export const videoOnlySections = ['music'];
 // Video formats. 'auto' (Orijinal = the file's own aspect ratio) is allowed only
@@ -49,7 +49,7 @@ const hideablePages = [
 // x/y = focal point 0-100 (%), zoom 1-3, h = frame height 70-160 (%, headings and cards only).
 // Gear (equipment) product photos are intentionally NOT part of this list.
 const slotPages = {
-  portfolio: 'Portfolio', music: 'Musiqi klipləri', shorts: 'Qısa videolar', bts: 'Backstage / BTS',
+  portfolio: 'Portfolio', music: 'Musiqi klipləri', shorts: 'Qısa videolar', bts: 'Backstage / BTS', 'ai-videos': 'Süni intellekt videoları', drone: 'Dron çəkilişləri',
   gallery: 'Foto qalereya', equipment: 'Avadanlıqlar', services: 'Xidmətlər', studio: 'Post-production & AI',
   booking: 'Sifariş', contact: 'Əlaqə', reviews: 'Rəylər',
 };
@@ -59,9 +59,9 @@ export const imageSlots = Object.freeze({
   aboutCard: { label: 'Haqqımda bölməsi · böyük portret kartı', art: 'P', ratio: 0.9, x: 50, y: 32 },
   aboutHero: { label: 'Haqqımda səhifəsi · yuxarı geniş şəkil', art: 'P', ratio: 3.1, x: 50, y: 14, h: true },
   ...Object.fromEntries(Object.entries(slotPages).map(([k, name]) => [
-    'head-' + k, { label: name + ' · səhifənin yuxarı şəkli', art: k === 'equipment' ? 'assets/equipment/studio-room.webp' : k === 'gallery' ? 'assets/scenes/photo-service.webp' : 'assets/scenes/' + k + '.webp', page: k, ratio: 3.1, x: 50, y: 50, h: true }])),
+    'head-' + k, { label: name + ' · səhifənin yuxarı şəkli', art: k === 'equipment' ? 'assets/equipment/studio-room.webp' : ['ai-videos','drone'].includes(k) ? 'assets/' + k + '.webp' : k === 'gallery' ? 'assets/scenes/photo-service.webp' : 'assets/scenes/' + k + '.webp', page: k, ratio: 3.1, x: 50, y: 50, h: true }])),
   ...Object.fromEntries(Object.entries({ ...slotPages, about: 'Haqqımda' }).map(([k, name]) => [
-    'card-' + k, { label: name + ' · ana səhifə kartı', art: k === 'about' ? 'P' : k === 'equipment' ? 'assets/equipment/studio-room.webp' : k === 'gallery' ? 'assets/scenes/photo-service.webp' : 'assets/scenes/' + k + '.webp', page: k, ratio: 1.8, x: 50, y: k === 'about' ? 22 : 50, h: true }])),
+    'card-' + k, { label: name + ' · ana səhifə kartı', art: k === 'about' ? 'P' : k === 'equipment' ? 'assets/equipment/studio-room.webp' : ['ai-videos','drone'].includes(k) ? 'assets/' + k + '.webp' : k === 'gallery' ? 'assets/scenes/photo-service.webp' : 'assets/scenes/' + k + '.webp', page: k, ratio: 1.8, x: 50, y: k === 'about' ? 22 : 50, h: true }])),
 });
 const imageEditKeys = ['x', 'y', 'zoom', 'h'];
 const inRange = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -214,7 +214,7 @@ function siteCopy(value) {
     Object.values(value).every(group =>
       record(group) && Object.keys(group).length <= 40 &&
       Object.entries(group).every(([key, text]) =>
-        /^[a-zA-Z][a-zA-Z0-9]{0,35}$/.test(key) &&
+        (key === 'ai-videos' || /^[a-zA-Z][a-zA-Z0-9]{0,35}$/.test(key)) &&
         pair(text) &&
         Object.values(text).every(label => label.length <= (key === 'studioHint' ? 200 : 72) && !/[<>\r\n]/u.test(label))
       )
@@ -414,8 +414,11 @@ function validateItem(group, item) {
         'category',
         'featured',
         'alsoIn',
+        'coverFocus',
       ) ||
       !validAlsoIn(item) ||
+      (item.coverFocus !== undefined && !(Array.isArray(item.coverFocus) && item.coverFocus.length === 2 &&
+        item.coverFocus.every(n => Number.isInteger(n) && n >= 0 && n <= 100))) ||
       !(social || ['mp4', 'image'].includes(item.platform)) ||
       !sections.includes(item.section) ||
       (videoOnlySections.includes(item.section) && isPhotoSource(item.platform,item.url)) ||

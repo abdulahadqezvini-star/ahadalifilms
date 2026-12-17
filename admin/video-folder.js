@@ -1,3 +1,4 @@
+import {isDiskVideo} from '../js/studio-content.mjs';
 function node(tag, text = '', className = '') {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -35,9 +36,26 @@ function menu(id, options) {
 
 function key(value) {
   try {
+    if (!isDiskVideo(value)) return '';
     const u = new URL(value);
     return u.pathname.replace(/\/$/, '') + '\n' + (u.searchParams.get('path') || '');
   } catch { return ''; }
+}
+
+// Compare only the same share and immediate folder. Nested shares must be scanned separately.
+export function folderMatches(url, projects) {
+  const u = new URL(url);
+  const [, share, rest] = u.pathname.match(/^(\/d\/[\w-]+)(.*)$/);
+  const parent = u.searchParams.get('path') || decodeURIComponent(rest.replace(/\/$/, ''));
+  const existing = new Map();
+  for (const p of projects) for (const value of [p.url, p.localVideo]) {
+    const id = key(value);
+    if (!id) continue;
+    const [base, path] = id.split('\n');
+    if (base === share && path && path.slice(0,path.lastIndexOf('/')) === parent)
+      existing.set(id, path.split('/').pop());
+  }
+  return existing;
 }
 
 export function openVideoFolder({section, destinations, local, call, projects, commit, status}) {
@@ -53,7 +71,7 @@ export function openVideoFolder({section, destinations, local, call, projects, c
   folder.placeholder = 'https://disk.yandex.ru/d/…';
   folder.required = true;
   const form = node('form', '', 'vf-grid');
-  const scan = node('button', 'Videoları göstər', 'gold');
+  const scan = node('button', 'Qovluğu müqayisə et', 'gold');
   scan.id = 'vf-preview';
   scan.type = 'submit';
   form.append(label('Açıq qovluq linki', folder), scan);
@@ -82,9 +100,9 @@ export function openVideoFolder({section, destinations, local, call, projects, c
   dialog.onclose = () => { stop(); dialog.remove(); };
   document.body.append(dialog);
   dialog.showModal();
-  if (local || !free) {
+  if (local) {
     form.hidden = true;
-    counter.textContent = local ? 'Qovluğu oxumaq üçün canlı admin panelinə daxil olun.' : '500 layihə limiti dolub.';
+    counter.textContent = 'Qovluğu oxumaq üçün canlı admin panelinə daxil olun.';
     return;
   }
   folder.focus();
@@ -95,12 +113,14 @@ export function openVideoFolder({section, destinations, local, call, projects, c
       error.textContent = 'Yandex Disk qovluğunun açıq /d/ linkini daxil edin.';
       return;
     }
-    const seen = new Set(projects.flatMap(p => [key(p.url),key(p.localVideo)]));
+    const seen = new Set(), matches = [];
+    let missing;
     const entries = [];
     let offset = 0, duplicates = 0, folders = 0, skipped = 0;
     form.inert = true;
     error.textContent = '';
     try {
+      missing = folderMatches(url,projects);
       do {
         counter.textContent = 'Qovluq oxunur… ' + entries.length;
         const page = await call('POST',JSON.stringify({url,offset,media:'video'}),{dashboard:'folder'});
@@ -112,7 +132,10 @@ export function openVideoFolder({section, destinations, local, call, projects, c
           if (!id) { skipped++; continue; }
           if (seen.has(id)) { duplicates++; continue; }
           seen.add(id);
-          entries.push(item);
+          if (missing.has(id)) {
+            matches.push(missing.get(id));
+            missing.delete(id);
+          } else entries.push(item);
         }
         if (page.next == null) break;
         if (!Number.isInteger(page.next) || page.next <= offset) throw Error('Növbəti səhifə oxunmadı.');
@@ -124,15 +147,14 @@ export function openVideoFolder({section, destinations, local, call, projects, c
         skipped ? skipped + ' uyğun olmayan fayl ötürüldü.' : '',
         folders ? folders + ' alt qovluq ötürüldü. Onları ayrı linklərlə əlavə edin.' : ''
       ].filter(Boolean).join(' ');
-      if (!entries.length) throw Error('Yeni MP4, M4V və ya WebM videosu tapılmadı. ' + detail);
-      show(entries,detail);
+      show(entries, detail, matches, offset >= 5000 ? null : [...missing.values()]);
     } catch (e) {
       error.textContent = e.message;
       counter.textContent = '';
     } finally { form.inert = false; }
   };
 
-  function show(entries, detail) {
+  function show(entries, detail, matches, missing) {
     form.hidden = true;
     stage.hidden = actions.hidden = false;
     stage.replaceChildren();
@@ -156,7 +178,18 @@ export function openVideoFolder({section, destinations, local, call, projects, c
       folder.focus();
     });
     actions.replaceChildren(back,save);
-    stage.append(settings,label('Hamısını seç',all));
+    stage.append(node('strong','Yeni video · '+entries.length));
+    for (const [text,names] of [['Əvvəl əlavə olunub',matches],['Qovluqda tapılmadı',missing]]) {
+      if (!names) continue;
+      const group = node('details');
+      group.append(node('summary',text+' · '+names.length));
+      for (const name of names) group.append(node('div',name));
+      stage.append(group);
+    }
+    stage.append(node('small','Müqayisə yalnız bu qovluğun fayl yollarına əsaslanır. Ayrı paylaşım linki ilə əlavə edilmiş eyni video yeni görünə bilər. Mövcud videolar, onların adları və sırası dəyişmir.'));
+    if (entries.length && free) stage.append(settings,label('Hamısını seç',all));
+    save.hidden = !entries.length || !free;
+    if (!free) stage.append(node('small','500 layihə limiti dolub.'));
     if (detail) stage.append(node('small',detail));
     const rows = entries.map((item,i)=>{
       const name = String(item.title || 'Video '+(i+1)).replace(/\.(mp4|webm|m4v)$/i,'');
@@ -197,7 +230,7 @@ export function openVideoFolder({section, destinations, local, call, projects, c
     }
     count();
     body.scrollTop = 0;
-    target.focus({preventScroll:true});
+    (target.isConnected ? target : back).focus({preventScroll:true});
     function add() {
       const selected = rows.filter(r=>r.check.checked);
       if (!selected.length || selected.length>free) return;
@@ -218,3 +251,5 @@ export function openVideoFolder({section, destinations, local, call, projects, c
     }
   }
 }
+
+export {node, input, button, label, menu};

@@ -93,75 +93,6 @@
   },
   "projects": [
     {
-      "id": "I5CH23PC7Ww",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/I5CH23PC7Ww",
-      "cover": "https://i.ytimg.com/vi/I5CH23PC7Ww/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video",
-        "ru": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video"
-      },
-      "description": {
-        "az": "Masallının Qəzvinoba kəndində gecə mənzərələri. Kəndin görünüşü 4K formatında dron kamerasından təqdim olunur.",
-        "ru": "Ночные виды села Газвиноба в Масаллинском районе. Панорама снята с дрона в формате 4K."
-      },
-      "category": {
-        "az": "Dron çəkilişi",
-        "ru": "Аэросъёмка"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "2vj5O-jU7KI",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/2vj5O-jU7KI",
-      "cover": "https://i.ytimg.com/vi/2vj5O-jU7KI/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "^Babies are Angels^",
-        "ru": "^Babies are Angels^"
-      },
-      "description": {
-        "az": "Körpələr həqiqətən balaca mələklərdir. 9 aylıq Zeynəbin saf təbəssümü, maraqlı baxışları və şirin anları bu qısa filmə çevrildi. Böyüdükcə daha da dəyərli olacaq gözəl bir xatirə. 09.09.2023",
-        "ru": "Малыши и правда похожи на маленьких ангелов. Искренняя улыбка, любопытный взгляд и трогательные моменты девятимесячной Зейнаб стали частью этого короткого фильма. Прекрасное воспоминание, которое с годами будет становиться ещё дороже. 09.09.2023"
-      },
-      "category": {
-        "az": "Körpə çəkilişi",
-        "ru": "Съёмка малыша"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "Nyrnf3fzpP8",
-      "platform": "youtube",
-      "section": "portfolio",
-      "ratio": "16:9",
-      "url": "https://youtu.be/Nyrnf3fzpP8",
-      "cover": "https://i.ytimg.com/vi/Nyrnf3fzpP8/maxresdefault.jpg",
-      "localVideo": "",
-      "title": {
-        "az": "Masalli Qezvinoba Kendi Palatka Toyu 2024",
-        "ru": "Masalli Qezvinoba Kendi Palatka Toyu 2024"
-      },
-      "description": {
-        "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş palatka toyu. Video kənd toyunun ab-havasını və mərasimdən seçilmiş anları göstərir.",
-        "ru": "Палаточная свадьба в селе Газвиноба Масаллинского района, снятая в 2024 году. Видео передаёт атмосферу сельской свадьбы."
-      },
-      "category": {
-        "az": "Toy mərasimi",
-        "ru": "Свадьба"
-      },
-      "featured": true,
-      "published": true
-    },
-    {
       "id": "_UyseScmQWY",
       "platform": "youtube",
       "section": "portfolio",
@@ -171,17 +102,72 @@
       "localVideo": "",
       "title": {
         "az": "Boradigahda Afiq bəyin toy filmi",
-        "ru": "Свадебный фильм Афига в Борадигяхе"
+        "ru": "Свадебный фильм Афига в Борадигяхе",
+        "en": "Groom Afiq's wedding video in Boradigah"
       },
       "description": {
         "az": "Boradigahda Afiq bəyin toy günü. Mərasimin əsas anlarının çəkilişi və montajı AHADALIFILMS tərəfindən hazırlanıb.",
-        "ru": "Свадебный фильм Афига из Борадигяха. Съёмка и монтаж основных моментов свадьбы выполнены AHADALIFILMS."
+        "ru": "Свадебный фильм Афига из Борадигяха. Съёмка и монтаж основных моментов свадьбы выполнены AHADALIFILMS.",
+        "en": "Groom Afiq's wedding day in Boradigah. The key moments of the ceremony were filmed and edited by AHADALIFILMS."
       },
       "category": {
         "az": "Toy mərasimi",
-        "ru": "Свадьба"
+        "ru": "Свадьба",
+        "en": "Wedding ceremony"
       },
       "featured": true,
+      "published": true
+    },
+    {
+      "id": "adil-toy-klipi",
+      "platform": "mp4",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://disk.yandex.ru/i/xvMXR-8ISTjJjA",
+      "cover": "assets/uploads/9a9ee205-bb05-5642-ba54-8eec94502c88.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Adil bəyin toyundan klip",
+        "ru": "Свадьба Адиля",
+        "en": "Adil’s Wedding"
+      },
+      "description": {
+        "az": "Adil bəyin hazırlığından toy karvanına qədər günün ilk anları. Küçədə dostlarla rəqs və çəhrayı tüstü arasında Adil bəyin təbəssümü klipi tamamlayır.",
+        "ru": "От утренних сборов Адиля до свадебного кортежа. В финале — танцы с друзьями на улице и улыбка жениха в розовой дымке.",
+        "en": "From Adil getting ready to the wedding convoy on the road. The clip closes with friends dancing in the street and Adil smiling through pink smoke."
+      },
+      "category": {
+        "az": "Toy klipi",
+        "ru": "Свадебный клип",
+        "en": "Wedding highlights"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "peyman-toy-klipi",
+      "platform": "mp4",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://disk.yandex.ru/i/ebROm-TkJ_dikg",
+      "cover": "assets/uploads/fbf30861-6a8d-5720-83db-d69645cbcf84.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Peyman bəyin toyundan klip",
+        "ru": "Свадьба Пеймана",
+        "en": "Peyman’s Wedding"
+      },
+      "description": {
+        "az": "Peyman bəyin portretindən toy karvanının havadan çəkilmiş görüntülərinə keçirik. Dostların rəqsi və zaldakı ağ-qara kadrlar klipə ritm verir.",
+        "ru": "За портретом Пеймана следуют съёмки свадебного кортежа с высоты. Танцы друзей и чёрно-белые кадры из зала задают ритм клипу.",
+        "en": "A portrait of Peyman leads into aerial views of the wedding convoy. Friends dancing and black-and-white shots from the reception set the pace."
+      },
+      "category": {
+        "az": "Toy klipi",
+        "ru": "Свадебный клип",
+        "en": "Wedding highlights"
+      },
+      "featured": false,
       "published": true
     },
     {
@@ -194,41 +180,76 @@
       "localVideo": "",
       "title": {
         "az": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024",
-        "ru": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024"
+        "ru": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024",
+        "en": "Emin Meherremov Masalli Qezvinobada Mohtesem Toydan 2024"
       },
       "description": {
         "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş toy videosunda Emin Məhərrəmovun ifasından kadrlar.",
-        "ru": "Фрагменты выступления Эмина Магеррамова на свадьбе в селе Газвиноба Масаллинского района в 2024 году."
+        "ru": "Фрагменты выступления Эмина Магеррамова на свадьбе в селе Газвиноба Масаллинского района в 2024 году.",
+        "en": "Moments from Emin Maharramov's performance in a 2024 wedding video filmed in Qezvinoba village, Masalli."
       },
       "category": {
         "az": "Toy mərasimi",
-        "ru": "Свадьба"
+        "ru": "Свадьба",
+        "en": "Wedding ceremony"
       },
       "featured": true,
       "published": true
     },
     {
-      "id": "lYctCEvOIn0",
+      "id": "I5CH23PC7Ww",
       "platform": "youtube",
-      "section": "portfolio",
+      "section": "drone",
       "ratio": "16:9",
-      "url": "https://youtu.be/lYctCEvOIn0",
-      "cover": "https://i.ytimg.com/vi/lYctCEvOIn0/maxresdefault.jpg",
+      "url": "https://youtu.be/I5CH23PC7Ww",
+      "cover": "https://i.ytimg.com/vi/I5CH23PC7Ww/maxresdefault.jpg",
       "localVideo": "",
       "title": {
-        "az": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024",
-        "ru": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024"
+        "az": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video",
+        "ru": "Möhtəşəm Masallı Gecələri Qəzvinoba Kəndi Dron Çəkilişi 4k Video",
+        "en": "Magnificent Masalli Nights: Qezvinoba Village Drone Footage, 4K Video"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Masallının Qəzvinoba kəndində gecə mənzərələri. Kəndin görünüşü 4K formatında dron kamerasından təqdim olunur.",
+        "ru": "Ночные виды села Газвиноба в Масаллинском районе. Панорама снята с дрона в формате 4K.",
+        "en": "Night scenery in Qezvinoba village, Masalli, shown in 4K from the drone camera."
       },
       "category": {
-        "az": "Musiqi ifası",
-        "ru": "Музыкальное выступление"
+        "az": "Dron çəkilişi",
+        "ru": "Аэросъёмка",
+        "en": "Drone filming"
       },
       "featured": false,
       "published": true
+    },
+    {
+      "id": "7671548095548837140",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7671548095548837140",
+      "cover": "assets/tiktok-covers/7671548095548837140.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "title": {
+        "az": "Son zəng məktəb çəkilişi",
+        "ru": "Последний звонок в школе",
+        "en": "Last Bell school ceremony"
+      },
+      "description": {
+        "az": "Boradigah Məktəbində Çəkdiyimiz Son Zəngdən  #creatorsearchinsights #createsightinsight  #ahadalifilms #boradigah #sonzeng",
+        "ru": "С последнего звонка, который мы снимали в школе Борадигяха. #creatorsearchinsights #createsightinsight  #ahadalifilms #boradigah #sonzeng",
+        "en": "From the Last Bell ceremony we filmed at Boradigah School. #creatorsearchinsights #createsightinsight  #ahadalifilms #boradigah #sonzeng"
+      },
+      "category": {
+        "az": "Məktəb çəkilişi",
+        "ru": "Школьная съёмка",
+        "en": "School videography"
+      },
+      "featured": false,
+      "published": true,
+      "alsoIn": [
+        "drone"
+      ]
     },
     {
       "id": "Mfu_AdxfcmY",
@@ -240,15 +261,18 @@
       "localVideo": "",
       "title": {
         "az": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)",
-        "ru": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)"
+        "ru": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)",
+        "en": "Ekrem Qulami Şamxal Can - Çoknə Bəbe (2025 Yeni Video)"
       },
       "description": {
         "az": "Ekrem Qulami və Şamxal Canın “Çoknə Bəbe” mahnısının klipi. AHADALIFILMS-in musiqi klipi portfoliəsindən 2025-ci il nümunəsi.",
-        "ru": "Клип Экрама Гулами и Шамхала Джана на песню «Çoknə Bəbe». Работа 2025 года из портфолио музыкальных клипов AHADALIFILMS."
+        "ru": "Клип Экрама Гулами и Шамхала Джана на песню «Çoknə Bəbe». Работа 2025 года из портфолио музыкальных клипов AHADALIFILMS.",
+        "en": "Music video for “Çoknə Bəbe” by Ekrem Qulami and Shamkhal Jan. A 2025 piece from the AHADALIFILMS music video portfolio."
       },
       "category": {
         "az": "MUSİQİ KLİPİ",
-        "ru": "МУЗЫКАЛЬНЫЙ КЛИП"
+        "ru": "МУЗЫКАЛЬНЫЙ КЛИП",
+        "en": "MUSIC VIDEO"
       },
       "featured": false,
       "published": true
@@ -263,7 +287,8 @@
       "localVideo": "",
       "title": {
         "az": "Seymur Qəzvini Başlandı Ərbəin Mərsiyə 2023",
-        "ru": "Seymur Qəzvini Başlandı Ərbəin Mərsiyə 2023"
+        "ru": "Seymur Qəzvini Başlandı Ərbəin Mərsiyə 2023",
+        "en": "Seymur Qəzvini Başlandı Ərbəin Mərsiyə 2023"
       },
       "description": {
         "az": "",
@@ -271,7 +296,8 @@
       },
       "category": {
         "az": "MUSİQİ VƏ PERFORMANS",
-        "ru": "МУЗЫКА И ВЫСТУПЛЕНИЕ"
+        "ru": "МУЗЫКА И ВЫСТУПЛЕНИЕ",
+        "en": "MUSIC AND PERFORMANCE"
       },
       "featured": false,
       "published": true
@@ -286,7 +312,8 @@
       "localVideo": "",
       "title": {
         "az": "Salam Huseyn Seymur Qezvini & Rufet Dahi 2025 4K Video",
-        "ru": "Salam Huseyn Seymur Qezvini & Rufet Dahi 2025 4K Video"
+        "ru": "Salam Huseyn Seymur Qezvini & Rufet Dahi 2025 4K Video",
+        "en": "Salam Huseyn Seymur Qezvini & Rufet Dahi 2025 4K Video"
       },
       "description": {
         "az": "",
@@ -294,7 +321,60 @@
       },
       "category": {
         "az": "MUSİQİ KLİPİ",
-        "ru": "МУЗЫКАЛЬНЫЙ КЛИП"
+        "ru": "МУЗЫКАЛЬНЫЙ КЛИП",
+        "en": "MUSIC VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "BEnK741dhOI",
+      "platform": "youtube",
+      "section": "ai-videos",
+      "ratio": "16:9",
+      "url": "https://youtu.be/BEnK741dhOI",
+      "cover": "https://i.ytimg.com/vi/BEnK741dhOI/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "MƏNİM HEKAYƏM | Öz həyatımı Süni İntellektlə film etdim (AI Video)",
+        "ru": "МОЯ ИСТОРИЯ | Как я снял фильм о своей жизни с помощью ИИ (AI Video)",
+        "en": "MY STORY | I made a film about my life using AI (AI Video)"
+      },
+      "description": {
+        "az": "\"Uğur təsadüf deyil, zəhmətin, öyrənməyin və ən əsası, sənə inanan insanların bəhrəsidir. Kadrların arxasındakı bu hekayəni sizinlə bölüşməkdən qürur duyuram.\" \nBənzər İşlər Üçün Müraciət Edə Bilərsiniz\nTel +994513387100",
+        "ru": "«Успех не случаен. Это плод труда, учёбы и, самое главное, веры людей в тебя. Я горжусь тем, что могу поделиться с вами историей, которая стоит за этими кадрами».\nЕсли вы хотите заказать похожую работу, свяжитесь со мной.\nTel +994513387100",
+        "en": "“Success is no accident. It comes from hard work, learning and, above all, the people who believe in you. I’m proud to share the story behind these shots with you.”\nGet in touch to request a similar project.\nTel +994513387100"
+      },
+      "category": {
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
+      },
+      "published": true,
+      "featured": false
+    },
+    {
+      "id": "7669377806119292180",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7669377806119292180",
+      "cover": "assets/uploads/c2d65686-d7c7-575b-a4bd-504fcb31a2b4.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "ai-videos",
+      "ratio": "16:9",
+      "title": {
+        "az": "Dünya dəyişir: Dünən çəkirdik, bu gün yaradırıq.",
+        "ru": "Мир меняется. Вчера мы снимали, сегодня создаём.",
+        "en": "The world is changing. Yesterday we filmed, today we create."
+      },
+      "description": {
+        "az": "#süniintellekt #aivideo #ahadalifilm #ahadaliyevv #yapayzekavideo",
+        "ru": "#süniintellekt #aivideo #ahadalifilm #ahadaliyevv #yapayzekavideo",
+        "en": "#süniintellekt #aivideo #ahadalifilm #ahadaliyevv #yapayzekavideo"
+      },
+      "category": {
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
       },
       "featured": false,
       "published": true
@@ -302,114 +382,25 @@
     {
       "id": "7693403462456872212",
       "platform": "tiktok",
-      "section": "shorts",
+      "section": "ai-videos",
       "ratio": "9:16",
       "url": "https://www.tiktok.com/@ahadalifilms/video/7693403462456872212",
       "cover": "assets/tiktok-covers/7693403462456872212.webp",
       "localVideo": "",
       "title": {
-        "az": "Şaquli formatda video işi",
-        "ru": "Видеоработа в вертикальном формате"
+        "az": "Talış dağlarının ruhu, köhnə İran filmlərinin rəngi və Süni İntellektin (AI) sehri bir yerdə!",
+        "ru": "Дух Талышских гор",
+        "en": "The spirit of the Talysh Mountains"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Talış dağlarının ruhu, köhnə İran filmlərinin rəngi və Süni İntellektin (AI) sehri bir yerdə! ⛰️🔥 Gördüyünüz bu kadrlar real deyil, mənim xəyal gücümün və AI-nin birgə məhsuludur. Fikrini yazırsan, o sənə saniyələr içində film verir. Gələcəyin kinosu artıq burdadır deyə bilərikmi? 🤖🍿 #ahadaliyevv #retrovideolar #cenub #talış #süniintellekt",
+        "ru": "Дух Талышских гор, краски старых иранских фильмов и магия ИИ в одном видео! ⛰️🔥 Эти кадры созданы моим воображением и искусственным интеллектом. Пишешь идею, и через несколько секунд получаешь фильм. Неужели будущее кино уже здесь? 🤖🍿 #ahadaliyevv #retrovideolar #cenub #talış #süniintellekt",
+        "en": "The spirit of the Talysh Mountains, the colours of old Iranian films and the magic of AI, all in one! ⛰️🔥 These scenes are the product of my imagination and AI. You type an idea and get a film in seconds. Is the future of cinema already here? 🤖🍿 #ahadaliyevv #retrovideolar #cenub #talış #süniintellekt"
       },
       "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7687750962525588757",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/photo/7687750962525588757",
-      "cover": "assets/tiktok-covers/7687750962525588757.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Foto paylaşımı və seçilmiş kadrlar",
-        "ru": "Фотопубликация и избранные кадры"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · FOTO",
-        "ru": "TIKTOK · ФОТО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7640648271714635029",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7640648271714635029",
-      "cover": "assets/tiktok-covers/7640648271714635029.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Sosial media üçün çəkiliş",
-        "ru": "Съёмка для социальных сетей"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7639887515712785684",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7639887515712785684",
-      "cover": "assets/tiktok-covers/7639887515712785684.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Qısa video təqdimatı",
-        "ru": "Короткая видеопрезентация"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7625257746681646356",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7625257746681646356",
-      "cover": "assets/tiktok-covers/7625257746681646356.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Portfoliodan qısa görüntülər",
-        "ru": "Короткие кадры из портфолио"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
       },
       "featured": false,
       "published": true
@@ -423,246 +414,45 @@
       "cover": "assets/tiktok-covers/7625287640014671125.webp",
       "localVideo": "",
       "title": {
-        "az": "Şaquli video montajı",
-        "ru": "Монтаж вертикального видео"
+        "az": "Elvin & Pərvin Bir Ömür Xoşbəxtliklər Arzu Edirik",
+        "ru": "Эльвин и Парвин",
+        "en": "Elvin & Parvin"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Elvin & Pərvin Bir Ömür Xoşbəxtliklər Arzu Edirik #ahadalifilms #ahadaliyevv #wedding #lovestory #btswedding",
+        "ru": "Эльвин и Парвин, желаем вам счастья на всю жизнь! #ahadalifilms #ahadaliyevv #wedding #lovestory #btswedding",
+        "en": "Elvin & Parvin, we wish you a lifetime of happiness! #ahadalifilms #ahadaliyevv #wedding #lovestory #btswedding"
       },
       "category": {
         "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
       },
       "featured": false,
       "published": true
     },
     {
-      "id": "7604825308117601556",
+      "id": "7625257746681646356",
       "platform": "tiktok",
       "section": "shorts",
       "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7604825308117601556",
-      "cover": "assets/tiktok-covers/7604825308117601556.webp",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7625257746681646356",
+      "cover": "assets/tiktok-covers/7625257746681646356.webp",
       "localVideo": "",
       "title": {
-        "az": "Yaradıcı video paylaşımı",
-        "ru": "Творческая видеопубликация"
+        "az": "Bu Gün Ki Çəkilişimizdən Xoşbəxt Olun Elxan & Zeynəb",
+        "ru": "Эльхан и Зейнаб",
+        "en": "Elkhan & Zeynab"
       },
       "description": {
-        "az": "",
-        "ru": ""
+        "az": "Bu Gün Ki Çəkilişimizdən Xoşbəxt Olun Elxan & Zeynəb #ahadalifilms #ahadaliyevv #wedding #lovestory #sevgilivideolari",
+        "ru": "С сегодняшней съёмки. Счастья вам, Эльхан и Зейнаб! #ahadalifilms #ahadaliyevv #wedding #lovestory #sevgilivideolari",
+        "en": "From today’s shoot. Wishing you happiness, Elkhan & Zeynab! #ahadalifilms #ahadaliyevv #wedding #lovestory #sevgilivideolari"
       },
       "category": {
         "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7566674275076246802",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7566674275076246802",
-      "cover": "assets/tiktok-covers/7566674275076246802.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Çəkiliş prosesindən görüntülər",
-        "ru": "Кадры из процесса съёмки"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7566460728333372679",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7566460728333372679",
-      "cover": "assets/tiktok-covers/7566460728333372679.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Sosial platformalar üçün video",
-        "ru": "Видео для социальных платформ"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7493837593415585042",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7493837593415585042",
-      "cover": "assets/tiktok-covers/7493837593415585042-v12.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Seçilmiş qısa formatlı iş",
-        "ru": "Избранная короткая видеоработа"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7407847993572986129",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7407847993572986129",
-      "cover": "assets/tiktok-covers/7407847993572986129-v12.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Video portfoliodan paylaşım",
-        "ru": "Публикация из видеопортфолио"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7705913826448903432",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7705913826448903432",
-      "cover": "assets/tiktok-covers/7705913826448903432.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Sosial media üçün yeni çəkiliş işi",
-        "ru": "Новая видеоработа для социальных сетей"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7649178546635623700",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7649178546635623700",
-      "cover": "assets/tiktok-covers/7649178546635623700.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Qısa formatlı çəkiliş paylaşımı",
-        "ru": "Видеопубликация в коротком формате"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "7574539372482071826",
-      "platform": "tiktok",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.tiktok.com/@ahadalifilms/video/7574539372482071826",
-      "cover": "assets/tiktok-covers/7574539372482071826-v12.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Seçilmiş video çəkilişi",
-        "ru": "Избранная видеосъёмка"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "TIKTOK · QISA VİDEO",
-        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "Dde-IaFN0hZ",
-      "platform": "instagram",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.instagram.com/reel/Dde-IaFN0hZ/",
-      "cover": "assets/instagram/Dde-IaFN0hZ.webp",
-      "localVideo": "assets/instagram/Dde-IaFN0hZ-v12.mp4",
-      "title": {
-        "az": "Instagram üçün qısa video",
-        "ru": "Короткое видео для Instagram"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "INSTAGRAM · REELS",
-        "ru": "INSTAGRAM · REELS"
-      },
-      "featured": false,
-      "published": true
-    },
-    {
-      "id": "DdkLq0iN7pA",
-      "platform": "instagram",
-      "section": "shorts",
-      "ratio": "9:16",
-      "url": "https://www.instagram.com/reel/DdkLq0iN7pA/",
-      "cover": "assets/instagram/DdkLq0iN7pA.webp",
-      "localVideo": "",
-      "title": {
-        "az": "Reels formatında video paylaşımı",
-        "ru": "Видеопубликация в формате Reels"
-      },
-      "description": {
-        "az": "",
-        "ru": ""
-      },
-      "category": {
-        "az": "INSTAGRAM · REELS",
-        "ru": "INSTAGRAM · REELS"
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
       },
       "featured": false,
       "published": true
@@ -676,16 +466,928 @@
       "cover": "assets/instagram/DY8nCD4qwlO.webp",
       "localVideo": "assets/instagram/DY8nCD4qwlO-v12.mp4",
       "title": {
-        "az": "Sosial media portfoliodan Reels",
-        "ru": "Reels из портфолио для соцсетей"
+        "az": "Bəy və toy karvanı",
+        "ru": "Жених и свадебный кортеж",
+        "en": "The groom and the wedding procession"
+      },
+      "description": {
+        "az": "Bəyin ağ-qara portretindən yola çıxan toy karvanına və həyətdəki rəqslərə qədər.",
+        "ru": "От чёрно-белого портрета жениха до свадебного кортежа и танцев во дворе.",
+        "en": "From a black-and-white portrait of the groom to the wedding procession and dancing in the courtyard."
+      },
+      "category": {
+        "az": "INSTAGRAM · REELS",
+        "ru": "INSTAGRAM · REELS",
+        "en": "INSTAGRAM · REELS"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7649178546635623700",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7649178546635623700",
+      "cover": "assets/tiktok-covers/7649178546635623700.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Mətin Bəyin Toyundan Masallı Qəzvinoba❤️",
+        "ru": "Свадьба Матина",
+        "en": "Matin’s wedding"
+      },
+      "description": {
+        "az": "Mətin Bəyin Toyundan Masallı Qəzvinoba❤️ #ahadalifilms #ahadaliyevv #masalli #talışlar #talıştoyu",
+        "ru": "Со свадьбы Матина в Газвинобе, Масаллы ❤️ #ahadalifilms #ahadaliyevv #masalli #talışlar #talıştoyu",
+        "en": "From Matin’s wedding in Gazvinoba, Masalli ❤️ #ahadalifilms #ahadaliyevv #masalli #talışlar #talıştoyu"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "DdkLq0iN7pA",
+      "platform": "instagram",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.instagram.com/reel/DdkLq0iN7pA/",
+      "cover": "assets/instagram/DdkLq0iN7pA.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Çəkdiyimiz Toylardan😎🖤",
+        "ru": "Со свадеб, которые мы снимали 😎🖤",
+        "en": "From weddings we filmed 😎🖤"
+      },
+      "description": {
+        "az": "Çəkdiyimiz Toylardan😎🖤\n#ahadalifilms #masalli #cinematic #toylarimiz #weddingclip",
+        "ru": "Со свадеб, которые мы снимали 😎🖤 #ahadalifilms #masalli #cinematic #toylarimiz #weddingclip",
+        "en": "From weddings we filmed 😎🖤 #ahadalifilms #masalli #cinematic #toylarimiz #weddingclip"
+      },
+      "category": {
+        "az": "INSTAGRAM · REELS",
+        "ru": "INSTAGRAM · REELS",
+        "en": "INSTAGRAM · REELS"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7407847993572986129",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7407847993572986129",
+      "cover": "assets/tiktok-covers/7407847993572986129-v12.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Lənkəranda Çəkdiyimiz Toydan Həyətə Giriş Klipi) Xoş İzləmələr",
+        "ru": "Свадьба в Ленкорани",
+        "en": "A wedding in Lankaran"
+      },
+      "description": {
+        "az": "Lənkəranda Çəkdiyimiz Toydan Həyətə Giriş Klipi) Xoş İzləmələr #lenkaran #toylarimiz #kendimiz #boladi #talıştoyu #ahadaliyevv",
+        "ru": "Вход во двор на свадьбе, которую мы снимали в Ленкорани. Приятного просмотра! #lenkaran #toylarimiz #kendimiz #boladi #talıştoyu #ahadaliyevv",
+        "en": "Entering the courtyard at a wedding we filmed in Lankaran. Enjoy! #lenkaran #toylarimiz #kendimiz #boladi #talıştoyu #ahadaliyevv"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "Dde-IaFN0hZ",
+      "platform": "instagram",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.instagram.com/reel/Dde-IaFN0hZ/",
+      "cover": "assets/instagram/Dde-IaFN0hZ.webp",
+      "localVideo": "assets/instagram/Dde-IaFN0hZ-v12.mp4",
+      "title": {
+        "az": "Həyətdə toy hazırlığı",
+        "ru": "Свадебное утро во дворе",
+        "en": "A wedding morning in the courtyard"
+      },
+      "description": {
+        "az": "Yuxarıdan görünən həyət, ocaqda bişən yemək və nağaranın sədaları altında başlayan rəqslər.",
+        "ru": "Вид с высоты, угощение на огне и первые танцы под звуки нагары во дворе.",
+        "en": "An aerial view, food cooking over an open fire and the first dances to the beat of the naghara in the courtyard."
+      },
+      "category": {
+        "az": "INSTAGRAM · REELS",
+        "ru": "INSTAGRAM · REELS",
+        "en": "INSTAGRAM · REELS"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7687750962525588757",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/photo/7687750962525588757",
+      "cover": "assets/tiktok-covers/7687750962525588757.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Bəy Gəlin Çəkilişindən",
+        "ru": "Съёмка жениха и невесты",
+        "en": "Bride and groom photo shoot"
+      },
+      "description": {
+        "az": "Xəzər Palace Da Etdiyim Çəkilişdən #ahadalifilms #weddingphoto #lovestory #beygelinfoto #creatorsearchinsights",
+        "ru": "С моей съёмки в Xəzər Palace #ahadalifilms #weddingphoto #lovestory #beygelinfoto #creatorsearchinsights",
+        "en": "From my shoot at Xəzər Palace #ahadalifilms #weddingphoto #lovestory #beygelinfoto #creatorsearchinsights"
+      },
+      "category": {
+        "az": "TIKTOK · FOTO",
+        "ru": "TIKTOK · ФОТО",
+        "en": "TIKTOK · PHOTO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7493837593415585042",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7493837593415585042",
+      "cover": "assets/tiktok-covers/7493837593415585042-v12.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Ahad Aliyevv Presents🖤🎥😎",
+        "ru": "Ahad Aliyevv Presents🖤🎥😎",
+        "en": "Ahad Aliyevv Presents🖤🎥😎"
+      },
+      "description": {
+        "az": "Ahad Aliyevv Presents🖤🎥😎",
+        "ru": "Ahad Aliyevv Presents🖤🎥😎",
+        "en": "Ahad Aliyevv Presents🖤🎥😎"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7286245333401636103",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7286245333401636103",
+      "cover": "assets/tiktok-covers/7286245333401636103.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "title": {
+        "az": "Car Edit",
+        "ru": "Car Edit",
+        "en": "Car Edit"
+      },
+      "description": {
+        "az": "Yağışlı Payız Havasında Çəkdiyim Qısa Video 🎶🌧️🖤 #maşınlar #carvideo #car #sadmusic #rain #payız #carvideos",
+        "ru": "Короткое видео, которое я снял в дождливый осенний день 🎶🌧️🖤 #maşınlar #carvideo #car #sadmusic #rain #payız #carvideos",
+        "en": "A short video I shot on a rainy autumn day 🎶🌧️🖤 #maşınlar #carvideo #car #sadmusic #rain #payız #carvideos"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7705913826448903432",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7705913826448903432",
+      "cover": "assets/tiktok-covers/7705913826448903432.webp",
+      "localVideo": "",
+      "title": {
+        "az": "😎🖤🎥",
+        "ru": "😎🖤🎥",
+        "en": "😎🖤🎥"
+      },
+      "description": {
+        "az": "😎🖤🎥 #Compressbase",
+        "ru": "😎🖤🎥 #Compressbase",
+        "en": "😎🖤🎥 #Compressbase"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7640648271714635029",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7640648271714635029",
+      "cover": "assets/tiktok-covers/7640648271714635029.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Bu Gün Ki Yağışdan Masallı. Belə Videolar Niə Bəyənilmir?😏",
+        "ru": "Масаллы под дождём",
+        "en": "Masalli in the rain"
+      },
+      "description": {
+        "az": "Bu Gün Ki Yağışdan Masallı. Belə Videolar Niə Bəyənilmir?😏 #ahadalifilms #ahadaliyevv #nightvibes #cinematic #masalli",
+        "ru": "Масаллы под сегодняшним дождём. Почему таким видео не ставят лайки? 😏 #ahadalifilms #ahadaliyevv #nightvibes #cinematic #masalli",
+        "en": "Masalli in today’s rain. Why don’t people like videos like this? 😏 #ahadalifilms #ahadaliyevv #nightvibes #cinematic #masalli"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7639887515712785684",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7639887515712785684",
+      "cover": "assets/tiktok-covers/7639887515712785684.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Hiss Edib Lentə Almaq🎥🖤",
+        "ru": "Почувствовать и снять 🎥🖤",
+        "en": "Feel it and film it 🎥🖤"
+      },
+      "description": {
+        "az": "Hiss Edib Lentə Almaq🎥🖤 #ahadalifilms #ahadaliyevv #cinematic #iphonecinematic #retrovibes",
+        "ru": "Почувствовать и снять 🎥🖤 #ahadalifilms #ahadaliyevv #cinematic #iphonecinematic #retrovibes",
+        "en": "Feel it and film it 🎥🖤 #ahadalifilms #ahadaliyevv #cinematic #iphonecinematic #retrovibes"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7604825308117601556",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7604825308117601556",
+      "cover": "assets/tiktok-covers/7604825308117601556.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Kənddə Yaşamağ Gözəldi Yoxsa Şəhərdə?  Masallı Qəzvinoba Kəndi❤️😍",
+        "ru": "В деревне или в городе?",
+        "en": "Village or city?"
+      },
+      "description": {
+        "az": "Kənddə Yaşamağ Gözəldi Yoxsa Şəhərdə?  Masallı Qəzvinoba Kəndi❤️😍 #masalli #kendheyati #kendimiz #ahadaliyevv #talışlar",
+        "ru": "Где лучше жить, в деревне или в городе? Село Газвиноба, Масаллы ❤️😍 #masalli #kendheyati #kendimiz #ahadaliyevv #talışlar",
+        "en": "Is life better in the village or the city? Gazvinoba village, Masalli ❤️😍 #masalli #kendheyati #kendimiz #ahadaliyevv #talışlar"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7566674275076246802",
+      "platform": "tiktok",
+      "section": "ai-videos",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7566674275076246802",
+      "cover": "assets/tiktok-covers/7566674275076246802.webp",
+      "localVideo": "",
+      "title": {
+        "az": "AI😍",
+        "ru": "AI😍",
+        "en": "AI😍"
+      },
+      "description": {
+        "az": "AI😍",
+        "ru": "AI😍",
+        "en": "AI😍"
+      },
+      "category": {
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7566460728333372679",
+      "platform": "tiktok",
+      "section": "ai-videos",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7566460728333372679",
+      "cover": "assets/tiktok-covers/7566460728333372679.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Kənd Həyatı",
+        "ru": "Сельская жизнь",
+        "en": "Village life"
+      },
+      "description": {
+        "az": "Kənd Həyatı  #cinematicvideo #talışlar #kendheyati",
+        "ru": "Сельская жизнь #cinematicvideo #talışlar #kendheyati",
+        "en": "Village life #cinematicvideo #talışlar #kendheyati"
+      },
+      "category": {
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7667808447928323348",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7667808447928323348",
+      "cover": "assets/tiktok-covers/7667808447928323348.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "ai-videos",
+      "ratio": "9:16",
+      "title": {
+        "az": "Bir Vaxtlar Çox Həvəslə Baxdığımız Filmlərin Kadrlarını Artıq Özümüz Yarada Bilirik😍",
+        "ru": "Теперь мы сами можем создавать кадры из фильмов, которые когда-то смотрели с таким увлечением 😍",
+        "en": "We can now create scenes from the films we once loved watching 😍"
+      },
+      "description": {
+        "az": "#ahadalifilm #ahadaliyevv",
+        "ru": "#ahadalifilm #ahadaliyevv",
+        "en": "#ahadalifilm #ahadaliyevv"
+      },
+      "category": {
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7574539372482071826",
+      "platform": "tiktok",
+      "section": "shorts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7574539372482071826",
+      "cover": "assets/tiktok-covers/7574539372482071826-v12.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Video Rəngləndirmə Özü Ayrıca Bir Sənətdir❤️😍",
+        "ru": "Цветокоррекция — особое искусство ❤️😍",
+        "en": "Colour grading is an art of its own ❤️😍"
+      },
+      "description": {
+        "az": "Video Rəngləndirmə Özü Ayrıca Bir Sənətdir❤️😍 Zeynəb Qızımı Film Rənglərinə Boyadım😘 #ahadaliyevv",
+        "ru": "Цветокоррекция — особое искусство ❤️😍 Добавил кадрам с дочкой Зейнаб кинематографические цвета 😘 #ahadaliyevv",
+        "en": "Colour grading is an art of its own ❤️😍 I gave the footage of my daughter Zeynab a cinematic look 😘 #ahadaliyevv"
+      },
+      "category": {
+        "az": "TIKTOK · QISA VİDEO",
+        "ru": "TIKTOK · КОРОТКОЕ ВИДЕО",
+        "en": "TIKTOK · SHORT VIDEO"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7688130546173627668",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7688130546173627668",
+      "cover": "assets/uploads/9051f033-7c30-5878-a464-5fdec478da40.webp",
+      "localVideo": "",
+      "title": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "description": {
+        "az": "#ahadalifilms #ahadaliyevv",
+        "ru": "#ahadalifilms #ahadaliyevv",
+        "en": "#ahadalifilms #ahadaliyevv"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7684793792125209877",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7684793792125209877",
+      "cover": "assets/uploads/c2b7b670-922b-5f23-ab49-35d2c5d12ab5.webp",
+      "localVideo": "",
+      "title": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "description": {
+        "az": "😎🖤 #talıştoyu #compressmethod",
+        "ru": "😎🖤 #talıştoyu #compressmethod",
+        "en": "😎🖤 #talıştoyu #compressmethod"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7677333068163730709",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7677333068163730709",
+      "cover": "assets/uploads/28bcd378-758b-5e2a-ac8c-e7c1cee9441e.webp",
+      "localVideo": "",
+      "title": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "description": {
+        "az": "#ahadalifilms",
+        "ru": "#ahadalifilms",
+        "en": "#ahadalifilms"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7625026197985955092",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7625026197985955092",
+      "cover": "assets/uploads/8049fa0e-24d3-5d25-b826-78666f9ff349.webp",
+      "localVideo": "",
+      "title": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "description": {
+        "az": "#ahadaliyevv #ahadalifilms",
+        "ru": "#ahadaliyevv #ahadalifilms",
+        "en": "#ahadaliyevv #ahadalifilms"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7579858752568839442",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7579858752568839442",
+      "cover": "assets/uploads/40f2f911-d82b-5d6f-ac1e-102c3a7ceb1a.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Çəkdiyimiz Toylardan😎",
+        "ru": "Со свадеб, которые мы снимали 😎",
+        "en": "From weddings we filmed 😎"
+      },
+      "description": {
+        "az": "#talıştoyu #ahadaliyevv #ahadalifilms #toylarimiz #weddingtiktok",
+        "ru": "#talıştoyu #ahadaliyevv #ahadalifilms #toylarimiz #weddingtiktok",
+        "en": "#talıştoyu #ahadaliyevv #ahadalifilms #toylarimiz #weddingtiktok"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7552176300182555911",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7552176300182555911",
+      "cover": "assets/uploads/7d892f13-0919-5bab-92b6-1c0a8031e53c.webp",
+      "localVideo": "",
+      "title": {
+        "az": "",
+        "ru": "",
+        "en": ""
+      },
+      "description": {
+        "az": "😎",
+        "ru": "😎",
+        "en": "😎"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7565524247221767432",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7565524247221767432",
+      "cover": "assets/uploads/8199631f-d589-5f39-b2e1-5ff6cb250189.webp",
+      "localVideo": "",
+      "title": {
+        "az": "İndi Kamera Nəyə Lazımdı Çəkilişi Telefon Daha Yaxşı Edir Deyənlər Üçün 😊",
+        "ru": "Для тех, кто говорит, что сейчас камера ни к чему и телефон снимает лучше 😊",
+        "en": "For those who say there’s no need for a camera now that phones shoot better video 😊"
+      },
+      "description": {
+        "az": "#backstage #cinematic #sonyalpha #filmemulation #btsedit",
+        "ru": "#backstage #cinematic #sonyalpha #filmemulation #btsedit",
+        "en": "#backstage #cinematic #sonyalpha #filmemulation #btsedit"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7565587239611190535",
+      "platform": "tiktok",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7565587239611190535",
+      "cover": "assets/uploads/1cf3c0ef-3b1c-5c79-9bdc-2e2e7f1d0ba9.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Film Emulation 90 Ların Film Rəngi😍❤️",
+        "ru": "Эмуляция плёнки. Цвета кино 90-х 😍❤️",
+        "en": "Film Emulation. The colours of ’90s film 😍❤️"
+      },
+      "description": {
+        "az": "#filmemulation #sonyalpha #cinematic #bts #backstage",
+        "ru": "#filmemulation #sonyalpha #cinematic #bts #backstage",
+        "en": "#filmemulation #sonyalpha #cinematic #bts #backstage"
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "2vj5O-jU7KI",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/2vj5O-jU7KI",
+      "cover": "https://i.ytimg.com/vi/2vj5O-jU7KI/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "^Babies are Angels^",
+        "ru": "^Babies are Angels^",
+        "en": "^Babies are Angels^"
+      },
+      "description": {
+        "az": "Körpələr həqiqətən balaca mələklərdir. 9 aylıq Zeynəbin saf təbəssümü, maraqlı baxışları və şirin anları bu qısa filmə çevrildi. Böyüdükcə daha da dəyərli olacaq gözəl bir xatirə. 09.09.2023",
+        "ru": "Малыши и правда похожи на маленьких ангелов. Искренняя улыбка, любопытный взгляд и трогательные моменты девятимесячной Зейнаб стали частью этого короткого фильма. Прекрасное воспоминание, которое с годами будет становиться ещё дороже. 09.09.2023",
+        "en": "Babies really are little angels. Nine-month-old Zeynab's pure smile, curious gaze and sweet moments became this short film, a lovely memory that will only grow more precious with time. 09.09.2023"
+      },
+      "category": {
+        "az": "Körpə çəkilişi",
+        "ru": "Съёмка малыша",
+        "en": "Baby shoot"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "Nyrnf3fzpP8",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/Nyrnf3fzpP8",
+      "cover": "https://i.ytimg.com/vi/Nyrnf3fzpP8/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Masalli Qezvinoba Kendi Palatka Toyu 2024",
+        "ru": "Masalli Qezvinoba Kendi Palatka Toyu 2024",
+        "en": "Masalli Qezvinoba Kendi Palatka Toyu 2024"
+      },
+      "description": {
+        "az": "Masallının Qəzvinoba kəndində 2024-cü ildə çəkilmiş palatka toyu. Video kənd toyunun ab-havasını və mərasimdən seçilmiş anları göstərir.",
+        "ru": "Палаточная свадьба в селе Газвиноба Масаллинского района, снятая в 2024 году. Видео передаёт атмосферу сельской свадьбы.",
+        "en": "A tent wedding filmed in Qezvinoba village, Masalli, in 2024. The video captures the atmosphere of a village wedding and selected moments from the celebration."
+      },
+      "category": {
+        "az": "Toy mərasimi",
+        "ru": "Свадьба",
+        "en": "Wedding ceremony"
+      },
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "lYctCEvOIn0",
+      "platform": "youtube",
+      "section": "portfolio",
+      "ratio": "16:9",
+      "url": "https://youtu.be/lYctCEvOIn0",
+      "cover": "https://i.ytimg.com/vi/lYctCEvOIn0/maxresdefault.jpg",
+      "localVideo": "",
+      "title": {
+        "az": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024",
+        "ru": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024",
+        "en": "Emin Meherremov Mohtesem Popuri Kolgem Qeder 4K 2024"
       },
       "description": {
         "az": "",
         "ru": ""
       },
       "category": {
-        "az": "INSTAGRAM · REELS",
-        "ru": "INSTAGRAM · REELS"
+        "az": "Musiqi ifası",
+        "ru": "Музыкальное выступление",
+        "en": "Music performance"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "color-grading-evvel-sonra",
+      "platform": "mp4",
+      "section": "bts",
+      "ratio": "9:16",
+      "url": "https://disk.yandex.ru/i/pxpHLt4Vz6aQOA",
+      "cover": "assets/uploads/379c4b68-82f0-5f0a-be63-4b95ded66462.webp",
+      "localVideo": "",
+      "title": {
+        "az": "Color Grading — Əvvəl və sonra",
+        "ru": "Цветокоррекция — до и после",
+        "en": "Color Grading — Before and After"
+      },
+      "description": {
+        "az": "Uşaq bağçada çəhrayı çiçəklə oynayır. Ekran boyunca hərəkət edən xətt rəng işləməsindən əvvəlki və sonrakı görüntünü yanaşı göstərir. Yaşıllığın tonuna, çiçəyin rənginə və dəri tonlarına diqqət edin.",
+        "ru": "Ребёнок играет с розовым цветком в саду. Движущаяся граница позволяет сравнить кадр до и после цветокоррекции. Обратите внимание на оттенки листвы, лепестков и кожи.",
+        "en": "A child plays with a pink flower in the garden. A moving split screen reveals the shot before and after grading. Watch how the foliage, petals and skin tones change."
+      },
+      "category": {
+        "az": "Çəkiliş arxası",
+        "ru": "За кадром",
+        "en": "Behind the scenes"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7670612492933926165",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7670612492933926165",
+      "cover": "assets/tiktok-covers/7670612492933926165.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "Çəkdiyimiz Toydan🌟 Mahnı Süni İntellektlə Yaradılıb  Masallı Qəzvinoba Kəndi Toy Günü Çəkilişlərindən",
+        "ru": "С нашей свадьбы 🌟 Песня создана с помощью ИИ. Съёмка в день свадьбы в селе Газвиноба, Масаллы.",
+        "en": "From a wedding we filmed 🌟 The song was created with AI. Wedding day footage from Gazvinoba village, Masalli."
+      },
+      "description": {
+        "az": "#ahadalifilms #masalli #qezvinoba #kendheyati #cenub",
+        "ru": "#ahadalifilms #masalli #qezvinoba #kendheyati #cenub",
+        "en": "#ahadalifilms #masalli #qezvinoba #kendheyati #cenub"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7645085111611837717",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7645085111611837717",
+      "cover": "assets/tiktok-covers/7645085111611837717.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "Gözəllik😍❤️",
+        "ru": "Красота 😍❤️",
+        "en": "Beautiful 😍❤️"
+      },
+      "description": {
+        "az": "#ahadalifilms #ahadaliyevv #masalli #dronvideo #kendheyati",
+        "ru": "#ahadalifilms #ahadaliyevv #masalli #dronvideo #kendheyati",
+        "en": "#ahadalifilms #ahadaliyevv #masalli #dronvideo #kendheyati"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7644736320505515284",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7644736320505515284",
+      "cover": "assets/tiktok-covers/7644736320505515284.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "🎶❤️",
+        "ru": "🎶❤️",
+        "en": "🎶❤️"
+      },
+      "description": {
+        "az": "#ahadalifilms #ahadaliyevv #cinematic #masalli #drone",
+        "ru": "#ahadalifilms #ahadaliyevv #cinematic #masalli #drone",
+        "en": "#ahadalifilms #ahadaliyevv #cinematic #masalli #drone"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7636523477314391317",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7636523477314391317",
+      "cover": "assets/tiktok-covers/7636523477314391317.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "Buda Gəlsin Türkoba Kəndinə🖤",
+        "ru": "А это для села Тюркоба 🖤",
+        "en": "This one is for Turkoba village 🖤"
+      },
+      "description": {
+        "az": "#masalli #türkoba #ahadalifilms #ahadaliyevv #talışlar",
+        "ru": "#masalli #türkoba #ahadalifilms #ahadaliyevv #talışlar",
+        "en": "#masalli #türkoba #ahadalifilms #ahadaliyevv #talışlar"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7634620727920053524",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7634620727920053524",
+      "cover": "assets/tiktok-covers/7634620727920053524.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "Masallının Hansı Kəndinnən İzləyirsiz?❤️",
+        "ru": "Из какого села Масаллы вы смотрите? ❤️",
+        "en": "Which village in Masalli are you watching from? ❤️"
+      },
+      "description": {
+        "az": "#qezvinoba #masalli #ahadalifilms #ahadaliyevv #cenub",
+        "ru": "#qezvinoba #masalli #ahadalifilms #ahadaliyevv #cenub",
+        "en": "#qezvinoba #masalli #ahadalifilms #ahadaliyevv #cenub"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7634504214412184853",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7634504214412184853",
+      "cover": "assets/tiktok-covers/7634504214412184853.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "Gözəl Kəndimiz❤️😍",
+        "ru": "Наше прекрасное село ❤️😍",
+        "en": "Our beautiful village ❤️😍"
+      },
+      "description": {
+        "az": "#qezvinoba #masalli #ahadalifilms #ahadaliyevv #cenub",
+        "ru": "#qezvinoba #masalli #ahadalifilms #ahadaliyevv #cenub",
+        "en": "#qezvinoba #masalli #ahadalifilms #ahadaliyevv #cenub"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7631750207151361300",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7631750207151361300",
+      "cover": "assets/tiktok-covers/7631750207151361300.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "drone",
+      "ratio": "9:16",
+      "title": {
+        "az": "Masallı Boradigahda Son Çəkilişimizdən🎥🖤 Ardı Gələcək…",
+        "ru": "С нашей последней съёмки в Борадигяхе, Масаллы 🎥🖤 Продолжение следует…",
+        "en": "From our latest shoot in Boradigah, Masalli 🎥🖤 More to come…"
+      },
+      "description": {
+        "az": "#ahadaliyevv #ahadalifilms #masalli #boradigah #talış",
+        "ru": "#ahadaliyevv #ahadalifilms #masalli #boradigah #talış",
+        "en": "#ahadaliyevv #ahadalifilms #masalli #boradigah #talış"
+      },
+      "category": {
+        "az": "Dron çəkilişləri",
+        "ru": "Аэросъёмка",
+        "en": "Drone Videography"
+      },
+      "featured": false,
+      "published": true
+    },
+    {
+      "id": "7564857056377736466",
+      "url": "https://www.tiktok.com/@ahadalifilms/video/7564857056377736466",
+      "cover": "assets/tiktok-covers/7564857056377736466.webp",
+      "localVideo": "",
+      "platform": "tiktok",
+      "section": "ai-videos",
+      "ratio": "9:16",
+      "title": {
+        "az": "Talış Dağlarına Səyahətə Götürürəm Sizi😀 Xoş İzləmələr😎🖤",
+        "ru": "Приглашаю вас в путешествие по Талышским горам 😀 Приятного просмотра 😎🖤",
+        "en": "Let me take you on a trip to the Talysh Mountains 😀 Enjoy the journey 😎🖤"
+      },
+      "description": {
+        "az": "#talışlar #talish #ahadaliyevv #cenub #toloş",
+        "ru": "#talışlar #talish #ahadaliyevv #cenub #toloş",
+        "en": "#talışlar #talish #ahadaliyevv #cenub #toloş"
+      },
+      "category": {
+        "az": "Süni intellekt videoları",
+        "ru": "Видео с ИИ",
+        "en": "AI videos"
       },
       "featured": false,
       "published": true
@@ -1203,6 +1905,18 @@
         "ru": "Творческие концепции"
       },
       "image": "assets/logos/tool-5.svg",
+      "published": true
+    },
+    {
+      "id": "tool-10",
+      "name": "Claude",
+      "category": "ai",
+      "description": {
+        "az": "Mətn təhlili və ssenari redaktəsi",
+        "ru": "Анализ текста и редактирование сценариев",
+        "en": "Text analysis and script editing"
+      },
+      "image": "assets/logos/claude.svg",
       "published": true
     },
     {

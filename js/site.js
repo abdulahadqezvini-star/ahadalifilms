@@ -3,7 +3,7 @@
 const I18N = {
  az: {
   skip:'Çəkilişlərimizə keç',navWorks:'Çəkilişlərimiz',navMusic:'Musiqi klipləri',navShorts:'Qısa videolar',navServices:'Xidmətlər',navAbout:'Haqqımda',navContact:'Əlaqə',navBook:'Sifariş göndər ↗',
-  heroEyebrow:'2022-ci ildən peşəkar çəkiliş · Azərbaycan',heroTitle1:'İŞİNİZİ VƏ',heroTitle2:'ƏN VACİB ANLARINIZI',heroTitle3:'LENTƏ ALIRIQ.',heroDesc:'Toy və tədbirlər, reklam, musiqi klipləri və sosial media üçün çəkilişlər. Peşəkar kamera, dron və montaj imkanları ilə ideyadan hazır videoya qədər xidmət.',viewWorks:'Çəkilişlərimizə bax ↘',bookShoot:'Çəkiliş üçün müraciət et ↗',heroFact1:'TOY · TƏDBİR · REKLAM',heroFact2:'DRON · KLİP · MONTAJ',heroVisualLeft:'ÇƏKİLİŞ / MONTAJ',heroVisualRight:'VİDEONU İZLƏ ↗',
+  heroEyebrow:'2022-ci ildən peşəkar çəkiliş · Azərbaycan',heroTitle1:'İŞİNİZİ VƏ',heroTitle2:'ƏN VACİB ANLARINIZI',heroTitle3:'LENTƏ ALIRIQ.',heroDesc:'Toy və tədbirlər, reklam, musiqi klipləri və sosial media üçün çəkilişlər. Peşəkar kamera, dron və montaj imkanları ilə ideyadan hazır videoya qədər xidmət.',viewWorks:'Çəkilişlərimizə bax ↘',bookShoot:'Çəkiliş üçün müraciət et ↗',heroFact1:'ÇƏKİLİŞ · MONTAJ · RƏNG',heroFact2:'DRON · KLİP · SÜNİ İNTELLEKT',heroVisualLeft:'ÇƏKİLİŞ / MONTAJ',heroVisualRight:'VİDEONU İZLƏ ↗',
   stripOne:'TOY VƏ TƏDBİR ÇƏKİLİŞİ',stripTwo:'REKLAM VƏ BİZNES',stripThree:'DRON GÖRÜNTÜLƏRİ',stripFour:'MUSİQİ KLİPLƏRİ',
   worksEyebrow:'PORTFOLİO / ÇƏKİLİŞ LAYİHƏLƏRİ',worksTitle:'SEÇİLMİŞ ÇƏKİLİŞLƏRİMİZ',worksIntro:'Müxtəlif tədbir və layihələrdən görüntülər. Videoya toxunaraq birbaşa saytda izləyə bilərsiniz.',
   musicEyebrow:'MÜĞƏNNİLƏR ÜÇÜN GÖRÜLƏN İŞLƏR',musicTitle:'MUSİQİ KLİPLƏRİ',musicIntro:'Müğənnilər və musiqi layihələri üçün həyata keçirilən çəkiliş və montaj işlərindən nümunələr.',
@@ -17,7 +17,7 @@ const I18N = {
  },
  ru: {
   skip:'Перейти к съёмкам',navWorks:'Наши съёмки',navMusic:'Музыкальные клипы',navShorts:'Короткие видео',navServices:'Услуги',navAbout:'Обо мне',navContact:'Контакты',navBook:'Оставить заявку ↗',
-  heroEyebrow:'Видеосъёмка с 2022 года · Азербайджан',heroTitle1:'СНИМАЕМ ВАШИ',heroTitle2:'ВАЖНЫЕ СОБЫТИЯ',heroTitle3:'И ПРОЕКТЫ.',heroDesc:'Свадьбы и мероприятия, реклама, музыкальные клипы и контент для соцсетей. Съёмка на профессиональные камеры и дрон, монтаж и подготовка готового видео.',viewWorks:'Смотреть наши съёмки ↘',bookShoot:'Заказать съёмку ↗',heroFact1:'СВАДЬБЫ · СОБЫТИЯ · РЕКЛАМА',heroFact2:'ДРОН · КЛИПЫ · МОНТАЖ',heroVisualLeft:'СЪЁМКА / МОНТАЖ',heroVisualRight:'СМОТРЕТЬ ВИДЕО ↗',
+  heroEyebrow:'Видеосъёмка с 2022 года · Азербайджан',heroTitle1:'СНИМАЕМ ВАШИ',heroTitle2:'ВАЖНЫЕ СОБЫТИЯ',heroTitle3:'И ПРОЕКТЫ.',heroDesc:'Свадьбы и мероприятия, реклама, музыкальные клипы и контент для соцсетей. Съёмка на профессиональные камеры и дрон, монтаж и подготовка готового видео.',viewWorks:'Смотреть наши съёмки ↘',bookShoot:'Заказать съёмку ↗',heroFact1:'СЪЁМКА · МОНТАЖ · ЦВЕТ',heroFact2:'ДРОН · КЛИПЫ · ИИ',heroVisualLeft:'СЪЁМКА / МОНТАЖ',heroVisualRight:'СМОТРЕТЬ ВИДЕО ↗',
   stripOne:'СЪЁМКА СВАДЕБ И МЕРОПРИЯТИЙ',stripTwo:'РЕКЛАМА И БИЗНЕС',stripThree:'АЭРОСЪЁМКА',stripFour:'МУЗЫКАЛЬНЫЕ КЛИПЫ',
   worksEyebrow:'ПОРТФОЛИО / ВИДЕОПРОЕКТЫ',worksTitle:'ИЗБРАННЫЕ СЪЁМКИ',worksIntro:'Видео с мероприятий и различных проектов. Нажмите на обложку, чтобы смотреть прямо на сайте.',
   musicEyebrow:'РАБОТЫ ДЛЯ ИСПОЛНИТЕЛЕЙ',musicTitle:'МУЗЫКАЛЬНЫЕ КЛИПЫ',musicIntro:'Примеры съёмки и монтажа музыкальных клипов и проектов для исполнителей.',
@@ -142,8 +142,18 @@ function modalExtras(button){
   comments.textContent=L('Rəy yaz','Отзывы','Reviews');
   comments.addEventListener('click',()=>{if(comments.getAttribute('href')==='#comments')closeModal();});
   bottom.append(shareControl,comments);
+  const next=document.createElement('a');
+  next.id='modalSimilar';
+  next.className='modal-comments';
+  next.textContent=L('Oxşar işlər','Похожие работы','Similar work');
+  next.addEventListener('click',()=>{if(next.getAttribute('href')==='#similar')closeModal();});
+  bottom.append(next);
  }
  const card=button.closest('article');
+ const similar=el('modalSimilar');
+ const target=card?.querySelector('.card-footer a[href*="/project/"]')?.getAttribute('href');
+ similar.hidden=!(card && (target || document.querySelector('#similar')));
+ if(!similar.hidden)similar.href=(target||'')+'#similar';
  const onProject=!!(card&&document.querySelector('#comments[data-project-id]'));
  const canonical=document.querySelector('link[rel=canonical]')?.href||location.href;
  const shareUrl=card?.querySelector('.card-share')?.dataset.shareUrl||(onProject?canonical:button.dataset.url||canonical);
@@ -258,6 +268,7 @@ function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem('ahadalifi
 function bookOnWhatsapp(e){
  e.preventDefault();validateBooking();if(!el('bookingForm').reportValidity())return;
  try{sessionStorage.removeItem('ahadalifilms-draft')}catch{};const s=el('service');const lines=[tr('bookingMessage'),'',`${tr('bookService')}: ${s.options[s.selectedIndex].text}`,`${tr('bookDate')}: ${el('date').value||tr('unspecified')}`,`${tr('bookPlace')}: ${el('location').value.trim()||tr('unspecified')}`,`${tr('bookPhone')}: ${el('phone').value.trim()}`,`${tr('bookDetail')}: ${el('details').value.trim()||tr('noDetail')}`];
+ lines.push(...(window.weddingPlanLines?.() || []));
  // The WhatsApp link comes from Studio Admin (settings.whatsapp / phone) through the form action.
  const destination=new URL(el('bookingForm').getAttribute('action')||'https://wa.me/994513387100');destination.searchParams.delete('text');destination.hash='';
  measure('whatsapp_form_open','whatsapp');window.location.href=destination.href+(destination.search?'&':'?')+'text='+encodeURIComponent(lines.join('\n'));
@@ -285,6 +296,15 @@ el('year').textContent=String(new Date().getFullYear());
 el('menuBtn').addEventListener('click',()=>{const open=el('mainNav').classList.toggle('open');el('menuBtn').setAttribute('aria-expanded',String(open));el('menuBtn').setAttribute('aria-label',tr(open?'menuClose':'menuOpen'));});
 el('mainNav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
 matchMedia('(max-width: 1000px)').addEventListener('change',closeMenu);
+// Sticky headers are already at the viewport edge. Scroll the document itself
+// and retain fragments such as a client's selected portfolio.
+document.querySelector('footer a[href="#top"]')?.addEventListener('click', event => {
+ if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)return;
+ event.preventDefault();
+ document.querySelector('header .brand')?.focus({preventScroll:true});
+ window.scrollTo({top:0,left:0,behavior:'auto'});
+});
+
 document.addEventListener('click',event=>{
  if(el('mainNav').classList.contains('open')&&!event.target.closest('#mainNav, #menuBtn'))closeMenu();
 });
@@ -298,7 +318,7 @@ el('closeModal').addEventListener('click',closeModal);el('videoModal').querySele
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();else if(activeTikTok)stopTikTok(true);else if(el('mainNav').classList.contains('open')){closeMenu();if(el('menuBtn').offsetParent)el('menuBtn').focus();}}
  if(e.key==='Tab'&&el('videoModal').getAttribute('aria-hidden')==='false'){
-  const first=el('closeModal'),last=[el('modalComments'),el('modalShare'),el('modalExternal')].find(node=>node&&!node.hidden&&node.offsetParent!==null)||el('modalExternal');
+  const first=el('closeModal'),last=[el('modalSimilar'),el('modalComments'),el('modalShare'),el('modalExternal')].find(node=>node&&!node.hidden&&node.offsetParent!==null)||el('modalExternal');
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }

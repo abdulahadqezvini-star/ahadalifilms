@@ -6,12 +6,14 @@ const source=read('admin/admin.js');
 const data=JSON.parse(read('data/content.json'));
 validateContent(data);
 // Section contract: no Toy klipləri (love-story), no featured projects.
-assert.deepEqual(sections,['portfolio','music','shorts','bts']);
+assert.deepEqual(sections,['portfolio','music','shorts','bts','ai-videos','drone']);
 assert.deepEqual(videoOnlySections,['music']);
 assert.deepEqual(videoRatios,['auto','16:9','9:16','1:1','3:4','4:5']);
 assert(!data.settings.hiddenPages.includes('love-story'));
 assert(!('featuredIds' in data.settings));
 assert.equal(data.settings.instagram,'https://www.instagram.com/ahadalifilms/');
+validateContent({...data,settings:{...data.settings,hiddenPages:['ai-videos'],copy:{menu:{'ai-videos':{az:'Süni intellekt',ru:'ИИ',en:'AI'}}},backgrounds:{'wall-ai-videos':'assets/scenes/studio.webp'}}});
+validateContent({...data,settings:{...data.settings,hiddenPages:['drone'],copy:{menu:{drone:{az:'Dron',ru:'Аэросъёмка',en:'Drone Videography'}}},backgrounds:{'wall-drone':'assets/drone.webp',drone:'assets/drone.webp'}}});
 const legacy=structuredClone(data);
 const [a,b,c]=legacy.projects;
 for(const [change,why] of [[{...a,section:'love-story'},'section'],[{...a,alsoIn:['love-story']},'alsoIn'],[{...a,section:'singer-clips'},'singer']])
@@ -52,4 +54,4 @@ assert(!/love-story/.test(read('admin/video-folder.js')));
 assert(isPhotoSource('instagram','https://www.instagram.com/p/AbCdEf123/'));
 if(existsSync(new URL('../dist/admin/admin.js',import.meta.url)))
   for(const file of ['admin/admin.js','admin/video-folder.js','js/studio-content.mjs'])assert.equal(read(file),read('dist/'+file));
-console.log('PASS four sections, ratios, love-story/singer-clips/featured legacy conversion (projects, alsoIn, hiddenPages, copy, backgrounds), no love-story in admin UI, deployed scripts');
+console.log('PASS six sections, ratios, love-story/singer-clips/featured legacy conversion (projects, alsoIn, hiddenPages, copy, backgrounds), no love-story in admin UI, deployed scripts');

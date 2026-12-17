@@ -20,33 +20,44 @@
     });
   });
 
+  // Search links to FAQ entries should reveal the answer, not just the question.
+  if (location.hash.startsWith('#faq-')) {
+    const answer = document.getElementById(location.hash.slice(1));
+    if (answer?.matches('details')) answer.open = true;
+  }
   const search = document.querySelector('#siteSearch');
   if (search) {
     const output = document.querySelector('#searchResults');
     const normalize = (text) =>
-      text.normalize('NFC').toLocaleLowerCase(locale).replace(/[ıi]/g, 'i');
+      text.toLocaleLowerCase(locale).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ə/g, 'e');
     const translate = (item) => item?.[lang] || item?.az || '';
-    fetch(base + 'data/search.json')
+    fetch(base + 'data/search.json', {cache: 'no-cache'})
       .then((response) => {
         if (!response.ok) throw Error();
         return response.json();
       })
       .then((items) => {
         const index = items.map((item) => ({
-          title: translate(item.title),
+          title: translate(item.title) || translate(item.description) || translate(item.category),
+          sections: translate(item.sections),
+          names: Object.values(item.title || {}).map(normalize),
+          description: item.url.startsWith('project/') ? translate(item.description) : '',
           url: item.url,
           fragment: item.fragment,
           text: normalize(
-            [item.title, item.description, item.category]
-              .map(translate)
+            [item.title, item.description, item.category, item.sections, item.keywords]
+              .flatMap(field => Object.values(field || {}))
               .join(' '),
           ),
         }));
         function render() {
-          const words = normalize(search.value.trim()).split(/\s+/);
+          const query = normalize(search.value.trim());
+          const words = query.split(/\s+/);
+          const rank = item => item.names.includes(query) ? 0 :
+            item.names.some(name => name.startsWith(query)) ? 1 : 2;
           const matches = index
-            .filter((item) => words.every((word) => item.text.includes(word)))
-            .slice(0, 100);
+            .filter((item) => words.every((word) => item.text.includes(word)));
+          if (query) matches.sort((a, b) => rank(a) - rank(b));
           if (!matches.length) {
             output.replaceChildren(
               make('p', tr('Nəticə tapılmadı.', 'Ничего не найдено.')),
@@ -56,7 +67,9 @@
           output.replaceChildren(
             ...matches.map((item) => {
               const link = make('a', item.title, 'search-item');
-              link.href = base + (lang === 'az' ? '' : lang + '/') + item.url + '/' + (item.fragment ? '#' + encodeURIComponent(item.fragment) : '');
+              link.href = base + (lang === 'az' ? '' : lang + '/') + (item.url ? item.url + '/' : '') + (item.fragment ? '#' + encodeURIComponent(item.fragment) : '');
+              if (item.sections) link.append(make('small', item.sections, 'result-section'));
+              if (item.description && item.description !== item.title) link.append(make('small', item.description));
               return link;
             }),
           );

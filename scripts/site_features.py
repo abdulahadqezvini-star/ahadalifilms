@@ -6,7 +6,7 @@ this site's ids ('music' is this site's id for the reference 'singer-clips').
 """
 from html import escape
 import re
-from urllib.parse import quote, unquote, urlsplit, urlunsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit, parse_qsl, urlencode
 from i18n_en import en_text
 
 # Ids used by the reference admin schema that have another name on this site.
@@ -90,7 +90,7 @@ def public_project(item, untitled):
     if name:
         return {**item, 'title': {'az': name, 'ru': name}}
     untitled.add(item['id'])
-    return {**item, 'title': {'az': 'Video', 'ru': 'Видео'}}
+    return {**item, 'title': {'az': 'Video', 'ru': 'Видео', 'en': 'Video'}}
 
 
 def text_mode_attr(item):
@@ -225,6 +225,30 @@ def project_comments(project_id, locale, options=None):
         '</section>')
 
 
+def style_inquiry(locale, project, endpoint, canonical):
+    """Open an editable WhatsApp draft for a film, never a photo or a media URL."""
+    source = urlsplit(project.get('url', '')).path.lower()
+    if project.get('platform') == 'image' or '/photo/' in source:
+        return ''
+    if project.get('platform') == 'instagram' and '/p/' in source and not project.get('localVideo'):
+        return ''
+    target = urlsplit(endpoint)
+    if target.scheme != 'https' or target.hostname not in ('wa.me', 'api.whatsapp.com', 'www.whatsapp.com'):
+        return ''
+    label = tr(locale, 'Bu üslubda çəkiliş istəyirəm', 'Хочу съёмку в этом стиле')
+    greeting = {'az': 'Salam!', 'ru': 'Здравствуйте!', 'en': 'Hello!'}[locale]
+    query = [(k, v) for k, v in parse_qsl(target.query, keep_blank_values=True) if k.lower() != 'text']
+    query.append(('text', f'{greeting} {label}.\n{canonical}'))
+    href = target._replace(query=urlencode(query, quote_via=quote), fragment='').geturl()
+    return (f'<a class="style-inquiry" href="{h(href)}" target="_blank" rel="noopener noreferrer" '
+            f'aria-label="{h(label)} · WhatsApp" title="WhatsApp">'
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5a9 9 0 1 1 16.5-4.5Z"/>'
+            '<path d="M8 8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>'
+            f'<span>{h(label)}</span></a>')
+
+
 def card_actions(locale, share_url, comments_url, title):
     """Share + comments controls shown under every project card on list pages."""
     share = tr(locale, 'Paylaş', 'Поделиться')
@@ -238,7 +262,7 @@ def card_actions(locale, share_url, comments_url, title):
 
 # --- Studio Admin "Şəkil redaktoru": settings.imageEdits -> inline CSS variables -----------------
 # Slot names mirror imageSlots in js/studio-content.mjs (tests/image_edits.mjs checks they match).
-_IMG_PAGES = ('portfolio', 'music', 'shorts', 'bts', 'gallery', 'equipment', 'services', 'studio',
+_IMG_PAGES = ('portfolio', 'music', 'shorts', 'bts', 'ai-videos', 'drone', 'gallery', 'equipment', 'services', 'studio',
               'booking', 'contact', 'reviews')
 IMAGE_SLOTS = {'headerEmblem': False, 'homeHero': False, 'aboutCard': False, 'aboutHero': True}
 IMAGE_SLOTS.update({'head-' + k: True for k in _IMG_PAGES})

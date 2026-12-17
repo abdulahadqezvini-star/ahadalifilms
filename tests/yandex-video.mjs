@@ -5,7 +5,7 @@ const data=JSON.parse(readFileSync(new URL('../data/content.json',import.meta.ur
 const source=JSON.stringify(data);
 const text=()=>({az:'',ru:''});
 const rows=[];
-for (const section of ['portfolio','music','shorts','bts']) {
+for (const section of ['portfolio','music','shorts','bts','ai-videos','drone']) {
   for (const ratio of ['auto','16:9','9:16','1:1','3:4','4:5']) {
     const id='sample-mp4-'+rows.length;
     rows.push({id,section,ratio,platform:'mp4',url:'https://disk.yandex.ru/i/'+id,
@@ -25,4 +25,4 @@ for(const override of [{section:'love-story'},{ratio:'3/4'},{ratio:'2:3'},{ratio
   assert.throws(()=>validateContent({...data,projects:data.projects.concat({...item,...override})}));
 assert(isDiskVideo('https://disk.yandex.com/d/abcdef'));
 assert(!isDiskVideo('https://disk.yandex.ru.invalid/d/abcdef'));
-console.log('PASS 24 MP4/Yandex section and format combinations (Orijinal, 16:9, 9:16, 1:1, 3:4, 4:5), YouTube 3:4, no Orijinal for social links, blank titles, optional text, invalid inputs');
+console.log('PASS 36 MP4/Yandex section and format combinations (Orijinal, 16:9, 9:16, 1:1, 3:4, 4:5), YouTube 3:4, no Orijinal for social links, blank titles, optional text, invalid inputs');

@@ -58,27 +58,34 @@ export async function folder18(req){
     const data=await upstream.json(), page=data?._embedded;
     if(data?.type!=='dir')return fail(422,'Tək fayl əvəzinə qovluğun açıq linkini seçin.');
     if(!Array.isArray(page?.items)||page.items.length>limit || (page.offset!==undefined && page.offset!==offset))return fail(502,'Yandex Disk siyahısı düzgün deyil.');
+    const end=offset+page.items.length;
+    // An incomplete page must not look like a successful end of the import.
+    if((page.total!==undefined && (!Number.isSafeInteger(page.total) || page.total<end ||
+          (!page.items.length && page.total>end))) ||
+       (page.limit!==undefined && (!Number.isSafeInteger(page.limit) || page.limit<1 || page.limit<page.items.length)))
+      return fail(502,'Yandex Disk siyahısı yarımçıqdır. Qovluğu yenidən oxuyun.');
     const items=[],seen=new Set();
     let folders=0;
     for(const file of page.items){
       if(file?.type==='dir'){folders++;continue}
       if(file?.type!=='file'||!validPath(file.path)||typeof file.name!=='string'||!file.name)continue;
+      // The UI explicitly skips subfolders. A result must belong to this level.
+      if(file.name.includes('/') || file.path!==(ref.path || '')+'/'+file.name)continue;
       if(video){
-        if(!videoFile(file.path,file.mime_type) || file.name!==file.path.split('/').at(-1) ||
-           (ref.path && !file.path.startsWith(ref.path+'/')))continue;
+        if(!videoFile(file.path,file.mime_type))continue;
         const url=ref.key+'?path='+encoded(file.path);
         if(url.length>=2000||seen.has(url))continue;
         seen.add(url);
         items.push({url,title:file.name});
         continue;
       }
+      if(videoFile(file.path))continue;
       if(file.mime_type?!/^image\/(jpeg|png|webp|gif|avif)$/i.test(file.mime_type):!/[.](jpe?g|png|webp|gif|avif)$/i.test(file.name))continue;
       const image=ref.key+'?path='+encoded(file.path);
       if(image.length>4096||seen.has(image))continue;
       seen.add(image);
       items.push({image,title:file.name});
     }
-    const end=offset+page.items.length;
     const more=Number.isInteger(page.total)?page.total>end:page.items.length===(page.limit||limit);
     return Response.json({items,next:more&&end>offset?end:null,folders,skipped:page.items.length-items.length-folders},{headers});
   }catch(error){

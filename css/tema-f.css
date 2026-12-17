@@ -49,8 +49,9 @@ html.tf-p-shorts .tf-flare i,html.tf-p-gallery .tf-flare i:nth-child(2){display:
 html.tf-p-music{--tf-gx:50%;--tf-gy:6%}
 html.tf-p-music .tf-glow{animation-duration:3.4s}
 html.tf-p-equipment .tf-flare{--tf-fy:52%}
-html.tf-p-bts .tf-scene{opacity:.4}
-html.tf-p-bts .tf-vig{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 30%,rgba(0,0,0,.85) 100%)}
+#portfolio-sections{scroll-margin-top:100px}
+html.tf-p-drone .tf-scene,html.tf-p-ai-videos .tf-scene,html.tf-p-bts .tf-scene{opacity:.4}
+html.tf-p-drone .tf-vig,html.tf-p-ai-videos .tf-vig,html.tf-p-bts .tf-vig{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 30%,rgba(0,0,0,.85) 100%)}
 html.tf-p-studio .tf-zebra,html.tf-p-portfolio .tf-zebra,html.tf-p-equipment .tf-zebra{display:block}
 html:not(.tf-p-studio):not(.tf-p-portfolio):not(.tf-p-equipment) .tf-zebra{display:none}
 

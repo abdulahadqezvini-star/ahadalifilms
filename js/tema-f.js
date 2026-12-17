@@ -9,12 +9,13 @@
   /* bölmə */
   var raw=(doc.body.getAttribute('data-page')||'home');
   var page=raw.split('/')[0];
+  if(page==='work')page='portfolio';
   var calm={services:1,booking:1,contact:1,about:1,home:1,reviews:1,search:1,privacy:1};
-  var mode=page==='project'?'portfolio':page;
+  var mode=page==='project'?'portfolio':(page==='ai-videos'||page==='drone')?'bts':page;
   if(!/^(portfolio|music|shorts|gallery|bts|studio|equipment)$/.test(mode))mode='calm';
   root.classList.add('tf-p-'+(page==='project'?'project':page));
   var imgs={portfolio:'backgrounds/portfolio',music:'backgrounds/music',shorts:'backgrounds/shorts',gallery:'backgrounds/gallery',equipment:'backgrounds/equipment',studio:'backgrounds/studio',services:'backgrounds/services',
-    bts:'scenes/bts',booking:'scenes/booking',contact:'scenes/contact',home:'scenes/bts',about:'scenes/bts',reviews:'scenes/reviews',project:'backgrounds/portfolio'};
+    bts:'scenes/bts','ai-videos':'ai-videos',drone:'drone',booking:'scenes/booking',contact:'scenes/contact',home:'scenes/bts',about:'scenes/bts',reviews:'scenes/reviews',project:'backgrounds/portfolio'};
   var key=imgs[page]||'scenes/portfolio';
   if(small&&/^backgrounds/.test(key))key+='-mobile';
 
