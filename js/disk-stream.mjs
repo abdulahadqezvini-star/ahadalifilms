@@ -65,8 +65,9 @@ export async function streamOriginal(video,src,signal,position,play){
   }
  }
  const open=new Promise((resolve,reject)=>{
-  source.addEventListener('sourceopen',resolve,{once:true});
-  signal.addEventListener('abort',reject,{once:true});
+  const timer=setTimeout(()=>reject(Error('MediaSource unavailable')),12000);
+  source.addEventListener('sourceopen',()=>{clearTimeout(timer);resolve();},{once:true});
+  signal.addEventListener('abort',()=>{clearTimeout(timer);reject(signal.reason);},{once:true});
  });
  video.disableRemotePlayback=true;
  video.removeAttribute('crossorigin');

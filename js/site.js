@@ -148,6 +148,91 @@ const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.ya
 // Keep an ordinary user-initiated play as the first attempt. On failure
 // use a fresh final storage URL, without redirects on the media requests.
 let releaseDisk=null;
+// The HD and UHD playlists have the same keyframe timeline and audio.
+function playAdaptive(video){
+ const root='/.netlify/functions/adaptive?quality=';
+ const hd='/.netlify/functions/yandex?url='+encodeURIComponent('https://disk.yandex.ru/i/pl6DOmhxMcy8FA');
+ const quality=document.createElement('select');
+ quality.setAttribute('aria-label',L('Video keyfiyyəti','Качество видео','Video quality'));
+ quality.className='player-quality';
+ for(const [key,name] of [['auto',L('Avtomatik','Авто','Auto')],['hd','1080p'],['uhd','4K']]){
+  quality.add(new Option(name,key));
+ }
+ options.prepend(quality);
+ let engine=null,done=false,autoReady=false,timer,token=0;
+ function cleanup(){
+  done=true;
+  clearTimeout(timer);
+  quality.remove();
+  video.removeEventListener('error',fallback);
+  engine?.destroy();
+ }
+ releaseDisk=cleanup;
+ function tryPlay(){
+  video.play().catch(()=>{}); // Native controls remain if the browser requires another tap.
+ }
+ function fallback(){
+  if(done)return;
+  const resume=video.currentTime;
+  cleanup();
+  video.removeAttribute('crossorigin');
+  if(resume>0)video.addEventListener('loadedmetadata',()=>{video.currentTime=resume;},{once:true});
+  video.src=hd;
+  playDisk(video,hd);
+ }
+ function native(){
+  const resume=video.currentTime;
+  const paused=video.paused&&resume>0;
+  const seq=++token;
+  video.src=root+quality.value;
+  if(resume>0)video.addEventListener('loadedmetadata',()=>{
+   if(!done&&seq===token)video.currentTime=resume;
+  },{once:true});
+  if(!paused)tryPlay();
+ }
+ video.addEventListener('error',fallback);
+ quality.onchange=()=>{
+  showOptions(false);
+  if(engine){
+   engine.autoLevelCapping=quality.value==='auto'&&!autoReady?0:-1;
+   engine.nextLevel={auto:-1,hd:0,uhd:1}[quality.value];
+  }else native();
+ };
+ // iOS can start HLS synchronously in the original user gesture.
+ if(video.canPlayType('application/vnd.apple.mpegurl')&&!window.MediaSource){
+  native();return;
+ }
+ function attach(){
+  if(done)return;
+  const Hls=window.Hls;
+  if(!Hls?.isSupported()){
+   if(video.canPlayType('application/vnd.apple.mpegurl'))native();
+   else fallback();
+   return;
+  }
+  engine=new Hls({enableWorker:false,startLevel:0,capLevelToPlayerSize:false,
+   maxBufferLength:10,maxMaxBufferLength:16,backBufferLength:5,maxBufferSize:32000000,
+   abrEwmaDefaultEstimate:8000000,abrBandWidthUpFactor:.72,abrBandWidthFactor:.88});
+  engine.autoLevelCapping=0;
+  engine.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)fallback();});
+  engine.on(Hls.Events.MANIFEST_PARSED,()=>{if(!done)tryPlay();});
+  engine.on(Hls.Events.FRAG_BUFFERED,(_,event)=>{
+   if(done||autoReady||event.frag.type!=='main'||event.frag.end<4)return;
+   autoReady=true;
+   if(quality.value==='auto'&&!navigator.connection?.saveData)engine.autoLevelCapping=-1;
+  });
+  engine.loadSource(root+'auto');
+  engine.attachMedia(video);
+ }
+ if(window.Hls){attach();return;}
+ const script=document.createElement('script');
+ script.src=asset('js/hls/hls.light.min.js');
+ script.onload=()=>{clearTimeout(timer);attach();};
+ script.onerror=fallback;
+ timer=setTimeout(fallback,12000);
+ document.head.append(script);
+}
+
 function playDisk(video,endpoint){
  const abort=new AbortController();
  const hint=el('modalHint');
@@ -174,7 +259,7 @@ function playDisk(video,endpoint){
    if(!controller.signal.aborted)failed();
   }
  }
- const active=()=>!abort.signal.aborted&&video.isConnected;
+ const active=()=>!abort.signal.aborted&&video.isConnected&&player.getAttribute('aria-hidden')==='false';
  function stopTimer(){clearTimeout(timer);}
  function failed(){
   if(!active())return;
@@ -266,6 +351,30 @@ function playDisk(video,endpoint){
  releaseDisk=()=>{stopTimer();stopStream();abort.abort();retry.remove();};
  start();
 }
+// iOS can keep a native media layer alive after the user taps close.
+// Retain at most one paused inline player until a different item is requested.
+let parked=null;
+function resumeParked(button){
+ if(!parked)return false;
+ const previous=parked;
+ parked=null;
+ player.inert=false;
+ player.classList.remove('parked');
+ if(previous.button!==button||previous.video.error){
+  releaseDisk?.();
+  releaseDisk=null;
+  previous.video.remove();
+  return false;
+ }
+ lastTrigger=button;
+ playerScroll={x:window.scrollX,y:window.scrollY};
+ player.setAttribute('aria-hidden','false');
+ setBackgroundInert(true);
+ document.body.style.overflow='hidden';
+ if(!matchMedia('(pointer:coarse)').matches)el('closeModal').focus({preventScroll:true});
+ previous.video.play().catch(()=>{});
+ return true;
+}
 function closeModal(restoreFocus=true){
  if(player.getAttribute('aria-hidden')==='true')return;
  const oldMedia=el('modalMedia').firstElementChild;
@@ -274,7 +383,22 @@ function closeModal(restoreFocus=true){
  playerScroll=null;
  lastTrigger=null;
  modalFull=false;
+ const keep=video && player.classList.contains('clean-vertical') &&
+   (navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches) &&
+   oldMedia.readyState>=2 && !oldMedia.error && !oldMedia.src.startsWith('blob:') &&
+   !document.fullscreenElement;
  if(video)oldMedia.pause();
+ if(keep){
+  parked={video:oldMedia,button:origin};
+  player.classList.add('parked');
+  player.inert=true;
+  player.setAttribute('aria-hidden','true');
+  showOptions(false);
+  document.body.style.overflow='';
+  setBackgroundInert(false);
+  if(restoreFocus&&origin?.isConnected)origin.focus({preventScroll:true});
+  return;
+ }
  player.setAttribute('aria-hidden','true');
  if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>{});
  releaseDisk?.();
@@ -354,10 +478,12 @@ function probeAutoRatio(button){
 }
 function openModal(button){
  stopTikTok();if(el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
+ if(resumeParked(button))return;
  const {platform,id,title,url,ratio,local,cover}=button.dataset;
  const isDisk=diskLink.test(url||'');
  const resolved=isDisk?'/.netlify/functions/yandex?url='+encodeURIComponent(url):url;
  const mediaRatio=['auto','16:9','9:16','4:5','3:4','1:1'].includes(ratio)?ratio:'16:9';
+ const adaptive=id==='peyman-toy-klipi'&&url==='https://disk.yandex.ru/i/ebROm-TkJ_dikg'&&!local;
  const direct=platform==='mp4'||!!local;
  const cleanVertical=mediaRatio==='9:16'&&direct;
  const socialVertical=!direct&&mediaRatio==='9:16'&&(platform==='tiktok'||platform==='youtube');
@@ -371,7 +497,7 @@ function openModal(button){
  const media=el('modalMedia');media.className='modal-media '+(mediaRatio==='16:9'?'ratio-wide':'ratio-short');media.style.setProperty('--media-aspect',mediaRatio==='auto'?(button.dataset.aspect||'16/9'):mediaRatio.replace(':','/'));media.replaceChildren();
  let frame;
  if(direct){
-  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;frame.src=local||resolved;frame.setAttribute('aria-label',title);
+  frame=document.createElement('video');frame.controls=true;frame.playsInline=true;frame.preload='metadata';if(cover)frame.poster=cover;if(!adaptive)frame.src=local||resolved;frame.setAttribute('aria-label',title);
  }else if(platform==='image'||platform==='instagram'){
   frame=document.createElement('img');frame.src=platform==='image'?resolved:(cover||url);frame.alt=title;
   if(platform==='instagram')el('modalHint').textContent=L('Instagram bu paylaşımın saytda oynadılmasını məhdudlaşdırır. Orijinal paylaşımı açın.','Instagram ограничивает воспроизведение этой публикации на сайте. Откройте оригинал.','Instagram limits playback of this post on other sites. Please open the original.');
@@ -386,7 +512,10 @@ function openModal(button){
    window.addEventListener('message',ready);
   }
  }
- const compact=cleanVertical||socialVertical||(direct&&mediaRatio==='auto');
+ if(frame.tagName==='VIDEO')frame.addEventListener('play',()=>{
+  if(parked?.video===frame)frame.pause();
+ });
+ const compact=adaptive||cleanVertical||socialVertical||(direct&&mediaRatio==='auto');
  player.classList.toggle('compact-player',compact);
  showOptions(false);
  if(compact)playerScroll={x:window.scrollX,y:window.scrollY};
@@ -406,7 +535,8 @@ function openModal(button){
   if(mediaRatio==='auto')frame.addEventListener('loadedmetadata',()=>{
    if(frame.isConnected&&frame.videoWidth&&frame.videoHeight){media.style.setProperty('--media-aspect',frame.videoWidth+'/'+frame.videoHeight);setCardAspect(button,frame.videoWidth,frame.videoHeight);}
   },{once:true});
-  if(diskSource)playDisk(frame,local||resolved);
+  if(adaptive)playAdaptive(frame);
+  else if(diskSource)playDisk(frame,local||resolved);
   else frame.play().catch(()=>{});
  }
  if(compact && !navigator.maxTouchPoints && !matchMedia('(pointer: coarse), (max-width: 900px)').matches && document.fullscreenEnabled&&el('videoModal').requestFullscreen){
