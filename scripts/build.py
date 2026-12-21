@@ -10,6 +10,16 @@ from site_features import (normalize_content, public_project, text_mode_attr, is
                            clean_image_edits, image_edit_style, image_edit_height)
 from i18n_en import en_text, MISSING as MISSING_EN
 R=Path(__file__).resolve().parents[1]
+import datetime
+def _last_change():
+ # lastmod = date of the last real content/template change (git), not the build day.
+ import subprocess
+ try:
+  out=subprocess.run(['git','log','-1','--format=%cs','--','data','templates','scripts','js'],cwd=R,capture_output=True,text=True,timeout=20).stdout.strip()
+  if re.fullmatch(r'\d{4}-\d{2}-\d{2}',out):return out
+ except Exception:pass
+ return datetime.date.today().isoformat()
+BUILD_DATE=_last_change()
 # BUILD_OUT / CONTENT_JSON are only for tests that build sample content into a temporary folder.
 OUT=Path(os.getenv('BUILD_OUT') or R/'dist')
 CONTENT=Path(os.getenv('CONTENT_JSON') or R/'data/content.json')
@@ -111,7 +121,7 @@ copy_defaults={
  'menu':{**{key:labels[key] for key in ('home','portfolio','music','shorts','gallery','services','equipment','studio','bts','about','booking','contact','reviews','search','privacy')},
          'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'booking':('Sifariş et','Заказать')},
  'titles':{**{key:labels[key] for key in ('portfolio','music','shorts','services','studio','bts','about','booking','contact','reviews','search','privacy')},
-           'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'home':('Videoqraf Ahad Aliyev','Видеограф Ахад Алиев'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'equipment':gear_titles},
+           'portfolio':('Video çəkilişlərimiz','Наши видеосъёмки'),'home':('Ahad Aliyev (Əhəd Əliyev) — videoqraf, Masallı','Ахад Алиев (Ahad Aliyev) — видеограф, Масаллы'),'gallery':('Foto çəkilişlərimiz','Наши фотосъёмки'),'equipment':gear_titles},
  'sections':{**{key:(template_text['az'][key],template_text['ru'][key]) for key in template_text['az'] if key in template_text['ru']},
              'busyDates':('Məşğul tarixlər','Занятые даты'),'faq':('FAQ','Частые вопросы'),'comparison':('Before / After','Before / After'),
              'gearKits':('Çəkilişə görə avadanlıq','Оборудование по задачам'),'reviewForm':('Rəy yaz','Оставить отзыв'),
@@ -126,8 +136,8 @@ def copy_text(scope,key,l):return override(scope,key,l) or pick(l,copy_defaults[
 def title_of(l,key):return copy_text('titles',key,l)
 section_descriptions={
  'gallery':('AHADALIFILMS toy, nişan və xına foto qalereyası.','Фотографии свадеб, помолвок и вечеров хны от AHADALIFILMS.'),
- 'home':('Toy və tədbir çəkilişi, musiqi klipləri, reklam, dron və post-production. Masallı, Bakı və Azərbaycan.',
-         'Съёмка свадеб и мероприятий, музыкальные клипы, реклама, аэросъёмка и постпродакшн. Масаллы, Баку и Азербайджан.'),
+ 'home':('Ahad Aliyev (Əhəd Əliyev) — videoqraf: toy, nişan, xına çəkilişi, musiqi klipləri, reklam və dron. Masallı, Bakı və Azərbaycan.',
+         'Ахад Алиев (Ahad Aliyev) — видеограф: свадьбы, помолвки, музыкальные клипы, реклама и аэросъёмка. Масаллы, Баку и Азербайджан.'),
  'portfolio':('AHADALIFILMS-in toy, tədbir, reklam və yaradıcı video layihələri.','Свадьбы, мероприятия, реклама и творческие видеопроекты AHADALIFILMS.'),
  'music':('AHADALIFILMS-in çəkdiyi və montaj etdiyi musiqi klipləri.','Музыкальные клипы, снятые и смонтированные AHADALIFILMS.'),
  'shorts':('TikTok və Instagram üçün hazırlanmış qısa video və paylaşımlar.','Короткие видео и публикации для TikTok и Instagram.'),
@@ -385,6 +395,26 @@ def scenic(name,content):
  style=f' style="--scene:{h(css_url(path(picture)))}"' if picture and not is_disk(picture) else ''
  return (f'<div class="scenic scenic-{name}"{style}><div aria-hidden="true" class="scenic-art"></div>'
          f'<div class="scenic-content">{content}</div></div>')
+SAME_AS=[u for u in (S.get('youtube'),S.get('tiktok'),S.get('instagram')) if u]
+def add_ld(soup,obj):
+ # Extra structured data; each block is added to the CSP hash list like the template's own one.
+ node=soup.new_tag('script',type='application/ld+json')
+ node.string=json.dumps(obj,ensure_ascii=False).replace('<','\\u003c')
+ hashes.add(base64.b64encode(hashlib.sha256(node.string.encode()).digest()).decode())
+ soup.head.append(node)
+def person_ld(l):
+ return {'@context':'https://schema.org','@type':'Person','@id':BASE+'/#ahad','name':'Ahad Aliyev',
+  'alternateName':['Əhəd Əliyev','Ehed Eliyev','Ahad Aliyev','Ахад Алиев','Эхад Алиев','AHADALIFILMS','Ahadalifilms'],
+  'jobTitle':{'az':'Videoqraf və klip rejissoru','ru':'Видеограф и режиссёр клипов','en':'Videographer and music video director'}[l],
+  'description':{'az':'Ahad Aliyev (Əhəd Əliyev) — Masallıda toy, nişan, xına, reklam və musiqi klipləri çəkən videoqraf.',
+                 'ru':'Ахад Алиев (Ahad Aliyev) — видеограф из Масаллы: свадьбы, помолвки, реклама и музыкальные клипы.',
+                 'en':'Ahad Aliyev (Əhəd Əliyev) is a videographer in Masalli, Azerbaijan: weddings, engagements, commercials and music videos.'}[l],
+  'url':BASE+'/','image':BASE+'/'+S['portrait'].lstrip('/'),'worksFor':{'@type':'Organization','name':'AHADALIFILMS','url':BASE+'/'},
+  'homeLocation':{'@type':'Place','address':{'@type':'PostalAddress','addressLocality':'Masallı','addressCountry':'AZ'}},
+  'knowsAbout':['toy videoqrafı','wedding videography','music video','dron çəkilişi','post-production'],'sameAs':SAME_AS}
+def website_ld():
+ return {'@context':'https://schema.org','@type':'WebSite','@id':BASE+'/#website','url':BASE+'/','name':'AHADALIFILMS',
+  'alternateName':['Ahad Aliyev','Əhəd Əliyev','Ahadalifilms'],'inLanguage':['az','ru','en'],'publisher':{'@id':BASE+'/#ahad'}}
 def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  soup=copy(shells[l])
  soup.html['data-base']=PREFIX
@@ -449,15 +479,15 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
    if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13')
  for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф');img_edit(img,'aboutCard')
  for img in soup.select('img.hero-portrait'):img_edit(img,'homeHero')
+ for img in soup.select('.hero img.hero-portrait'):img['alt']={'az':'Ahad Aliyev (Əhəd Əliyev) — videoqraf portreti','ru':'Ахад Алиев (Ahad Aliyev) — портрет видеографа','en':'Ahad Aliyev — videographer portrait'}[l]
  if l in ('ru','en'):
   for img in soup.select('.footer-brand img'):img['alt']='Официальный логотип AHADALIFILMS' if l=='ru' else 'AHADALIFILMS official logo'
-  for img in soup.select('.hero img'):img['alt']='Свадебная видеосъёмка' if l=='ru' else 'Wedding videography'
   for img in soup.select('.about-story-video img'):img['alt']='История видеографа — видео с AI' if l=='ru' else 'A videographer\'s story — AI-made video'
- foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a><a href="{PREFIX}admin/">Studio Admin</a>','html.parser'))
+ foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a>','html.parser'))
  title=(title or (title_of(l,key) if key in copy_defaults['titles'] else label(l,key) if key in labels else key))+' | AHADALIFILMS'
  desc=desc or (pick(l,section_descriptions[key]) if key in section_descriptions else title)
  canon=BASE+'/'+loc(l,key)
- indexable=index and not PREVIEW and key not in ('search','reviews') and (parent or key) not in hidden
+ indexable=index and not PREVIEW and key not in ('search','reviews') and not key.startswith('gear/') and (parent or key) not in hidden
  if backgrounds.get(key) and not is_disk(backgrounds[key]):image=backgrounds[key]
  og_image=image if image and image.startswith('https://') else BASE+'/'+(image or 'assets/ahadalifilms-original-logo.webp').lstrip('/')
  soup.title.string=title
@@ -484,6 +514,8 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   if S.get('phone'):obj['telephone']=phone
   if l=='en':obj['inLanguage']='en'
   js.string=json.dumps(obj,ensure_ascii=False).replace('<','\\u003c');hashes.add(base64.b64encode(hashlib.sha256(js.string.encode()).digest()).decode())
+ if key=='home':add_ld(soup,person_ld(l));add_ld(soup,website_ld())
+ elif key=='about':add_ld(soup,person_ld(l))
  soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/v13.css"><link rel="stylesheet" href="{PREFIX}css/refresh.css"><link rel="stylesheet" href="{PREFIX}css/hero-portrait.css?v=1"><link rel="stylesheet" href="{PREFIX}css/features.css"><link rel="stylesheet" href="{PREFIX}css/tema-f.css?v=1">{(f'<link rel="stylesheet" href="{PREFIX}css/image-edits.css?v=1">' if IMAGE_EDITS else '')}{(f'<script defer src="{PREFIX}js/i18n-en.js"></script>' if l=='en' else '')}<script defer src="{PREFIX}js/v13.js"></script><script defer src="{PREFIX}js/refresh.js"></script><script defer src="{PREFIX}js/engagement.js"></script><script defer src="{PREFIX}js/tema-f.js?v=1"></script>','html.parser'))
  # Studio Admin theme: accent/background colours and entrance motion.
  if THEME:soup.html['style']=THEME
@@ -505,7 +537,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  if NETLIFY:soup.html['data-studio-netlify']='true'
  if S.get('analyticsId') and re.fullmatch(r'G-[A-Z0-9]+',S['analyticsId']):soup.html['data-analytics']=S['analyticsId']
  out=OUT/loc(l,key);out.mkdir(parents=True,exist_ok=True);(out/'index.html').write_text(str(soup),encoding='utf-8')
- if indexable:urls.append(canon)
+ if indexable:urls.append((l,key,canon))
 THEME=theme_style(S)
 MOTION=motion(S)
 NETLIFY=bool((parsed.hostname or '').endswith('.netlify.app') or os.getenv('NETLIFY')=='true' or os.getenv('STUDIO_LOCAL_PREVIEW')=='1')
@@ -522,6 +554,8 @@ for shell in shells.values():
  for code in ('az','ru','en'):
   if not shell.select_one(f'link[hreflang="{code}"]'):
    shell.select_one('link[hreflang="x-default"]').insert_before(shell.new_tag('link',rel='alternate',hreflang=code,href='#'))
+ modal_link=shell.select_one('#modalExternal')
+ if modal_link and modal_link.get('href')=='#':del modal_link['href']
  local_fonts=shell.new_tag('link',rel='stylesheet',href=PREFIX+'css/fonts.css')
  shell.select_one('link[href*="css/style.css"]').insert_before(local_fonts)
 for l in LANGS:
@@ -541,7 +575,7 @@ for l in LANGS:
  elif btn:
   hero.select_one('.hero-visual').decompose()
  quick=''.join(visual_link(l,k) for k in ['portfolio','music','shorts','gallery','bts','equipment','studio','services','about','booking','contact'] if k not in hidden)
- render(l,'home',str(hero)+wrap('<div class="services-grid">'+quick+'</div>'),title=title_of(l,'home'))
+ render(l,'home',str(hero)+wrap('<h2 class="visually-hidden">'+{'az':'Ahad Aliyevin işləri və xidmətləri','ru':'Работы и услуги Ахада Алиева','en':'Work and services by Ahad Aliyev'}[l]+'</h2><div class="services-grid">'+quick+'</div>'),title=title_of(l,'home'))
  for k in VIDEO_SECTIONS:
   # Own-section items plus videos that are ALSO listed here (alsoIn), in content order, once each.
   items=[x for x in p if x['section']==k or (k not in hidden and k in (x.get('alsoIn') or []))]; filters=''
@@ -628,7 +662,12 @@ for entry in search:
   if isinstance(entry.get(field),dict):entry[field]={**entry[field],'en':t(entry[field],'en')}
 (OUT/'data/search.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
 (OUT/'data/site-labels.json').write_text(json.dumps({scope:{key:dict(zip(('az','ru','en'),(*pair,pick('en',pair)))) for key,pair in group.items()} for scope,group in copy_defaults.items()},ensure_ascii=False),encoding='utf-8')
-(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+h(u)+'</loc></url>' for u in urls)+'</urlset>',encoding='utf-8')
+def sitemap_entry(l,key,canon):
+ langs={x for x,k,_ in urls if k==key}
+ alt=''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{h(BASE+"/"+loc(x,key))}"/>' for x in LANGS if x in langs)
+ if 'az' in langs:alt+=f'<xhtml:link rel="alternate" hreflang="x-default" href="{h(BASE+"/"+loc("az",key))}"/>'
+ return f'<url><loc>{h(canon)}</loc><lastmod>{BUILD_DATE}</lastmod>{alt if len(langs)>1 else ""}</url>'
+(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+''.join(sitemap_entry(*x) for x in urls)+'</urlset>',encoding='utf-8')
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n'+('' if PREVIEW else f'Sitemap: {BASE}/sitemap.xml\n'),encoding='utf-8')
 # Search Console ownership file(s): everything in static/ is copied to the site root unchanged.
 for _f in (R/'static').glob('*') if (R/'static').is_dir() else []:
