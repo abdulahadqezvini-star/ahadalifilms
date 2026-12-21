@@ -415,6 +415,15 @@ def person_ld(l):
 def website_ld():
  return {'@context':'https://schema.org','@type':'WebSite','@id':BASE+'/#website','url':BASE+'/','name':'AHADALIFILMS',
   'alternateName':['Ahad Aliyev','Əhəd Əliyev','Ahadalifilms'],'inLanguage':['az','ru','en'],'publisher':{'@id':BASE+'/#ahad'}}
+def youtube_embed(x,l):
+ # Real player on the project page (Google can see the video). The cover button below is hidden then.
+ if x['platform']!='youtube' or not re.fullmatch(r'[\w-]{11}',x['id']):return ''
+ title=h(t(x['title'],l))
+ return (f'<style>.project-embed{{position:relative;aspect-ratio:16/9;margin:0 0 1rem;border-radius:12px;overflow:hidden;background:#000}}'
+         f'.project-embed iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}'
+         f'.project-embed+.video-card .video-cover{{display:none}}</style>'
+         f'<div class="project-embed"><iframe src="https://www.youtube-nocookie.com/embed/{x["id"]}" title="{title}" loading="lazy" '
+         f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
 def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  soup=copy(shells[l])
  soup.html['data-base']=PREFIX
@@ -594,7 +603,7 @@ for l in LANGS:
   others=[y for y in p if y['section']==x['section'] and y['id']!=x['id']][:2]
   related=(f'<section class="related-projects"><h2>{tr(l,"Digər layihələr","Другие проекты")}</h2><ul>'
            +''.join(f'<li><a href="{link(l,"project/"+y["id"])}">{h(t(y["title"],l))}</a></li>' for y in others)+'</ul></section>') if others else ''
-  render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
+  render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(youtube_embed(x,l)+projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
  gear_title=pick(l,gear_titles)
  gear_intro=tr(l,'Kamera və obyektivlərdən işıq və səsə qədər çəkilişdə istifadə etdiyim avadanlıqlar.',
                'Мой комплект для съёмок: камеры, объективы, свет, звук и стабилизация.')
