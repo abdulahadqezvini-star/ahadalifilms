@@ -11,6 +11,16 @@ from site_features import (normalize_content, public_project, text_mode_attr, is
 from selection import selection_title, selection_page, similar, focus_style, plan_terms, wedding
 from i18n_en import en_text, MISSING as MISSING_EN
 R=Path(__file__).resolve().parents[1]
+import datetime
+def _last_change():
+ # lastmod = date of the last real content/code change (git), not the build day.
+ import subprocess
+ try:
+  out=subprocess.run(['git','log','-1','--format=%cs','--','data','templates','scripts','js'],cwd=R,capture_output=True,text=True,timeout=20).stdout.strip()
+  if re.fullmatch(r'\d{4}-\d{2}-\d{2}',out):return out
+ except Exception:pass
+ return datetime.date.today().isoformat()
+BUILD_DATE=_last_change()
 # BUILD_OUT / CONTENT_JSON are only for tests that build sample content into a temporary folder.
 OUT=Path(os.getenv('BUILD_OUT') or R/'dist')
 CONTENT=Path(os.getenv('CONTENT_JSON') or R/'data/content.json')
@@ -403,6 +413,15 @@ def scenic(name,content):
  style=f' style="--scene:{h(css_url(path(picture)))}"' if picture and not is_disk(picture) else ''
  return (f'<div class="scenic scenic-{name}"{style}><div aria-hidden="true" class="scenic-art"></div>'
          f'<div class="scenic-content">{content}</div></div>')
+def youtube_embed(x,l):
+ # Real player on the project page (Google can see the video). The cover button below is hidden then.
+ if x['platform']!='youtube' or not re.fullmatch(r'[\w-]{11}',x['id']):return ''
+ title=h(t(x['title'],l))
+ return (f'<style>.project-embed{{position:relative;aspect-ratio:16/9;margin:0 0 1rem;border-radius:12px;overflow:hidden;background:#000}}'
+         f'.project-embed iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}'
+         f'.project-embed+.video-card .video-cover{{display:none}}</style>'
+         f'<div class="project-embed"><iframe src="https://www.youtube-nocookie.com/embed/{x["id"]}" title="{title}" loading="lazy" '
+         f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
 def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  soup=copy(shells[l])
  soup.html['data-base']=PREFIX
@@ -471,15 +490,15 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
    if clean.startswith(('assets/','css/','js/')):elem[attr]=path(clean).replace('?v=12','?v=13').replace('js/site.js?v=13','js/site.js?v=20')
  for img in soup.select('img.about-portrait'):img['src']=path(S['portrait'] or 'assets/ehad-aliyev-portrait.webp');img['width']='1025';img['height']='1534';img['alt']=tr(l,'Əhəd Əliyev — videograf','Ахад Алиев — видеограф');img_edit(img,'aboutCard')
  for img in soup.select('img.hero-portrait'):img_edit(img,'homeHero')
+ for img in soup.select('.hero img.hero-portrait'):img['alt']={'az':'Ahad Aliyev (Əhəd Əliyev) — videoqraf portreti','ru':'Ахад Алиев (Ahad Aliyev) — портрет видеографа','en':'Ahad Aliyev — videographer portrait'}[l]
  if l in ('ru','en'):
   for img in soup.select('.footer-brand img'):img['alt']='Официальный логотип AHADALIFILMS' if l=='ru' else 'AHADALIFILMS official logo'
-  for img in soup.select('.hero img'):img['alt']='Свадебная видеосъёмка' if l=='ru' else 'Wedding videography'
   for img in soup.select('.about-story-video img'):img['alt']='История видеографа — видео с AI' if l=='ru' else 'A videographer\'s story — AI-made video'
- foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a><a href="{PREFIX}admin/">Studio Admin</a>','html.parser'))
+ foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a>','html.parser'))
  title=(title or (title_of(l,key) if key in copy_defaults['titles'] else label(l,key) if key in labels else key))+' | AHADALIFILMS'
  desc=desc or (pick(l,section_descriptions[key]) if key in section_descriptions else title)
  canon=BASE+'/'+loc(l,key)
- indexable=index and not PREVIEW and key not in ('search','reviews') and (parent or key) not in hidden
+ indexable=index and not PREVIEW and key not in ('search','reviews') and not key.startswith('gear/') and (parent or key) not in hidden
  if key=='drone':image='assets/drone.webp'
  if backgrounds.get(key) and not is_disk(backgrounds[key]):image=backgrounds[key]
  og_image=image if image and image.startswith('https://') else BASE+'/'+(image or 'assets/ahadalifilms-original-logo.webp').lstrip('/')
@@ -531,8 +550,15 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   from seo import enhance
   project = next((item for item in visible('projects') if 'project/'+item['id']==key), None) if key.startswith('project/') else None
   enhance(soup,S,l,key,BASE,canon,project,hashes)
+  if key=='home':
+   from seo import _write
+   root=BASE.rstrip('/')+'/'
+   sa=[u for u in (S.get('seo') or {}).get('profiles',[]) if u.startswith('https://')]
+   role={'az':'Videoqraf və montajçı','ru':'Видеограф и монтажёр','en':'Videographer and editor'}[l]
+   _write(soup,{'@context':'https://schema.org','@type':'Person','@id':root+'#name-variants','name':'Əhəd Əliyev','alternateName':['Ahad Aliyev','Ehed Eliyev','Ахад Алиев','Эхад Алиев','AHADALIFILMS'],'url':root,'jobTitle':role,'address':{'@type':'PostalAddress','addressLocality':'Masallı','addressCountry':'AZ'},'sameAs':sa},hashes)
+   _write(soup,{'@context':'https://schema.org','@type':'WebSite','@id':root+'#website','url':root,'name':'AHADALIFILMS — Əhəd Əliyev','alternateName':['Ahad Aliyev','Ehed Eliyev','Ahadalifilms'],'inLanguage':['az','ru','en']},hashes)
  out=OUT/loc(l,key);out.mkdir(parents=True,exist_ok=True);(out/'index.html').write_text(str(soup),encoding='utf-8')
- if indexable:urls.append(canon)
+ if indexable:urls.append((l,key,canon))
 THEME=theme_style(S)
 MOTION=motion(S)
 NETLIFY=bool((parsed.hostname or '').endswith('.netlify.app') or os.getenv('NETLIFY')=='true' or os.getenv('STUDIO_LOCAL_PREVIEW')=='1')
@@ -549,6 +575,8 @@ for shell in shells.values():
  for code in ('az','ru','en'):
   if not shell.select_one(f'link[hreflang="{code}"]'):
    shell.select_one('link[hreflang="x-default"]').insert_before(shell.new_tag('link',rel='alternate',hreflang=code,href='#'))
+ modal_link=shell.select_one('#modalExternal')
+ if modal_link and modal_link.get('href')=='#':del modal_link['href']
  local_fonts=shell.new_tag('link',rel='stylesheet',href=PREFIX+'css/fonts.css')
  shell.select_one('link[href*="css/style.css"]').insert_before(local_fonts)
 for l in LANGS:
@@ -583,7 +611,7 @@ for l in LANGS:
   if eligible:work_cards+=f'<a class="text-link" href="{link(l,"selection")}">{h(selection_title[l])} ↗</a>'
   render(l,'work',heading(l,work_title)+wrap('<div class="services-grid">'+work_cards+'</div>'),title=work_title,desc=' · '.join(label(l,k) for k in portfolio_keys))
  quick=''.join(visual_link(l,k) for k in [*portfolio_keys,'equipment','studio','services','about','booking','contact'] if k not in hidden)
- render(l,'home',str(hero)+wrap('<div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'),title=title_of(l,'home'))
+ render(l,'home',str(hero)+wrap('<h2 class="visually-hidden">'+{'az':'Ahad Aliyevin işləri və xidmətləri','ru':'Работы и услуги Ахада Алиева','en':'Work and services by Ahad Aliyev'}[l]+'</h2><div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'),title=title_of(l,'home'))
  for k in VIDEO_SECTIONS:
   # Own-section items plus videos that are ALSO listed here (alsoIn), in content order, once each.
   items=[x for x in p if x['section']==k or (k not in hidden and k in (x.get('alsoIn') or []))]; filters=''
@@ -600,7 +628,7 @@ for l in LANGS:
            +f'<button class="btn btn-outline share-project">{tr(l,"Layihəni paylaş","Поделиться")}</button>'
            +f'<a class="text-link" href="{link(l,back)}">{h(label(l,back))}</a></div>')
   related=similar(l,x,eligible if portfolio_keys else [],link,t,project_cover,untitled)
-  render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
+  render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(youtube_embed(x,l)+projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
  gear_title=pick(l,gear_titles)
  gear_intro=tr(l,'Kamera və obyektivlərdən işıq və səsə qədər çəkilişdə istifadə etdiyim avadanlıqlar.',
                'Мой комплект для съёмок: камеры, объективы, свет, звук и стабилизация.')
@@ -691,7 +719,12 @@ for entry in search:
   if isinstance(entry.get(field),dict):entry[field]={**entry[field],'en':t(entry[field],'en')}
 (OUT/'data/search.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
 (OUT/'data/site-labels.json').write_text(json.dumps({scope:{key:dict(zip(('az','ru','en'),(*pair,pick('en',pair)))) for key,pair in group.items()} for scope,group in copy_defaults.items()},ensure_ascii=False),encoding='utf-8')
-(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+h(u)+'</loc></url>' for u in urls)+'</urlset>',encoding='utf-8')
+def sitemap_entry(l,key,canon):
+ langs={x for x,k,_ in urls if k==key}
+ alt=''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{h(BASE+"/"+loc(x,key))}"/>' for x in LANGS if x in langs)
+ if 'az' in langs:alt+=f'<xhtml:link rel="alternate" hreflang="x-default" href="{h(BASE+"/"+loc("az",key))}"/>'
+ return f'<url><loc>{h(canon)}</loc><lastmod>{BUILD_DATE}</lastmod>{alt if len(langs)>1 else ""}</url>'
+(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+''.join(sitemap_entry(*x) for x in urls)+'</urlset>',encoding='utf-8')
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n'+('' if PREVIEW else f'Sitemap: {BASE}/sitemap.xml\n'),encoding='utf-8')
 # Search Console ownership file(s): everything in static/ is copied to the site root unchanged.
 for _f in (R/'static').glob('*') if (R/'static').is_dir() else []:
