@@ -210,6 +210,23 @@ function onlyKeys(value, allowed) {
   return Object.keys(value).every((key) => allowed.includes(key));
 }
 
+// Studio Admin «Proqram»: video (Yandex Disk və ya birbaşa MP4), yükləmə linki, düymə yazısı, görünüş.
+// Standart izah videosu. scripts/software_page.py-dəki DEFAULT_VIDEO ilə eyni olmalıdır.
+export const SOFTWARE_VIDEO = 'https://disk.yandex.ru/i/83hyZDQtqzwSyg';
+export function validSoftware(value) {
+  if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel'])) return false;
+  for (const key of ['hidden', 'videoHidden', 'downloadHidden'])
+    if (value[key] !== undefined && typeof value[key] !== 'boolean') return false;
+  const { video = '', download = '', downloadLabel: label = {} } = value;
+  if (video !== '') {
+    const url = httpsUrl(video);
+    if (!url || !(isDiskVideo(video) || /\.(mp4|webm|m4v)$/i.test(url.pathname))) return false;
+  }
+  if (download !== '' && !httpsUrl(download)) return false;
+  return record(label) && onlyKeys(label, ['az', 'ru', 'en']) &&
+    Object.values(label).every(text => typeof text === 'string' && text.length <= 60);
+}
+
 function siteCopy(value) {
   return record(value) && onlyKeys(value, ['menu', 'titles', 'sections']) &&
     Object.values(value).every(group =>
@@ -308,15 +325,16 @@ export function validateContent(data) {
       'copy',
       'accentColor',
       'backgroundColor',
-      'entranceMotion','wfolio','adminNames','backgrounds','imageEdits','phone','whatsapp',
+      'entranceMotion','wfolio','adminNames','backgrounds','imageEdits','phone','whatsapp','software',
     ]) ||
     (s.seo !== undefined && !validSeo(s.seo)) ||
+    (s.software !== undefined && !validSoftware(s.software)) ||
     (s.reviewOptions !== undefined && (!record(s.reviewOptions) ||
       !onlyKeys(s.reviewOptions,['stars','avatar','service','reply','badge']) ||
       Object.values(s.reviewOptions).some(v=>typeof v!=='boolean'))) ||
     (s.wfolio !== undefined && s.wfolio !== '' && !httpsUrl(s.wfolio)) ||
     (s.adminNames !== undefined && (!record(s.adminNames) ||
-      !onlyKeys(s.adminNames, ['projects','siteCopy','design','stats','inbox','equipment','gallery','services','tools','reviews','comparisons','calendar','faq','settings','backgrounds','imageEdits','adminNames']) ||
+      !onlyKeys(s.adminNames, ['projects','siteCopy','design','stats','inbox','equipment','gallery','services','tools','reviews','comparisons','calendar','faq','settings','backgrounds','imageEdits','adminNames','software']) ||
       Object.values(s.adminNames).some(name=>typeof name !== 'string' || !name.trim() || name.length>48 || /[<>\r\n]/.test(name)))) ||
     (s.backgrounds !== undefined && (!record(s.backgrounds) ||
       !onlyKeys(s.backgrounds,[...hideablePages,'video','home','privacy'].flatMap(k=>[k,'wall-'+k])) ||

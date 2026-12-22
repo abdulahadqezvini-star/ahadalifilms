@@ -20,8 +20,10 @@ import {
   isImage,
   isPhotoSource,
   projectMediaId,
+  SOFTWARE_VIDEO,
   validateContent,
   validateUploads,
+  validSoftware,
   videoOnlySections,
 } from '../js/studio-content.mjs';
 import { fillYouTube } from '../js/youtube10.js';
@@ -55,6 +57,7 @@ const tabs = {
   calendar: 'Sifariş təqvimi',
   faq: 'FAQ',
   settings: 'Sayt / sosial linklər',
+  software: 'Proqram',
 };
 const musicLabel = {az:'Musiqi klipləri',ru:'Клипы'};
 // AHADALIFILMS contact defaults (settings tab and old drafts/backups).
@@ -468,7 +471,7 @@ function render() {
   });
   $('add').textContent = tab==='projects' ? '+ Video əlavə et' : '+ Əlavə et';
   $('add').classList.toggle('video-add',tab==='projects');
-  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images','seo'].includes(tab);
+  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images','seo','software'].includes(tab);
   const list = $('list');
   list.replaceChildren();
   if (tab === 'seo') {
@@ -535,6 +538,10 @@ function render() {
       try{validateContent(next);checkpoint();data=next;render();status('Şəkil yerləşdirməsi hazırdır. Yuxarıdakı saxlama düyməsi ilə yayımlayın.');if(publish)$('save').onclick()}
       catch(error){status(error.message)}
     }});
+  if (tab === 'software') {
+    renderSoftware(list);
+    return;
+  }
   if (tab === 'design') {
     renderDesign(list);
     return;
@@ -1489,6 +1496,64 @@ async function renderSiteCopy(list) {
   } catch (error) {
     container.replaceChildren(el('p', error.message));
   }
+}
+
+// «Proqram» səhifəsi: video, yükləmə düyməsi və görünüş (settings.software).
+function renderSoftware(list) {
+  const current = data.settings.software ?? {};
+  const form = el('form', undefined, 'site-copy-editor');
+  const editor = { dirty: false, dispose: [], loading: 0 };
+  editing = editor;
+  const add = (text, type, value) => {
+    const input = el('input');
+    input.type = type;
+    if (type === 'checkbox') input.checked = value;
+    else input.value = value;
+    form.append(labelInput(text, input));
+    return input;
+  };
+  const page = add('«Proqram» səhifəsi saytda görünsün', 'checkbox', !current.hidden);
+  const video = add('Video linki (Yandex Disk və ya birbaşa MP4). Boş saxlasanız, standart izah videosu qayıdır; videonu gizlətmək üçün «Video görünsün» işarəsini götürün', 'url', current.video || SOFTWARE_VIDEO);
+  const showVideo = add('Video görünsün', 'checkbox', !current.videoHidden);
+  const download = add('Yükləmə linki (məsələn, Yandex Disk). Boşdursa, düymə görünmür', 'url', current.download ?? '');
+  const showDownload = add('Yükləmə düyməsi görünsün', 'checkbox', !current.downloadHidden);
+  const labels = {};
+  const defaults = { az: 'Proqramı yüklə', ru: 'Скачать программу', en: 'Download the app' };
+  for (const [lang, text] of Object.entries(defaults)) {
+    labels[lang] = add('Düymənin yazısı · ' + lang.toUpperCase() + ' (boşdursa: ' + text + ')', 'text', current.downloadLabel?.[lang] ?? '');
+    labels[lang].maxLength = 60;
+  }
+  const apply = el('button', 'Dəyişiklikləri hazırla', 'gold');
+  apply.type = 'submit';
+  form.append(apply, btn('Ləğv et', render));
+  form.oninput = () => { editor.dirty = true; };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const software = {};
+    if (!page.checked) software.hidden = true;
+    if (video.value.trim() && video.value.trim() !== SOFTWARE_VIDEO) software.video = video.value.trim();
+    if (!showVideo.checked) software.videoHidden = true;
+    if (download.value.trim()) software.download = download.value.trim();
+    if (!showDownload.checked) software.downloadHidden = true;
+    const written = Object.entries(labels).map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v);
+    if (written.length) software.downloadLabel = Object.fromEntries(written);
+    const settings = { ...data.settings };
+    if (Object.keys(software).length) settings.software = software;
+    else delete settings.software;
+    if (!validSoftware(software))
+      return status('Linkləri yoxlayın: hər ikisi https:// ilə başlamalıdır; video üçün Yandex Disk-də tək faylın linki və ya .mp4 linki lazımdır.');
+    try {
+      const next = { ...data, settings };
+      validateContent(next);
+      checkpoint();
+      data = next;
+      render();
+      status('«Proqram» dəyişiklikləri hazırdır. Yayımlamaq üçün yuxarıdakı saxlama düyməsini basın.');
+    } catch (error) {
+      status(error.message);
+    }
+  };
+  list.append(el('p', 'WhatsApp düyməsi həmişə qalır və «Sayt / sosial linklər» bölməsindəki nömrəyə yazır.'), form);
 }
 
 function renderDesign(list) {

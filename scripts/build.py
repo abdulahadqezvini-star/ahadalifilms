@@ -10,6 +10,7 @@ from site_features import (normalize_content, public_project, text_mode_attr, is
                            clean_image_edits, image_edit_style, image_edit_height)
 from selection import selection_title, selection_page, similar, focus_style, plan_terms, wedding
 from i18n_en import en_text, MISSING as MISSING_EN
+import software_page
 R=Path(__file__).resolve().parents[1]
 import datetime
 def _last_change():
@@ -82,6 +83,11 @@ public['gallery']=[x for x in public.get('gallery',[]) if x.get('section','galle
 if any(p['id']==S['showreel'] and not p['published'] for p in D['projects']):
  public['settings']={**S,'showreel':''}
 public['settings']={k:v for k,v in public['settings'].items() if k not in ('adminNames','seo')}
+# Gizlədilmiş proqram linkləri açıq content.json-a düşmür.
+SOFTWARE=S.get('software') or {}
+if 'software' in public['settings']:
+ shown={} if SOFTWARE.get('hidden') else {k:v for k,v in SOFTWARE.items() if not (k=='video' and SOFTWARE.get('videoHidden')) and not (k in ('download','downloadLabel') and SOFTWARE.get('downloadHidden'))}
+ public['settings']={**public['settings'],'software':shown}
 (OUT/'data/content.json').write_text(json.dumps({**public, 'projects':[{k:v for k,v in p.items() if k!='adaptive'} for p in public['projects']]},ensure_ascii=False),encoding='utf-8')
 (OUT/'.nojekyll').touch()
 
@@ -421,6 +427,8 @@ def nav_html(l,key,parent=None):
  for k in NAV_LINKS:
   if k in hidden:continue
   out+=f'<a href="{link(l,k)}"'+(' aria-current="page"' if key==k else '')+f'>{h(label(l,k))}</a>'
+ # «Proqram» səhifəsi Studio Admin-dən gizlədilə bilər.
+ if not SOFTWARE.get('hidden'):out+=f'<a href="{link(l,"software")}"'+(' aria-current="page"' if key=='software' else '')+f'>{software_page.NAV[l]}</a>'
  out+=f'<a class="mobile-search" href="{link(l,"search")}"'+(' aria-current="page"' if key=='search' else '')+f'>{h(label(l,"search"))}</a>'
  return out
 def header_actions(l,key):
@@ -534,6 +542,9 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
    soup.head.append(tag)
   tag['content']=value
  soup.select_one('link[rel=canonical]')['href']=canon
+ if key=='software':
+  soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/proedit.css">','html.parser'))
+  soup.head.append(B(f'<script defer src="{PREFIX}js/proedit.js"></script>','html.parser'))
  for a in soup.select('link[hreflang]'):a['href']=BASE+'/'+loc(a['hreflang'] if a['hreflang'] in ('ru','en') else 'az',key)
  locale_meta=soup.find('meta',attrs={'property':'og:locale'})
  if locale_meta:locale_meta['content']={'az':'az_AZ','ru':'ru_RU','en':'en_US'}[l]
@@ -691,6 +702,7 @@ for l in LANGS:
  render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq')))))
  photos=visible('gallery')
  photo_grid='<div class="photo-grid">'+''.join(photo_card(x,l,path,t,i) for i,x in enumerate(photos))+'</div>'+gallery_dialog(l,S.get('reviewOptions') or {}) if photos else empty(l)
+ if not SOFTWARE.get('hidden'):render(l,'software',software_page.body(l,PREFIX,SOFTWARE,phone),software_page.TITLE,software_page.DESC[l])
  render(l,'gallery',heading(l,title_of(l,'gallery'))+scenic('gallery',wrap(photo_grid)),image=photos[0]['image'] if photos and not is_disk(photos[0]['image']) else None)
  about=original(l,'#about');about.select_one('[data-i18n=aboutOne]').string=t(S['about'],l)
  review_link=wrap(f'<a class="text-link" href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>') if 'reviews' not in hidden else ''
