@@ -370,6 +370,27 @@ def project_service(x):
 SERVICE_NOTES={'service-1':(('Toy günü iki kamera sabit planda mərasimi izləyir, üçüncü kamera gimbalda hərəkətli kadrları çəkir. Çıxışların səsini ayrıca yazırıq. İstəyə görə YouTube yayımı və zaldakı ekrana görüntü ötürülməsi əvvəlcədən planlaşdırılır.',
                              'На свадьбе две камеры снимают церемонию с постоянных точек, а третья на стабилизаторе снимает в движении. Звук выступлений записываем отдельно. Трансляцию на YouTube и вывод изображения на экран в зале обсуждаем заранее.'),
                             '_UyseScmQWY',('Boradigah toy filminə bax','Посмотреть свадебный фильм из Борадигяха'))}
+LOCAL={
+ 'masalli':{'nav':{'az':'Masallı videoqraf','ru':'Видеограф в Масаллы','en':'Videographer in Masalli'},
+  'title':{'az':'Masallı videoqraf — toy, nişan və xına çəkilişi','ru':'Видеограф в Масаллы — свадьба, помолвка, хна | Ахад Алиев','en':'Videographer in Masalli — wedding, engagement, henna'},
+  'h1':{'az':'Masallıda videoqraf','ru':'Видеограф в Масаллы','en':'Videographer in Masalli'},
+  'desc':{'az':'Masallıda toy, nişan, xına, ad günü və reklam çəkilişi. Videoqraf və montajçı Əhəd Əliyev, 2022-ci ildən.','ru':'Свадьба, помолвка, хна, день рождения и рекламная съёмка в Масаллы. Видеограф и монтажёр Ахад Алиев, с 2022 года.','en':'Wedding, engagement, henna, birthday and commercial filming in Masalli. Videographer and editor Ahad Aliyev, since 2022.'},
+  'h2':{'az':'Masallıda çəkdiyim işlər','ru':'Что я снимаю в Масаллы','en':'What I film in Masalli'},
+  'text':[{'az':'Mən Əhəd Əliyevəm, Masallıda anadan olmuşam və 2022-ci ildən videoqraf və montajçı kimi çalışıram. Masallıda toy, nişan, xına gecəsi və ad günü çəkilişləri edirəm.','ru':'Я Ахад Алиев, родился в Масаллы и с 2022 года работаю видеографом и монтажёром. В Масаллы снимаю свадьбы, помолвки, вечера хны и дни рождения.','en':'I am Ahad Aliyev, born in Masalli, and I have worked as a videographer and editor since 2022. In Masalli I film weddings, engagements, henna nights and birthdays.'},
+        {'az':'Çəkilişdən sonra montaj, rəng işləməsi və səs də eyni yerdə hazırlanır. Lazım olsa dron kadrları əlavə edilir. Musiqi klipi və reklam çəkilişləri üçün də müraciət edə bilərsiniz.','ru':'После съёмки монтаж, цветокоррекция и звук делаются там же. При необходимости добавляются кадры с дрона. Также можно заказать съёмку клипа и рекламы.','en':'After filming, editing, colour grading and sound are done in the same place. Drone shots can be added on request. You can also order music video and commercial filming.'}]},
+ 'lenkeran':{'nav':{'az':'Lənkəran videoqraf','ru':'Видеограф в Ленкорани','en':'Videographer in Lankaran'},
+  'title':{'az':'Lənkəran videoqraf — toy və nişan çəkilişi','ru':'Видеограф в Ленкорани — свадьба и помолвка','en':'Videographer in Lankaran — wedding and engagement'},
+  'h1':{'az':'Lənkəranda videoqraf','ru':'Видеограф в Ленкорани','en':'Videographer in Lankaran'},
+  'desc':{'az':'Lənkəranda toy, nişan, xına və reklam çəkilişi. Masallıdan Lənkərana və ətraf rayonlara gəlirəm. Əhəd Əliyev.','ru':'Свадьба, помолвка, хна и рекламная съёмка в Ленкорани. Из Масаллы выезжаю в Ленкорань и соседние районы. Ахад Алиев.','en':'Wedding, engagement, henna and commercial filming in Lankaran. I travel from Masalli to Lankaran and nearby districts. Ahad Aliyev.'},
+  'h2':{'az':'Lənkəranda çəkiliş növləri','ru':'Виды съёмки в Ленкорани','en':'Filming types in Lankaran'},
+  'text':[{'az':'Mən Masallıda yaşayıram və Lənkəran, Astara, Cəlilabad, Yardımlı, Lerik rayonlarına çəkilişə gedirəm. Lənkəranda toy, nişan, xına və ad günü mərasimlərini çəkirəm.','ru':'Я живу в Масаллы и выезжаю на съёмки в Ленкорань, Астару, Джалилабад, Ярдымлы и Лерик. В Ленкорани снимаю свадьбы, помолвки, хну и дни рождения.','en':'I live in Masalli and travel for filming to Lankaran, Astara, Jalilabad, Yardimli and Lerik. In Lankaran I film weddings, engagements, henna nights and birthdays.'},
+        {'az':'Tarix, məkan və istədiyiniz çəkiliş növünü yazın, mən sizə cavab verim. Montaj və rəng işləməsi daxildir, dron kadrları istəyə görədir.','ru':'Напишите дату, место и нужный вид съёмки, и я отвечу. Монтаж и цветокоррекция входят, кадры с дрона по желанию.','en':'Send the date, venue and type of filming you need and I will reply. Editing and colour grading are included, drone shots are optional.'}]}}
+def local_note(l):
+ a=link(l,'local/masalli');b=link(l,'local/lenkeran')
+ text={'az':f'Masallıda yaşayıram və <a class="text-link" href="{a}">Masallı</a>, <a class="text-link" href="{b}">Lənkəran</a> və Astarada toy, nişan, xına və klip çəkilişi edirəm.',
+       'ru':f'Живу в Масаллы и снимаю свадьбы, помолвки, хну и клипы в <a class="text-link" href="{a}">Масаллы</a>, <a class="text-link" href="{b}">Ленкорани</a> и Астаре.',
+       'en':f'I live in Masalli and film weddings, engagements, henna nights and music videos in <a class="text-link" href="{a}">Masalli</a>, <a class="text-link" href="{b}">Lankaran</a> and Astara.'}[l]
+ return f'<p class="local-note">{text}</p>'
 def service_note(service_id,l):
  if service_id not in SERVICE_NOTES:return ''
  text,project_id,more=SERVICE_NOTES[service_id]
@@ -557,6 +578,11 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
    role={'az':'Videoqraf və montajçı','ru':'Видеограф и монтажёр','en':'Videographer and editor'}[l]
    _write(soup,{'@context':'https://schema.org','@type':'Person','@id':root+'#name-variants','name':'Əhəd Əliyev','alternateName':['Ahad Aliyev','Ehed Eliyev','Ахад Алиев','Эхад Алиев','AHADALIFILMS'],'url':root,'jobTitle':role,'address':{'@type':'PostalAddress','addressLocality':'Masallı','addressCountry':'AZ'},'sameAs':sa},hashes)
    _write(soup,{'@context':'https://schema.org','@type':'WebSite','@id':root+'#website','url':root,'name':'AHADALIFILMS — Əhəd Əliyev','alternateName':['Ahad Aliyev','Ehed Eliyev','Ahadalifilms'],'inLanguage':['az','ru','en']},hashes)
+ if key.startswith('local/') and indexable:
+  from seo import _write
+  root=BASE.rstrip('/')+'/'
+  city={'masalli':'Masallı','lenkeran':'Lənkəran'}[key.split('/',1)[1]]
+  _write(soup,{'@context':'https://schema.org','@type':'Service','name':soup.title.string,'serviceType':'Videography','areaServed':{'@type':'City','name':city,'containedInPlace':{'@type':'Country','name':'Azerbaijan'}},'provider':{'@type':'Person','@id':root+'#name-variants','name':'Əhəd Əliyev','alternateName':'Ahad Aliyev','url':root,'telephone':'+994513387100'},'url':canon,'inLanguage':l},hashes)
  out=OUT/loc(l,key);out.mkdir(parents=True,exist_ok=True);(out/'index.html').write_text(str(soup),encoding='utf-8')
  if indexable:urls.append((l,key,canon))
 THEME=theme_style(S)
@@ -611,7 +637,7 @@ for l in LANGS:
   if eligible:work_cards+=f'<a class="text-link" href="{link(l,"selection")}">{h(selection_title[l])} ↗</a>'
   render(l,'work',heading(l,work_title)+wrap('<div class="services-grid">'+work_cards+'</div>'),title=work_title,desc=' · '.join(label(l,k) for k in portfolio_keys))
  quick=''.join(visual_link(l,k) for k in [*portfolio_keys,'equipment','studio','services','about','booking','contact'] if k not in hidden)
- render(l,'home',str(hero)+wrap('<h2 class="visually-hidden">'+{'az':'Ahad Aliyevin işləri və xidmətləri','ru':'Работы и услуги Ахада Алиева','en':'Work and services by Ahad Aliyev'}[l]+'</h2><div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'),title=title_of(l,'home'))
+ render(l,'home',str(hero)+wrap('<h2 class="visually-hidden">'+{'az':'Ahad Aliyevin işləri və xidmətləri','ru':'Работы и услуги Ахада Алиева','en':'Work and services by Ahad Aliyev'}[l]+'</h2><div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'+local_note(l)),title=title_of(l,'home'))
  for k in VIDEO_SECTIONS:
   # Own-section items plus videos that are ALSO listed here (alsoIn), in content order, once each.
   items=[x for x in p if x['section']==k or (k not in hidden and k in (x.get('alsoIn') or []))]; filters=''
@@ -652,6 +678,15 @@ for l in LANGS:
   service_cards.append(f'<article id="service-{h(x["id"])}" class="service-card service-scene"><img alt="" decoding="async" loading="lazy" src="{h(path(service_art(x)))}"><div><h3><a href="{service_link}">{h(t(x["title"],l))}</a></h3><p>{h(t(x["description"],l))}</p>{gallery_link}</div></article>')
   if x['id']=='live-info':continue
   render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+scenic('services',wrap(service_note(x['id'],l)+f'<a class="btn btn-gold" href="{order}">{h(label(l,"booking"))}</a>'+gallery_link)),t(x['title'],l),t(x['description'],l),image=service_art(x),parent='services')
+ # Local landing pages (Masallı, Lənkəran): factual text only, no invented venues, prices or claims.
+ local_links=''.join(f'<a class="btn btn-outline" href="{link(l,"local/"+k)}">{h(LOCAL[k]["nav"][l])}</a>' for k in LOCAL)
+ for k,c in LOCAL.items():
+  other=[x for x in LOCAL if x!=k][0]
+  svc=''.join(f'<li><a href="{link(l,"service/"+x["id"])}">{h(t(x["title"],l))}</a></li>' for x in visible('services') if x['id']!='live-info')
+  body=''.join(f'<p>{h(x[l])}</p>' for x in c['text'])
+  contact={'az':'Əlaqə: WhatsApp və ya zəng 051 338 71 00.','ru':'Связь: WhatsApp или звонок 051 338 71 00.','en':'Contact: WhatsApp or call 051 338 71 00.'}[l]
+  main=heading(l,c['h1'][l],c['desc'][l])+wrap(body+f'<h2>{h(c["h2"][l])}</h2><ul class="local-list">{svc}</ul><p>{h(contact)}</p><p class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> <a class="btn btn-outline" href="{link(l,"portfolio")}">{h(label(l,"portfolio"))}</a> <a class="btn btn-outline" href="{link(l,"local/"+other)}">{h(LOCAL[other]["nav"][l])}</a></p>')
+  render(l,'local/'+k,main,c['title'][l],c['desc'][l],image='assets/scenes/services.webp',parent='services')
  more=''.join(f'<a class="btn btn-outline" href="{link(l,k)}">{h(label(l,k))}</a>' for k in ('equipment','studio') if k not in hidden)
  render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq')))))
  photos=visible('gallery')
@@ -659,7 +694,7 @@ for l in LANGS:
  render(l,'gallery',heading(l,title_of(l,'gallery'))+scenic('gallery',wrap(photo_grid)),image=photos[0]['image'] if photos and not is_disk(photos[0]['image']) else None)
  about=original(l,'#about');about.select_one('[data-i18n=aboutOne]').string=t(S['about'],l)
  review_link=wrap(f'<a class="text-link" href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>') if 'reviews' not in hidden else ''
- render(l,'about',heading(l,title_of(l,'about'))+str(about)+review_link)
+ render(l,'about',heading(l,title_of(l,'about'))+str(about)+wrap(local_note(l))+review_link)
  booking=original(l,'#booking')
  booking.select_one('#location').find_parent(class_='form-row').insert_after(B('<div id="wedding-plan"></div>','html.parser'))
  # Booking options are the services from Studio Admin (value = service id, used by ?service=).
