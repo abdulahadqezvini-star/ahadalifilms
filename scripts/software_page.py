@@ -298,7 +298,7 @@ def body(l, prefix, cfg, phone):
         return (f'<p class="pe-deal">{deal["badge"]}</p>'
                 f'<p class="pe-later">{deal["later"]}: {old} {coin}</p>')
     plans = ''.join(
-        f'<li{" class=pe-best" if offer(i) else ""}><h3>{x}</h3>{offer(i)}<p class="pe-price">{price}</p><p>{y}</p>' + (f'<p>{deal["note"]}</p>' if offer(i) else '') + f'<p><a class="btn btn-gold" href="https://wa.me/{phone.lstrip("+")}?text={quote(T["want"] + what)}">{T["buy"]}</a></p></li>'
+        f'<li{" class=pe-best" if offer(i) else ""}><h3>{x}</h3>{offer(i)}<p class="pe-price">{price}</p><p>{y}</p>' + (f'<p>{deal["note"]}</p>' if offer(i) else '') + f'<p><a class="btn btn-gold" href="{h(test_link) if i == 0 else "https://wa.me/" + phone.lstrip("+") + "?text=" + quote(T["want"] + what)}">{test_text if i == 0 else T["buy"]}</a></p></li>'
         for i, (x, price, y, what) in enumerate(T['plans']))
     news = ''.join(f'<li>{h(line.strip())}</li>' for line in str((cfg.get('news') or {}).get(l) or '').splitlines() if line.strip())
     news = f'<section><h2>{deal["news"]} · {h(value["version"])}</h2><ul class="pe-benefits">{news}</ul></section>' if news else ''
