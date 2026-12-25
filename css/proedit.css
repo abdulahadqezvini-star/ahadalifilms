@@ -13,6 +13,7 @@
 .pe-shot{margin:0}
 .pe-shot img,.pe-video video{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#000}
 .pe-video video{aspect-ratio:16/9}
+.pe-video video.pe-tall{display:block;width:min(100%,405px);aspect-ratio:9/16;margin-inline:auto}
 .pe-shot figcaption{color:var(--muted);font-size:.8rem;margin-top:8px}
 .pe-problem p{font-size:1.15rem}
 .pe-features{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}

@@ -7,7 +7,8 @@ from urllib.parse import quote
 from site_features import is_disk, disk_proxy
 
 # Standart izah videosu (altyazı və afişa bu videoya aiddir). js/studio-content.mjs-dəki SOFTWARE_VIDEO ilə eyni olmalıdır.
-DEFAULT_VIDEO = 'https://disk.yandex.ru/i/83hyZDQtqzwSyg'
+DEFAULT_VIDEO = 'https://disk.yandex.com.tr/i/Gl2gDJnZMrQREQ'
+DEFAULT_VIDEO_TALL = 'https://disk.yandex.com.tr/i/FVQeIMNVwGnylw'
 # Proqramın son quraşdırma faylı (Studio Admin-dəki link boş olanda).
 DEFAULT_DOWNLOAD = 'https://disk.yandex.com.tr/d/BnO_kRTw5GQtMg'
 # Studio Admin-dəki boş sahələr üçün. js/studio-content.mjs-dəki SOFTWARE_DEFAULTS ilə eyni olmalıdır.
@@ -194,6 +195,31 @@ def h(value):
     return escape(str(value), quote=True)
 
 
+# «Xidmətlər» kartı, FAQ və sayt axtarışı üçün qısa mətnlər.
+SERVICE = {
+    'az': ('Proqram təminatı', 'AhadAliFilms Pro Edit: toy çəkilişində kameraları, master səsi və dronu bir zaman xəttinə düzən proqram.'),
+    'ru': ('Программное обеспечение', 'AhadAliFilms Pro Edit: программа, которая выстраивает камеры, мастер-звук и дрон свадебной съёмки на одной шкале.'),
+    'en': ('Software', 'AhadAliFilms Pro Edit: an app that lines up wedding cameras, master audio and drone on one timeline.'),
+}
+SERVICE_COVER = 'assets/proedit/ekran-zaman-xetti.webp'
+FAQ = {
+    'az': (('AhadAliFilms Pro Edit nədir?', 'Toy videoqrafları üçün çoxkameralı sinxronizasiya proqramıdır: kameraları və master səsi bir zaman xəttinə düzür və Premiere Pro və ya DaVinci Resolve üçün XML verir.'),
+           ('Proqramı necə almaq olar, qiyməti nə qədərdir?', '14 günlük sınaq {trial} ₼, tam versiya {price} ₼. «Proqram» səhifəsindən yükləyin və aktivasiya kodunu WhatsApp-dan alın.'),
+           ('Proqram dron kadrlarını sinxron edir?', 'Bəli, amma dron sinxronu sınaq mərhələsindədir. Dronun SRT fayllarını videolarla bir qovluqda saxlayın, silməyin.')),
+    'ru': (('Что такое AhadAliFilms Pro Edit?', 'Программа многокамерной синхронизации для свадебных видеографов: выстраивает камеры и мастер-звук на одной шкале и выгружает XML для Premiere Pro или DaVinci Resolve.'),
+           ('Как получить программу и сколько она стоит?', 'Пробная на 14 дней {trial} ₼, полная версия {price} ₼. Скачайте на странице «Программа», код активации получите в WhatsApp.'),
+           ('Синхронизирует ли программа кадры с дрона?', 'Да, но эта функция в стадии тестирования. Храните SRT-файлы дрона рядом с видео и не удаляйте их.')),
+    'en': (('What is AhadAliFilms Pro Edit?', 'A multicam sync app for wedding videographers: it lines up cameras and master audio on one timeline and exports XML for Premiere Pro or DaVinci Resolve.'),
+           ('How do I get the app and what does it cost?', 'A 14-day trial is {trial} AZN, the full version {price} AZN. Download it from the App page and get an activation code on WhatsApp.'),
+           ('Does the app sync drone footage?', 'Yes, but drone sync is still in testing. Keep the drone SRT files next to the videos and do not delete them.')),
+}
+
+
+def faq(lang, cfg):
+    trial, price = (cfg.get(k, DEFAULTS[k]) for k in ('trialPrice', 'price'))
+    return [(q, a.format(trial=trial, price=price)) for q, a in FAQ[lang]]
+
+
 def body(l, prefix, cfg, phone):
     """cfg = settings.software (Studio Admin); phone = saytın əlaqə nömrəsi."""
     value = {k: cfg.get(k) if cfg.get(k) not in (None, '') else v for k, v in DEFAULTS.items()}
@@ -217,7 +243,13 @@ def body(l, prefix, cfg, phone):
         extra = (f' poster="{a}proedit-poster.jpg"' if own else '') + (' data-disk' if is_disk(link) else '')
         note = f'<p class="pe-note">{T["video_note"]}</p>' if own and T['video_note'] else ''
         # Pleyer açılmasa da ziyarətçi videoya Disk-dən baxa bilsin.
-        direct = (f'<p class="pe-note"><a class="text-link" href="{h(link)}" target="_blank" rel="noopener">{T["video_disk"]}</a></p>'
+        # Telefon üçün ayrıca 9:16 video: js/proedit.js ekran dar olanda onu qoyur.
+        tall = (cfg.get('videoTall') or '').strip() or (DEFAULT_VIDEO_TALL if own else '')
+        if tall == DEFAULT_VIDEO_TALL:
+            extra += f' data-tall-poster="{a}proedit-poster-9x16.jpg"'
+        if tall:
+            extra += f' data-tall="{h(disk_proxy(tall) if is_disk(tall) else tall)}"' + (f' data-tall-link="{h(tall)}"' if is_disk(tall) else '')
+        direct = (f'<p class="pe-note pe-on-disk"><a class="text-link" href="{h(link)}" target="_blank" rel="noopener">{T["video_disk"]}</a></p>'
                   if is_disk(link) else '')
         video = (f'<section class="pe-video" id="video"><h2>{T["video_h"]}</h2>'
                  f'<video controls preload="metadata" playsinline{extra} src="{h(src)}">'
@@ -248,8 +280,8 @@ def body(l, prefix, cfg, phone):
         # İkinci paket tam versiyadır: sonrakı qiymət böyükdürsə, endirim kimi göstərilir.
         if index != 1 or old <= now:
             return ''
-        return (f'<p class="pe-deal"><span>−{round((old - now) * 100 / old)}%</span> {deal["badge"]}</p>'
-                f'<p class="pe-later">{deal["later"]}: <s>{old} {coin}</s></p>')
+        return (f'<p class="pe-deal">{deal["badge"]}</p>'
+                f'<p class="pe-later">{deal["later"]}: {old} {coin}</p>')
     plans = ''.join(
         f'<li{" class=pe-best" if offer(i) else ""}><h3>{x}</h3>{offer(i)}<p class="pe-price">{price}</p><p>{y}</p>' + (f'<p>{deal["note"]}</p>' if offer(i) else '') + f'<p><a class="btn btn-gold" href="https://wa.me/{phone.lstrip("+")}?text={quote(T["want"] + what)}">{T["buy"]}</a></p></li>'
         for i, (x, price, y, what) in enumerate(T['plans']))

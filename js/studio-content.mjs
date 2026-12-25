@@ -212,11 +212,13 @@ function onlyKeys(value, allowed) {
 
 // Studio Admin «Proqram»: video (Yandex Disk və ya birbaşa MP4), yükləmə linki, düymə yazısı, görünüş.
 // Standart izah videosu. scripts/software_page.py-dəki DEFAULT_VIDEO ilə eyni olmalıdır.
-export const SOFTWARE_VIDEO = 'https://disk.yandex.ru/i/83hyZDQtqzwSyg';
+export const SOFTWARE_VIDEO = 'https://disk.yandex.com.tr/i/Gl2gDJnZMrQREQ';
+// Telefon (9:16) videosu; kompüter videosu dəyişdirilibsə, işlənmir.
+export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/FVQeIMNVwGnylw';
 // Boş sahələrin standart dəyərləri. scripts/software_page.py ilə eyni olmalıdır.
 export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/BnO_kRTw5GQtMg', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
 export function validSoftware(value) {
-  if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel',
+  if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoTall', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel',
     'version', 'trialPrice', 'price', 'laterPrice', 'news'])) return false;
   const { version = '', news = {} } = value;
   if (typeof version !== 'string' || version.length > 20) return false;
@@ -225,10 +227,11 @@ export function validSoftware(value) {
   if (!record(news) || !onlyKeys(news, ['az', 'ru', 'en']) || !Object.values(news).every(text => typeof text === 'string' && text.length <= 1000)) return false;
   for (const key of ['hidden', 'videoHidden', 'downloadHidden'])
     if (value[key] !== undefined && typeof value[key] !== 'boolean') return false;
-  const { video = '', download = '', downloadLabel: label = {} } = value;
-  if (video !== '') {
-    const url = httpsUrl(video);
-    if (!url || !(isDiskVideo(video) || /\.(mp4|webm|m4v)$/i.test(url.pathname))) return false;
+  const { video = '', videoTall = '', download = '', downloadLabel: label = {} } = value;
+  for (const link of [video, videoTall]) {
+    if (link === '') continue;
+    const url = httpsUrl(link);
+    if (!url || !(isDiskVideo(link) || /\.(mp4|webm|m4v)$/i.test(url.pathname))) return false;
   }
   if (download !== '' && !httpsUrl(download)) return false;
   return record(label) && onlyKeys(label, ['az', 'ru', 'en']) &&

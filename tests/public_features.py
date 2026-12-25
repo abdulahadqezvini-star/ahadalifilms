@@ -64,6 +64,8 @@ def sample_content():
     ]
     data['reviews'] = [dict(id='r1', published=True, title=pair('Aysel'), description=pair('Çox gözəl iş!'), image='')]
     data['settings'].update(
+        software={'version': 'V2', 'video': YANDEX_SHORT, 'videoTall': 'https://disk.yandex.com.tr/i/TallVideo_01', 'download': 'https://disk.yandex.com.tr/d/NewVersion_02', 'price': 45,
+                  'laterPrice': 70, 'news': {'az': 'Yeni rejim'}},
         hiddenPages=[], accentColor='#ff8800', backgroundColor='#101112', entranceMotion='slide',
         phone='+994501112233', whatsapp='https://api.whatsapp.com/send?phone=994501112233',
         instagram='https://www.instagram.com/test.studio/', reviewOptions={'stars': False, 'avatar': True},
@@ -97,6 +99,21 @@ def main():
         out = Path(tmp) / 'dist'
         build(sample_content(), out)
         proxy = '/.netlify/functions/yandex?url='
+
+        # Admin «Proqram»: new version, links, price and news reach the page.
+        app = page(out, 'software')
+        assert app.select_one('.pe-version').get_text() == 'V2'
+        assert 'NewVersion_02' in app.select_one('.pe-download')['href']
+        assert quote(YANDEX_SHORT, safe='') in app.select_one('.pe-video video')['src']
+        assert 'TallVideo_01' in app.select_one('.pe-video video')['data-tall']
+        assert 'Yeni rejim' in app.get_text() and '45 ₼' in app.get_text() and '70 ₼' in app.get_text()
+
+        services = page(out, 'services')
+        card = services.select_one('#service-software')
+        assert card and card.h3.a['href'].rstrip('/').endswith('software') and 'ekran-zaman-xetti' in card.img['src']
+        assert '45 ₼' in services.select_one('#faq-proedit-2').get_text()
+
+        assert any('Proqram təminatı' in a.get_text() for a in page(out, '').select('#mainNav .nav-dropdown a'))
 
         # Theme, motion and the visitor-count / review hooks.
         home = page(out, '')

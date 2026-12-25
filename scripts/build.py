@@ -86,7 +86,7 @@ public['settings']={k:v for k,v in public['settings'].items() if k not in ('admi
 # Gizlədilmiş proqram linkləri açıq content.json-a düşmür.
 SOFTWARE=S.get('software') or {}
 if 'software' in public['settings']:
- shown={} if SOFTWARE.get('hidden') else {k:v for k,v in SOFTWARE.items() if not (k=='video' and SOFTWARE.get('videoHidden')) and not (k in ('download','downloadLabel') and SOFTWARE.get('downloadHidden'))}
+ shown={} if SOFTWARE.get('hidden') else {k:v for k,v in SOFTWARE.items() if not (k in ('video','videoTall') and SOFTWARE.get('videoHidden')) and not (k in ('download','downloadLabel') and SOFTWARE.get('downloadHidden'))}
  public['settings']={**public['settings'],'software':shown}
 (OUT/'data/content.json').write_text(json.dumps({**public, 'projects':[{k:v for k,v in p.items() if k!='adaptive'} for p in public['projects']]},ensure_ascii=False),encoding='utf-8')
 (OUT/'.nojekyll').touch()
@@ -422,6 +422,7 @@ def nav_html(l,key,parent=None):
   if index==0:
    active=' aria-current="page"' if key=='work' else ''
    items=f'<a href="{link(l,"work")}"{active}>{h(pick(l,ALL_WORK))}</a>'+items
+  if name[0]=='Xidmətlər' and not SOFTWARE.get('hidden'):items+=f'<a href="{link(l,"software")}">{h(software_page.SERVICE[l][0])}</a>'
   summary=' class="current-group"' if current==index else ''
   out+=f'<details class="nav-group"><summary{summary}>{h(pick(l,name))}</summary><div class="nav-dropdown">{items}</div></details>'
  for k in NAV_LINKS:
@@ -689,6 +690,12 @@ for l in LANGS:
   service_cards.append(f'<article id="service-{h(x["id"])}" class="service-card service-scene"><img alt="" decoding="async" loading="lazy" src="{h(path(service_art(x)))}"><div><h3><a href="{service_link}">{h(t(x["title"],l))}</a></h3><p>{h(t(x["description"],l))}</p>{gallery_link}</div></article>')
   if x['id']=='live-info':continue
   render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+scenic('services',wrap(service_note(x['id'],l)+f'<a class="btn btn-gold" href="{order}">{h(label(l,"booking"))}</a>'+gallery_link)),t(x['title'],l),t(x['description'],l),image=service_art(x),parent='services')
+ # Pro Edit: «Xidmətlər»də ayrıca kart və bir neçə hazır sual («Proqram» səhifəsi gizlidirsə, heç biri yoxdur).
+ software_faq=''
+ if not SOFTWARE.get('hidden'):
+  name,about_app=software_page.SERVICE[l]
+  service_cards.append(f'<article id="service-software" class="service-card service-scene"><img alt="" decoding="async" loading="lazy" src="{h(path(software_page.SERVICE_COVER))}"><div><h3><a href="{link(l,"software")}">{h(name)}</a></h3><p>{h(about_app)}</p></div></article>')
+  software_faq=''.join(f'<details id="faq-proedit-{i}"><summary>{h(q)}</summary><p>{h(a)}</p></details>' for i,(q,a) in enumerate(software_page.faq(l,SOFTWARE),1))
  # Local landing pages (Masallı, Lənkəran): factual text only, no invented venues, prices or claims.
  local_links=''.join(f'<a class="btn btn-outline" href="{link(l,"local/"+k)}">{h(LOCAL[k]["nav"][l])}</a>' for k in LOCAL)
  for k,c in LOCAL.items():
@@ -699,7 +706,7 @@ for l in LANGS:
   main=heading(l,c['h1'][l],c['desc'][l])+wrap(body+f'<h2>{h(c["h2"][l])}</h2><ul class="local-list">{svc}</ul><p>{h(contact)}</p><p class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> <a class="btn btn-outline" href="{link(l,"portfolio")}">{h(label(l,"portfolio"))}</a> <a class="btn btn-outline" href="{link(l,"local/"+other)}">{h(LOCAL[other]["nav"][l])}</a></p>')
   render(l,'local/'+k,main,c['title'][l],c['desc'][l],image='assets/scenes/services.webp',parent='services')
  more=''.join(f'<a class="btn btn-outline" href="{link(l,k)}">{h(label(l,k))}</a>' for k in ('equipment','studio') if k not in hidden)
- render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq')))))
+ render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq'))+software_faq)))
  photos=visible('gallery')
  photo_grid='<div class="photo-grid">'+''.join(photo_card(x,l,path,t,i) for i,x in enumerate(photos))+'</div>'+gallery_dialog(l,S.get('reviewOptions') or {}) if photos else empty(l)
  if not SOFTWARE.get('hidden'):render(l,'software',software_page.body(l,PREFIX,SOFTWARE,phone),software_page.TITLE,software_page.DESC[l])
@@ -751,6 +758,14 @@ if 'services' not in hidden:
  search.extend(dict(title=x['title'],url='services',fragment='faq-'+x['id'],description=x['description'],keywords=['FAQ']) for x in visible('faq'))
  search.extend(dict(title=x['title'],url='services' if x['id']=='live-info' else 'service/'+x['id'],fragment='service-live-info' if x['id']=='live-info' else '',description=x['description'])
                for x in visible('services'))
+if not SOFTWARE.get('hidden'):
+ app_words=['Pro Edit','proqram','program','software','программа','sinxron','синхронизация','premiere','davinci','dron','drone']
+ search.append(dict(title={l:software_page.SERVICE[l][0]+' · '+software_page.TITLE for l in LANGS},url='software',
+                    description={l:software_page.SERVICE[l][1] for l in LANGS},keywords=app_words))
+ if 'services' not in hidden:
+  faqs={l:software_page.faq(l,SOFTWARE) for l in LANGS}
+  search.extend(dict(title={l:faqs[l][i][0] for l in LANGS},url='services',fragment=f'faq-proedit-{i+1}',
+                     description={l:faqs[l][i][1] for l in LANGS},keywords=['FAQ','Pro Edit']) for i in range(len(faqs['az'])))
 if 'gallery' not in hidden:
  for index,x in enumerate(visible('gallery'),1):
   photo_title={l:t(x['title'],l).strip() or t(x['description'],l).strip() or tr(l,'Foto ','Фото ')+str(index) for l in LANGS}

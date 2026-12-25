@@ -20,7 +20,7 @@ import {
   isImage,
   isPhotoSource,
   projectMediaId,
-  SOFTWARE_VIDEO,
+  SOFTWARE_VIDEO, SOFTWARE_VIDEO_TALL,
   SOFTWARE_DEFAULTS,
   validateContent,
   validateUploads,
@@ -1514,9 +1514,13 @@ function renderSoftware(list) {
     return input;
   };
   const page = add('«Proqram» səhifəsi saytda görünsün', 'checkbox', !current.hidden);
-  const video = add('Video linki (Yandex Disk və ya birbaşa MP4). Boş saxlasanız, standart izah videosu qayıdır; videonu gizlətmək üçün «Video görünsün» işarəsini götürün', 'url', current.video || SOFTWARE_VIDEO);
+  const video = add('Kompüter videosu, 16:9 (Yandex Disk və ya birbaşa MP4). Boş saxlasanız, standart izah videosu qayıdır; videonu gizlətmək üçün «Video görünsün» işarəsini götürün', 'url', current.video || SOFTWARE_VIDEO);
+  softwareCheck(form, video, true);
+  const videoTall = add('Telefon videosu, 9:16 (Yandex Disk-də tək faylın linki və ya birbaşa MP4). Videonu dəyişəndə hər iki xananı yeniləyin; kompüter videosunu dəyişib buranı boş saxlasanız, telefonda da o göstərilir', 'url', current.videoTall || (current.video && current.video !== SOFTWARE_VIDEO ? '' : SOFTWARE_VIDEO_TALL));
+  softwareCheck(form, videoTall, true);
   const showVideo = add('Video görünsün', 'checkbox', !current.videoHidden);
   const download = add('Yükləmə linki (Yandex Disk-də tək faylın, məsələn Setup.exe və ya .zip faylının linki; qovluq linki işləmir). Yeni versiya çıxanda buranı dəyişin', 'url', current.download || SOFTWARE_DEFAULTS.download);
+  softwareCheck(form, download, false);
   const showDownload = add('Yükləmə düyməsi görünsün', 'checkbox', !current.downloadHidden);
   const labels = {};
   const defaults = { az: 'Proqramı yüklə', ru: 'Скачать программу', en: 'Download the app' };
@@ -1524,10 +1528,10 @@ function renderSoftware(list) {
     labels[lang] = add('Düymənin yazısı · ' + lang.toUpperCase() + ' (boşdursa: ' + text + ')', 'text', current.downloadLabel?.[lang] ?? '');
     labels[lang].maxLength = 60;
   }
-  const version = add('Versiya (saytda adın yanında görünür)', 'text', current.version || SOFTWARE_DEFAULTS.version);
+  const version = add('Versiya (saytda adın yanında görünür; yeni versiyada V2, V3 yazın)', 'text', current.version || SOFTWARE_DEFAULTS.version);
   version.maxLength = 20;
   const prices = {};
-  for (const [key, text] of [['trialPrice', '14 günlük sınaq, ₼'], ['price', 'Tam versiyanın indiki qiyməti, ₼'], ['laterPrice', 'Sonrakı (üstündən xətt çəkilən) qiymət, ₼. İndiki qiymətdən böyük deyilsə, endirim göstərilmir']]) {
+  for (const [key, text] of [['trialPrice', '14 günlük sınaq, ₼'], ['price', 'Tam versiyanın indiki qiyməti, ₼'], ['laterPrice', 'Sonrakı (gələcək) qiymət, ₼. İndiki qiymətdən böyük deyilsə, göstərilmir']]) {
     prices[key] = add(text, 'number', current[key] ?? SOFTWARE_DEFAULTS[key]);
     prices[key].min = 0;
     prices[key].step = 1;
@@ -1554,6 +1558,7 @@ function renderSoftware(list) {
     if (fresh.length) software.news = Object.fromEntries(fresh);
     if (!page.checked) software.hidden = true;
     if (video.value.trim() && video.value.trim() !== SOFTWARE_VIDEO) software.video = video.value.trim();
+    if (videoTall.value.trim() && videoTall.value.trim() !== SOFTWARE_VIDEO_TALL) software.videoTall = videoTall.value.trim();
     if (!showVideo.checked) software.videoHidden = true;
     if (download.value.trim() && download.value.trim() !== SOFTWARE_DEFAULTS.download) software.download = download.value.trim();
     if (!showDownload.checked) software.downloadHidden = true;
@@ -1575,7 +1580,43 @@ function renderSoftware(list) {
       status(error.message);
     }
   };
+  list.append(el('p', 'Yeni versiya çıxanda: 1) faylı Yandex Disk-ə yükləyib paylaşım linkini «Yükləmə linki»nə yazın və «Linki yoxla» basın; 2) «Versiya»nı dəyişin (məsələn V2), istəsəniz «Yeniliklər» yazın; 3) «Dəyişiklikləri hazırla», sonra yuxarıdakı saxlama düyməsi. Sayt bir neçə dəqiqəyə yenilənir.'));
   list.append(el('p', 'WhatsApp düyməsi həmişə qalır və «Sayt / sosial linklər» bölməsindəki nömrəyə yazır.'), form);
+}
+
+// Saxlamazdan əvvəl linkin işlədiyini göstərir: video pleyerdə açılır, fayl üçün Yandex-in cavabı yoxlanılır.
+function softwareCheck(form, input, isVideo) {
+  const result = el('div');
+  result.setAttribute('role', 'status');
+  const run = btn(isVideo ? 'Videonu yoxla' : 'Linki yoxla', async () => {
+    const url = input.value.trim();
+    const disk = /^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/[id]\//i.test(url);
+    const source = disk ? '/.netlify/functions/yandex?url=' + encodeURIComponent(url) : url;
+    result.replaceChildren();
+    if (!/^https:\/\//i.test(url)) return result.append('Link https:// ilə başlamalıdır.');
+    if (isVideo) {
+      const player = el('video');
+      player.controls = true;
+      player.preload = 'metadata';
+      player.style.maxWidth = '100%';
+      const note = el('p', 'Video yoxlanılır…');
+      player.onloadedmetadata = () => { note.textContent = 'Video açılır.'; };
+      player.onerror = () => { note.textContent = 'Bu link video kimi açılmır. Yandex Disk-də tək MP4 faylının paylaşım linkini yazın.'; };
+      player.src = source;
+      return result.append(note, player);
+    }
+    if (!disk) return result.append('Bu Yandex linki deyil: düymə ziyarətçini birbaşa bu ünvana aparacaq. Özünüz açıb yoxlayın.');
+    result.append('Yoxlanılır…');
+    try {
+      const reply = await fetch(source, { redirect: 'manual' });
+      result.textContent = reply.type === 'opaqueredirect'
+        ? 'Link işləyir: ziyarətçi faylı birbaşa endirəcək.'
+        : (await reply.json()).error;
+    } catch {
+      result.textContent = 'Yoxlamaq alınmadı. İnterneti yoxlayıb yenidən basın (yoxlama yalnız canlı saytdakı paneldə işləyir).';
+    }
+  });
+  form.append(run, result);
 }
 
 function renderDesign(list) {
