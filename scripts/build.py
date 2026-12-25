@@ -544,6 +544,9 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
   for img in soup.select('.footer-brand img'):img['alt']='Официальный логотип AHADALIFILMS' if l=='ru' else 'AHADALIFILMS official logo'
   for img in soup.select('.about-story-video img'):img['alt']='История видеографа — видео с AI' if l=='ru' else 'A videographer\'s story — AI-made video'
  foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a>','html.parser'))
+ # Search title/description of a section. A title typed in Studio Admin always wins.
+ section=SEO_TEXTS['sections'].get(key)
+ if section and not override('titles',key,l):title,desc=section['title'][l],section['description'][l]
  title=(title or (title_of(l,key) if key in copy_defaults['titles'] else label(l,key) if key in labels else key))+' | AHADALIFILMS'
  desc=desc or (pick(l,section_descriptions[key]) if key in section_descriptions else title)
  canon=public_url(l,key)
@@ -601,7 +604,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  if indexable and (S.get('seo') or {}).get('enabled') and (key in ('home','about') or key.startswith('project/')):
   from seo import enhance
   project = next((item for item in visible('projects') if 'project/'+item['id']==key), None) if key.startswith('project/') else None
-  enhance(soup,S,l,key,BASE,canon,project,hashes)
+  enhance(soup,S,l,key,BASE,canon,project,hashes,title.removesuffix(' | AHADALIFILMS'),desc)
   if key=='home':
    from seo import _write
    root=BASE.rstrip('/')+'/'
@@ -681,9 +684,11 @@ for l in LANGS:
   back=x['section']
   service=project_service(x)
   order=link(l,'booking')+(f'?service={quote(service,safe="")}' if service else '')
+  place=(SEO_TEXTS['projects'].get(x['id']) or {}).get('place')
+  place_link=f'<a class="text-link" href="{link(l,"local/"+place)}">{h(LOCAL[place]["nav"][l])}</a>' if place else ''
   actions=(f'<div class="project-actions">'+(f'<a class="btn btn-gold" href="{order}">{tr(l,"Bu üslubda çəkiliş sifariş et","Заказать съёмку в этом стиле")}</a>' if 'booking' not in hidden else '')
            +f'<button class="btn btn-outline share-project">{tr(l,"Layihəni paylaş","Поделиться")}</button>'
-           +f'<a class="text-link" href="{link(l,back)}">{h(label(l,back))}</a></div>')
+           +f'<a class="text-link" href="{link(l,back)}">{h(label(l,back))}</a>{place_link}</div>')
   related=similar(l,x,eligible if portfolio_keys else [],link,t,project_cover,untitled,SEO_TEXTS['projects'])
   # textMode "none" / hideInfo: the owner hid this text on purpose, so no search text either.
   hide_text=x.get('textMode')=='none' or x.get('hideInfo')

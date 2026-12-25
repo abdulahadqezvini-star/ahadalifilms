@@ -50,7 +50,7 @@ def _meta(soup, field, value):
     node['content'] = value
 
 
-def _video(soup, seo, key, root, canon, project, hashes):
+def _video(soup, seo, key, root, canon, project, hashes, title='', desc=''):
     if seo.get('videoEnabled') is not True or not isinstance(project, dict):
         return
     pid = _text(project.get('id'))
@@ -79,8 +79,9 @@ def _video(soup, seo, key, root, canon, project, hashes):
         name = _text(heading.get_text(' ', strip=True))
     if not name:
         return
+    # The page's own heading names the video; its visible intro is the description.
     obj = {'@context': 'https://schema.org', '@type': 'VideoObject', '@id': canon + '#video',
-           'name': name, 'url': canon, 'thumbnailUrl': thumb, 'uploadDate': when}
+           'name': _text(title) or name, 'description': _text(desc) or _text(title) or name, 'url': canon, 'thumbnailUrl': thumb, 'uploadDate': when}
     target = urlsplit(url)
     if project.get('platform') == 'youtube' and re.fullmatch(r'[A-Za-z0-9_-]{11}', pid):
         short = target.hostname == 'youtu.be' and target.path.rstrip('/') == '/' + pid
@@ -97,7 +98,7 @@ def _video(soup, seo, key, root, canon, project, hashes):
     _write(soup, obj, hashes)
 
 
-def enhance(soup, settings, lang, key, base, canon, project, hashes):
+def enhance(soup, settings, lang, key, base, canon, project, hashes, title='', desc=''):
     seo = settings.get('seo') if isinstance(settings, dict) else None
     if not isinstance(seo, dict) or seo.get('enabled') is not True or not soup.head:
         return
@@ -105,7 +106,7 @@ def enhance(soup, settings, lang, key, base, canon, project, hashes):
     if not root or not _url(canon):
         return
     if key.startswith('project/'):
-        return _video(soup, seo, key, root, canon, project, hashes)
+        return _video(soup, seo, key, root, canon, project, hashes, title, desc)
     if key not in ('home', 'about'):
         return
     locale = seo.get(lang)
