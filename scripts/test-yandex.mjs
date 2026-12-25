@@ -58,6 +58,15 @@ try {
     reply = () => Response.json({ href: folder });
     await rejected(await request(), 422);
   }
+  const zip = href.replace('.mp4', '.zip') + '&content_type=application%2Fzip';
+  for (const [meta, ok] of [[{ type: 'file', name: 'Proqram.zip' }, true], [{ type: 'dir', name: 'Qovluq.zip' }, false], [{ type: 'dir', name: 'Qovluq' }, false]]) {
+    globalThis.fetch = async url => Response.json(String(url).includes('/resources/download') ? { href: zip } : meta);
+    const res = await request();
+    if (ok) { assert.equal(res.status, 302); assert.equal(res.headers.get('location'), zip); count++; }
+    else await rejected(res, 422);
+    await rejected(await request(link, 'GET', '&play=1'), 422);
+  }
+  globalThis.fetch = async (url, options) => { calls++; last = { url, options }; return reply(); };
   for (const [status, expected] of [[403,403], [404,404], [409,422], [429,429], [500,502], [302,502]]) {
     reply = () => new Response(null, { status });
     const res = await request();

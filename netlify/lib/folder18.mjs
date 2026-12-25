@@ -1,6 +1,6 @@
 // Keep only stable public references. Neither API credentials nor signed media URLs
 // are returned by the folder listing. The authenticated Studio handler calls it.
-const root = /^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}(?=\/|\?|$)/i;
+const root = /^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}(?=\/|\?|$)/i;
 const headers = { 'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex' };
 const fail = (status,error) => Response.json({error},{status,headers});
 const validPath = s => typeof s==='string' && s.startsWith('/') &&

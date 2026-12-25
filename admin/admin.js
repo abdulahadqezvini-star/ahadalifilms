@@ -21,6 +21,7 @@ import {
   isPhotoSource,
   projectMediaId,
   SOFTWARE_VIDEO,
+  SOFTWARE_DEFAULTS,
   validateContent,
   validateUploads,
   validSoftware,
@@ -1515,13 +1516,29 @@ function renderSoftware(list) {
   const page = add('«Proqram» səhifəsi saytda görünsün', 'checkbox', !current.hidden);
   const video = add('Video linki (Yandex Disk və ya birbaşa MP4). Boş saxlasanız, standart izah videosu qayıdır; videonu gizlətmək üçün «Video görünsün» işarəsini götürün', 'url', current.video || SOFTWARE_VIDEO);
   const showVideo = add('Video görünsün', 'checkbox', !current.videoHidden);
-  const download = add('Yükləmə linki (məsələn, Yandex Disk). Boşdursa, düymə görünmür', 'url', current.download ?? '');
+  const download = add('Yükləmə linki (Yandex Disk-də tək faylın, məsələn Setup.exe və ya .zip faylının linki; qovluq linki işləmir). Yeni versiya çıxanda buranı dəyişin', 'url', current.download || SOFTWARE_DEFAULTS.download);
   const showDownload = add('Yükləmə düyməsi görünsün', 'checkbox', !current.downloadHidden);
   const labels = {};
   const defaults = { az: 'Proqramı yüklə', ru: 'Скачать программу', en: 'Download the app' };
   for (const [lang, text] of Object.entries(defaults)) {
     labels[lang] = add('Düymənin yazısı · ' + lang.toUpperCase() + ' (boşdursa: ' + text + ')', 'text', current.downloadLabel?.[lang] ?? '');
     labels[lang].maxLength = 60;
+  }
+  const version = add('Versiya (saytda adın yanında görünür)', 'text', current.version || SOFTWARE_DEFAULTS.version);
+  version.maxLength = 20;
+  const prices = {};
+  for (const [key, text] of [['trialPrice', '14 günlük sınaq, ₼'], ['price', 'Tam versiyanın indiki qiyməti, ₼'], ['laterPrice', 'Sonrakı (üstündən xətt çəkilən) qiymət, ₼. İndiki qiymətdən böyük deyilsə, endirim göstərilmir']]) {
+    prices[key] = add(text, 'number', current[key] ?? SOFTWARE_DEFAULTS[key]);
+    prices[key].min = 0;
+    prices[key].step = 1;
+  }
+  const news = {};
+  for (const lang of ['az', 'ru', 'en']) {
+    news[lang] = el('textarea');
+    news[lang].rows = 4;
+    news[lang].maxLength = 1000;
+    news[lang].value = current.news?.[lang] ?? '';
+    form.append(labelInput('Yeniliklər · ' + lang.toUpperCase() + ' (hər sətir ayrı bənd; boşdursa, bölmə görünmür)', news[lang]));
   }
   const apply = el('button', 'Dəyişiklikləri hazırla', 'gold');
   apply.type = 'submit';
@@ -1530,10 +1547,15 @@ function renderSoftware(list) {
   form.onsubmit = (event) => {
     event.preventDefault();
     const software = {};
+    if (version.value.trim() && version.value.trim() !== SOFTWARE_DEFAULTS.version) software.version = version.value.trim();
+    for (const [key, input] of Object.entries(prices))
+      if (input.value !== '' && Number(input.value) !== SOFTWARE_DEFAULTS[key]) software[key] = Number(input.value);
+    const fresh = Object.entries(news).map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v);
+    if (fresh.length) software.news = Object.fromEntries(fresh);
     if (!page.checked) software.hidden = true;
     if (video.value.trim() && video.value.trim() !== SOFTWARE_VIDEO) software.video = video.value.trim();
     if (!showVideo.checked) software.videoHidden = true;
-    if (download.value.trim()) software.download = download.value.trim();
+    if (download.value.trim() && download.value.trim() !== SOFTWARE_DEFAULTS.download) software.download = download.value.trim();
     if (!showDownload.checked) software.downloadHidden = true;
     const written = Object.entries(labels).map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v);
     if (written.length) software.downloadLabel = Object.fromEntries(written);
@@ -1541,7 +1563,7 @@ function renderSoftware(list) {
     if (Object.keys(software).length) settings.software = software;
     else delete settings.software;
     if (!validSoftware(software))
-      return status('Linkləri yoxlayın: hər ikisi https:// ilə başlamalıdır; video üçün Yandex Disk-də tək faylın linki və ya .mp4 linki lazımdır.');
+      return status('Qiymətlər tam ədəd olmalıdır. Linkləri də yoxlayın: hər ikisi https:// ilə başlamalıdır; video üçün Yandex Disk-də tək faylın linki və ya .mp4 linki lazımdır.');
     try {
       const next = { ...data, settings };
       validateContent(next);
@@ -1669,7 +1691,7 @@ function panelName(key){
  return custom || tabs[key];
 }
 function imageSource11(path){
- if (/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\//i.test(path))
+ if (/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/[id]\//i.test(path))
    return local ? '' : '/.netlify/functions/yandex?url='+encodeURIComponent(path);
  return new URL(path,base).href;
 }

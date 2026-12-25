@@ -56,10 +56,15 @@ export default async function yandex(request) {
       return fail(502, 'Yandex Disk endirmə ünvanı təsdiqlənmədi.');
     }
     // Folder downloads are archives. Accept only individual Disk file routes.
-    if (!( /^\/disk\/.+/.test(target.pathname) || (width && /^\/preview\/.+/.test(target.pathname)) ) || data.type === 'dir' ||
-        /\.zip$/i.test(target.searchParams.get('filename') || '') ||
+    const bad = () => fail(422, 'Qovluq əvəzinə bir faylın açıq keçidini verin.');
+    if (!( /^\/disk\/.+/.test(target.pathname) || (width && /^\/preview\/.+/.test(target.pathname)) ) || data.type === 'dir') return bad();
+    if (/\.zip$/i.test(target.searchParams.get('filename') || '') ||
         /zip/i.test(target.searchParams.get('content_type') || '')) {
-      return fail(422, 'Qovluq və arxiv əvəzinə bir media faylının açıq keçidini verin.');
+      // A shared folder downloads as a zip too: let one through only when Yandex says it is a single .zip file.
+      if (width || playback) return bad();
+      const info = await diskMeta(ref, { fields: 'type,name' });
+      const meta = info.status === 200 ? await info.json() : null;
+      if (meta?.type !== 'file' || !/\.zip$/i.test(meta.name || '')) return bad();
     }
     if (playback) {
       // Resolve only a verified Yandex file route. Never proxy the video or

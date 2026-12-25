@@ -5,7 +5,7 @@ const shape = (obj, keys) => obj && typeof obj === 'object' && !Array.isArray(ob
 
 function diskMP4(value) {
   if (typeof value !== 'string' || value.length >= 2000 || /[\x00-\x20\x7f]/.test(value)) return false;
-  const match = value.match(/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=([^#&]+))?$/i);
+  const match = value.match(/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=([^#&]+))?$/i);
   if (!match) return false;
   if (!match[2]) return true;
   try {

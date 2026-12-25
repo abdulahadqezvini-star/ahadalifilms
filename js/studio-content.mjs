@@ -164,7 +164,7 @@ export function projectMediaId(platform, value) {
 
 export function isDiskVideo(value) {
   if(typeof value!=='string'||value.length>=2000)return false;
-  const match=value.match(/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=([^#&]+))?$/i);
+  const match=value.match(/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/([id])\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=([^#&]+))?$/i);
   if(!match)return false;
   if(!match[2])return true;
   try{
@@ -176,7 +176,7 @@ export function isDiskVideo(value) {
 }
 function validDiskShare(value) {
   const url=httpsUrl(value);
-  if(!url || !/^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)$/i.test(url.hostname))return true;
+  if(!url || !/^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)$/i.test(url.hostname))return true;
   if(!isDiskVideo(value))
     throw Error('Yandex Disk üçün tək faylın açıq linkini seçin. Toplu əlavə üçün “Yandex qovluğundan əlavə et” düyməsini seçin.');
   return true;
@@ -200,7 +200,7 @@ export const isVideo = (value) => {
     return true;
   const url = httpsUrl(value);
   if (!url) return false;
-  if (/^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)$/i.test(url.hostname))
+  if (/^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)$/i.test(url.hostname))
     return validDiskShare(value);
   return /\.(?:mp4|webm|m4v)$/i.test(url.pathname) ||
     (url.pathname === '/.netlify/functions/video' && /\.mp4$/i.test(url.searchParams.get('id') || ''));
@@ -213,8 +213,16 @@ function onlyKeys(value, allowed) {
 // Studio Admin «Proqram»: video (Yandex Disk və ya birbaşa MP4), yükləmə linki, düymə yazısı, görünüş.
 // Standart izah videosu. scripts/software_page.py-dəki DEFAULT_VIDEO ilə eyni olmalıdır.
 export const SOFTWARE_VIDEO = 'https://disk.yandex.ru/i/83hyZDQtqzwSyg';
+// Boş sahələrin standart dəyərləri. scripts/software_page.py ilə eyni olmalıdır.
+export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/BnO_kRTw5GQtMg', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
 export function validSoftware(value) {
-  if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel'])) return false;
+  if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel',
+    'version', 'trialPrice', 'price', 'laterPrice', 'news'])) return false;
+  const { version = '', news = {} } = value;
+  if (typeof version !== 'string' || version.length > 20) return false;
+  for (const key of ['trialPrice', 'price', 'laterPrice'])
+    if (value[key] !== undefined && !(Number.isInteger(value[key]) && value[key] >= 0 && value[key] <= 100000)) return false;
+  if (!record(news) || !onlyKeys(news, ['az', 'ru', 'en']) || !Object.values(news).every(text => typeof text === 'string' && text.length <= 1000)) return false;
   for (const key of ['hidden', 'videoHidden', 'downloadHidden'])
     if (value[key] !== undefined && typeof value[key] !== 'boolean') return false;
   const { video = '', download = '', downloadLabel: label = {} } = value;

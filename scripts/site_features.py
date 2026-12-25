@@ -13,7 +13,7 @@ from i18n_en import en_text
 ALIASES = {'singer-clips': 'music'}
 
 DISK_LINK = re.compile(
-    r'https://(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)/[id]/[A-Za-z0-9_-]{6,128}/?'
+    r'https://(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)/[id]/[A-Za-z0-9_-]{6,128}/?'
     r'(?:\?path=[^#&]+)?', re.I)
 YANDEX_PROXY = '/.netlify/functions/yandex?url='
 COVER_FUNCTION = '/.netlify/functions/cover'

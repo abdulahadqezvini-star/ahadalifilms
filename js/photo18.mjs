@@ -1,4 +1,4 @@
-const diskHost18 = /^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)$/i;
+const diskHost18 = /^(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)$/i;
 export function isPhotoLink(value) {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value) ||
       value.length > 4096 || /[\s<>"'\\\x00-\x1f]/u.test(value)) return false;

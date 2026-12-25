@@ -109,7 +109,7 @@ export function openVideoFolder({section, destinations, local, call, projects, c
   form.onsubmit = async event => {
     event.preventDefault();
     const url = folder.value.trim();
-    if (!/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/d\/[\w-]{6,128}(?:\/[^?#]*)?(?:\?path=[^&#]+)?$/i.test(url)) {
+    if (!/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/d\/[\w-]{6,128}(?:\/[^?#]*)?(?:\?path=[^&#]+)?$/i.test(url)) {
       error.textContent = 'Yandex Disk qovluğunun açıq /d/ linkini daxil edin.';
       return;
     }

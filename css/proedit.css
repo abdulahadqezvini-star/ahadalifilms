@@ -38,3 +38,14 @@
 .pe-screens strong{color:var(--gold-light)}
 .pe .pe-note{font-size:.8rem;margin-top:16px}
 @media (max-width:760px){.pe-screens{grid-template-columns:minmax(0,1fr)}}
+.pe-plans{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:820px}
+.pe-plans li{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:28px}
+.pe .pe-price{color:var(--gold);font-size:2.2rem;font-weight:700;margin:4px 0 8px}
+.pe .pe-vip{border:1px solid var(--gold);border-radius:14px;padding:18px 22px;max-width:820px;margin-top:20px;color:var(--text)}
+.pe-vip strong{color:var(--gold);margin-right:6px}
+.pe h1 .pe-version{display:inline-block;font-size:.38em;vertical-align:middle;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 12px;margin-left:6px}
+.pe-plans .pe-best{border:2px solid var(--gold);box-shadow:0 0 40px -18px var(--gold)}
+.pe .pe-deal{color:var(--text);font-weight:700;margin:0 0 8px}
+.pe-deal span{display:inline-block;background:var(--gold);color:#111;border-radius:8px;padding:2px 10px;margin-right:6px;font-size:1.15rem}
+.pe .pe-later{margin:0}
+.pe-later s{font-size:1.4rem;text-decoration-thickness:2px}

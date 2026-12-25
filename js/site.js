@@ -175,7 +175,7 @@ document.addEventListener('fullscreenchange',()=>{
  modalFull=document.fullscreenElement===el('videoModal');
  if(wasFull&&!document.fullscreenElement&&el('videoModal').getAttribute('aria-hidden')==='false')closeModal();
 });
-const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az)|disk\.360\.yandex\.ru)\/[id]\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=[^#&]+)?$/i;
+const diskLink=/^https:\/\/(?:yadi\.sk|disk\.yandex\.(?:ru|com|az|com\.tr)|disk\.360\.yandex\.ru)\/[id]\/[A-Za-z0-9_-]{6,128}\/?(?:\?path=[^#&]+)?$/i;
 // Keep an ordinary user-initiated play as the first attempt. On failure
 // use a fresh final storage URL, without redirects on the media requests.
 let releaseDisk=null;

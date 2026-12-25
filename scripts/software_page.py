@@ -1,12 +1,24 @@
 """AhadAliFilms Pro Edit təqdimat səhifəsi (AZ / RU / EN).
 Video, yükləmə linki və görünüş Studio Admin → «Proqram» bölməsindən idarə olunur (settings.software).
 Mətndə yalnız proqramın bu gün etdiyi işlər yazılır."""
+import re
 from html import escape
 from urllib.parse import quote
 from site_features import is_disk, disk_proxy
 
 # Standart izah videosu (altyazı və afişa bu videoya aiddir). js/studio-content.mjs-dəki SOFTWARE_VIDEO ilə eyni olmalıdır.
 DEFAULT_VIDEO = 'https://disk.yandex.ru/i/83hyZDQtqzwSyg'
+# Proqramın son quraşdırma faylı (Studio Admin-dəki link boş olanda).
+DEFAULT_DOWNLOAD = 'https://disk.yandex.com.tr/d/BnO_kRTw5GQtMg'
+# Studio Admin-dəki boş sahələr üçün. js/studio-content.mjs-dəki SOFTWARE_DEFAULTS ilə eyni olmalıdır.
+DEFAULTS = {'version': 'V1', 'trialPrice': 10, 'price': 35, 'laterPrice': 55}
+DEAL = {
+    'az': dict(badge='İlk qoşulanlar üçün qiymət', later='Sonra', note='Bu qiymət ilk qoşulanlar üçündür, sonra qiymət artacaq.', news='Yeniliklər'),
+    'ru': dict(badge='Цена для первых', later='Потом', note='Эта цена для первых покупателей, позже она вырастет.', news='Что нового'),
+    'en': dict(badge='Early-bird price', later='Later', note='This price is for the first buyers; it will go up later.', news="What's new"),
+}
+# Hazır mətnlərdəki standart qiymətlər (10 = sınaq, 35 = tam versiya).
+PRICE_IN_TEXT = re.compile(r'(?<![\d.,])(?:10|35)(?= (?:₼|AZN))')
 NAV = {'az': 'Proqram', 'ru': 'Программа', 'en': 'App'}
 TITLE = 'AhadAliFilms Pro Edit'
 DESC = {
@@ -18,19 +30,20 @@ DESC = {
 TEXT = {
 'az': dict(
     kicker='Proqram təminatı',
-    lead='Toy çəkilişinin bütün kameralarını, master səsi və dron kliplərini bir zaman xəttinə yığan Windows proqramı. Siz yoxlayırsınız və montaja keçirsiniz.',
+    lead='Toydan qayıtdınız, kartlar dolu. Faylları atın, «Başla» basın: Pro Edit bütün kameraları səsə görə bir zaman xəttinə düzür və Premiere üçün hazır şəkildə təqdim edir. Səssiz dron kadrlarının yerini də tapır (bu funksiya sınaq mərhələsindədir).',
     ask='WhatsApp-da soruşun', watch='İzah videosu', download='Proqramı yüklə',
-    meta='Windows 10 / 11, 64 bit · Yerli sinxronizasiya internetsiz işləyir · AZ, TR, EN, RU',
+    meta='Windows 10 / 11, 64 bit · 14 günlük sınaq 10 ₼ · Tam versiya 35 ₼ · Aktivasiya kodu ilə · AZ, TR, EN, RU',
     hello='Salam, AhadAliFilms Pro Edit proqramı ilə maraqlanıram.',
     real='Proqramın real ekranı, süni nümunə fayllarla.',
     alt_timeline='Pro Edit zaman xətti: üç yer kamerası, iki dron klipi və master səs; bir dron klipi yoxlama üçün narıncı rəngdədir',
     problem_h='Toydan sonra ən yorucu iş',
-    problem='İki-üç yer kamerası, ayrıca səs yazıcısı və səssiz dron. Hər faylın saatı fərqli ola bilər, dronun isə səsi yoxdur. Montaja başlamazdan əvvəl hamısını əl ilə düzmək lazım gəlir. Pro Edit ilkin düzülüşü özü hazırlayır.',
+    problem='İki-üç yer kamerası, telefon, ayrıca səs yazıcısı və səssiz dron. Montaja başlamazdan əvvəl hamısını əl ilə düzmək saatlar aparır. Pro Edit bu ilkin düzülüşü sizin yerinizə hazırlayır, siz isə yoxlayıb montaja keçirsiniz.',
     video_h='Qısa izah videosu', video_note='', video_open='Videonu aç', video_disk='Videonu Yandex Disk-də aç',
     features_h='Proqram nə edir',
     features=(('Ağıllı idxal', 'Kamera kartlarını, telefonun orijinal MOV/MP4 fayllarını və master səs yazısını hissə-hissə atın. Proqram kamera modelini tanımağa çalışır və klipləri kanallara ayırır.'),
         ('Səsə görə sinxron', 'Yer kameraları master səs yazısı ilə ortaq səsə görə zaman xəttinə düzülür.'),
-        ('Dron klipləri', 'Dronda səs yoxdur: proqram DJI SRT vaxt məlumatından, ortaq işıq və hərəkət anlarından istifadə edir. Əmin olmadığı klipləri SYNC REVIEW kimi ayırır.'),
+        ('Səssiz dron sinxronu', 'Dronda səs yoxdur, amma Pro Edit çəkiliş vaxtına, ortaq işıq və hərəkət anlarına baxıb dron kadrının yerini tapır və zaman xəttinə qoyur. Funksiya sınaq mərhələsindədir: əmin olmadığı klipi SYNC REVIEW kimi sizə göstərir.'),
+        ('4K və telefon videoları', 'Müasir kameraların 4K çəkilişləri və telefonun orijinal videoları ilə işləyir. Sinxron səsə görə gedir. Öz sınağımızda PluralEyes 4K kliplərimizi sinxron edə bilmədi, Pro Edit edir.'),
         ('Correct Drift', 'Uzun çəkilişdə yaranan saat sürüşməsi üçün düzəldilmiş yeni WAV faylı yaradır. Orijinal yazı yerində qalır.'),
         ('Master Level', 'Master səsin səviyyəsi tənzimlənmiş ayrıca nüsxəsini hazırlayır.'),
         ('Danışıq və musiqi xəritəsi', 'Master yazıda danışıq və musiqi hissələrini göstərir, CSV kimi də ixrac olunur.'),
@@ -44,7 +57,7 @@ TEXT = {
     benefits=(('Daha az əl işi.', 'Zaman xəttini sıfırdan düzmək əvəzinə hazır düzülüşü yoxlayırsınız.'),
         ('Şübhəli yer görünür.', 'Proqram əmin olmadığı klipi ayrıca işarələyir.'),
         ('Öz montaj proqramınız.', 'Nəticə Premiere və ya Resolve üçün XML kimi çıxır.'),
-        ('Fayllar sizdə qalır.', 'Sinxronizasiya kompüterinizdə gedir, hesab tələb olunmur, mənbə faylları silinmir.'),
+        ('Videolar sizdə qalır.', 'Sinxronizasiya sizin kompüterinizdə gedir, video və səs faylları heç yerə göndərilmir və silinmir.'),
         ('Toy çəkilişindən doğulub.', 'Proqram real toy montajının ehtiyacları üçün hazırlanır.')),
     steps_h='Addım-addım',
     steps=(('Faylları əlavə edin', '«Ağıllı idxal»a kamera, telefon, dron və master səs fayllarını atın. Sony M01.XML və DJI SRT fayllarını videonun yanında saxlayın.'),
@@ -52,24 +65,38 @@ TEXT = {
         ('Dron mərhələsi', 'Sürətli, Balanslı, Peşəkar və ya Dərin rejimi seçin. Dron mərhələsinin vaxt həddi rejimə görə 5, 10, 15 və ya 30 dəqiqədir.'),
         ('Yoxlayın', 'SYNC REVIEW kliplərində ortaq anı gözlə tutun, lazım olsa vaxtı əl ilə düzəldin.'),
         ('İxrac edin', 'Premiere XML, Premiere multicam, Resolve XML və ya CSV hesabatı. Premiere üçün ayrıca panel də var.')),
+    srt=('Vacib qeyd: dronun SRT fayllarını silməyin.','Toy çəkilişindən sonra dronun SRT fayllarını videolarla bir yerdə, eyni qovluqda saxlayın. Proqram onlardakı çəkiliş vaxtından istifadə edir, bu da səssiz dron kadrlarını tapıb sinxron etməkdə nəticəni yaxşılaşdırır. SRT yazılması üçün çəkilişdən əvvəl dronda video subtitrlərini («Video Subtitles») açın.'),
     honest_h='Açıq deyirik',
-    honest='Proqram hələ təkmilləşdirilir. Dron kliplərinin sinxronu hər zaman dəqiq alınmır: bəzi kliplər yoxlama tələb edir, bəziləri yanlış yerə düşə bilər. Montaja başlamazdan əvvəl bütün dron kliplərinə baxın. Dəyişən kadr sürətli telefon videosunda klipin sonunu da yoxlayın.',
+    honest='Dron sinxronizasiyası proqramda işləyir, amma sınaq mərhələsindədir: bəzi klipləri tapmaya, səhv yerə qoya bilər. Montajdan əvvəl bütün dron kliplərinə baxın. Quraşdırma zamanı bunu yazılı razılaşmada qəbul edirsiniz, ödəniş yalnız bundan sonra edilir.',
+    pay_h='Nəyə pul ödəyirsiniz', pay_lead='Təkcə səs sinxronu deyil. Toy montajına hazırlığın hamısı bir proqramda:', pay=(
+        ('Xam faylları birbaşa atırsınız.', 'Əvvəlcə montaj proqramında layihə yığıb XML ixrac etmək lazım deyil.'),
+        ('Ağıllı idxal.', 'Hamısını bir yerə atın, proqram kameraları özü ayırır.'),
+        ('Qovluğu kameraya sürükləyin.', 'İstəsəniz, Kamera 1, Kamera 2 qovluqlarını birbaşa öz kanalına atın.'),
+        ('«Kanalı dəyiş» və «Klipi yoxla».', 'Səhv kanala düşən klipi köçürün, şübhəli klipə proqramın içində baxın.'),
+        ('Səs balansı.', 'Master səsin səviyyəsi tənzimlənmiş ayrıca nüsxəsi.'),
+        ('Danışıq və musiqi xəritəsi.', 'Master yazıda harada danışılır, harada musiqi çalınır.'),
+        ('Uzun çəkilişdə sürüşmə düzəlişi.', 'Düzəldilmiş yeni səs faylı, orijinal toxunulmaz qalır.'),
+        ('Səssiz dron sinxronu.', 'Proqramda işləyir, sınaq mərhələsindədir.'),
+        ('Premiere Pro və DaVinci Resolve.', 'Hazır sinxron material XML kimi çıxır, Premiere üçün ayrıca panel var.')),
+    price_h='Paketlər', plans=(('14 günlük sınaq', '10 ₼', 'Proqramı öz çəkilişinizdə 14 gün yoxlayın.', '14 günlük sınaq'), ('Tam versiya', '35 ₼', 'Müddətsiz istifadə, bir kompüter üçün. Sonrakı yeniləmələr pulsuzdur.', 'tam versiya')), vip=('Vacib:', 'İndi tam versiyanı (35 ₼) alanlar sonrakı bütün yeniləmələri pulsuz alır. Yeni özəlliklər gəldikcə yeni alıcılar üçün qiymət artacaq, sizdən əlavə ödəniş istənilmir.'), bugs=('Xəta hesabatları.', 'Proqramda xəta baş verəndə avtomatik qeyd olunur və internet olanda kamera və dron modeli, video formatı və kompüterin əsas parametrləri ilə birlikdə bizə göndərilir ki, yeniləmələrdə düzəldək. Video və səs fayllarınız göndərilmir.'), buy='WhatsApp-da kod alın', want='Salam, AhadAliFilms Pro Edit üçün aktivasiya kodu almaq istəyirəm: ',
+    act_h='Aktivasiya kodu necə alınır', acts=(('Yükləyin və quraşdırın', 'Dili seçin, razılaşmanı oxuyub qəbul edin.'), ('WhatsApp-da yazın', 'Paketi seçin. Ödənişdən sonra sizə kod göndərilir.'), ('Kodu daxil edin', 'Adınızı, telefonunuzu və kodu yazıb «Aktivləşdir» basın. İnternet lazımdır.')), act_note='Bir kod yalnız bir kompüterdə işləyir. Montaj üçün Adobe Premiere Pro və ya DaVinci Resolve lazımdır (proqrama daxil deyil).',
     cta_h='Maraqlanırsınız?', cta='Sualınızı yazın, proqramın indiki imkanlarını danışaq.', cta_btn='WhatsApp-da yazın'),
 'ru': dict(
     kicker='Программное обеспечение',
-    lead='Программа для Windows, которая собирает все камеры свадебной съёмки, мастер-звук и клипы с дрона на одной временной шкале. Вы проверяете и переходите к монтажу.',
+    lead='Вернулись со свадьбы, карты заполнены. Добавьте файлы и нажмите «Начать»: Pro Edit выстроит все камеры по звуку на одной шкале и подготовит таймлайн для Premiere. Он находит место и немым кадрам с дрона (эта функция в стадии тестирования).',
     ask='Спросить в WhatsApp', watch='Видео о программе', download='Скачать программу',
-    meta='Windows 10 / 11, 64 бит · Локальная синхронизация работает без интернета · AZ, TR, EN, RU',
+    meta='Windows 10 / 11, 64 бит · Пробная на 14 дней 10 ₼ · Полная версия 35 ₼ · Нужен код активации · AZ, TR, EN, RU',
     hello='Здравствуйте, меня интересует программа AhadAliFilms Pro Edit.',
     real='Настоящий экран программы с искусственными примерами файлов.',
     alt_timeline='Шкала времени Pro Edit: три наземные камеры, два клипа с дрона и мастер-звук; один клип с дрона выделен оранжевым для проверки',
     problem_h='Самая утомительная работа после свадьбы',
-    problem='Две-три наземные камеры, отдельный рекордер и дрон без звука. Часы на каждом устройстве могут отличаться, а у дрона нет звука. Перед монтажом всё приходится раскладывать вручную. Pro Edit сам готовит первичную раскладку.',
+    problem='Две-три наземные камеры, телефон, отдельный рекордер и дрон без звука. На ручную раскладку всего этого перед монтажом уходят часы. Pro Edit готовит эту раскладку за вас, вы проверяете и монтируете.',
     video_h='Короткое видео о программе', video_note='Озвучка и титры на азербайджанском языке.', video_open='Открыть видео', video_disk='Открыть видео на Яндекс Диске',
     features_h='Что делает программа',
     features=(('Умный импорт', 'Добавляйте карты камер, исходные MOV/MP4 с телефона и мастер-запись частями. Программа старается распознать модель камеры и распределяет клипы по каналам.'),
         ('Синхронизация по звуку', 'Наземные камеры выстраиваются по общему звуку с мастер-записью.'),
-        ('Клипы с дрона', 'У дрона нет звука: программа использует время из DJI SRT и общие моменты света и движения. Сомнительные клипы отмечаются как SYNC REVIEW.'),
+        ('Синхронизация немого дрона', 'У дрона нет звука, но Pro Edit по времени съёмки и общим моментам света и движения находит место кадра и ставит его на шкалу. Функция в стадии тестирования: сомнительные клипы помечаются SYNC REVIEW.'),
+        ('4K и видео с телефона', 'Работает с 4K современных камер и с оригинальными видео телефона. Синхронизация идёт по звуку. В нашей проверке PluralEyes не смог синхронизировать наши 4K-клипы, а Pro Edit это делает.'),
         ('Correct Drift', 'Создаёт новый исправленный WAV при расхождении часов на длинной съёмке. Оригинал остаётся.'),
         ('Master Level', 'Готовит отдельную копию мастер-звука с выровненным уровнем.'),
         ('Карта речи и музыки', 'Показывает участки речи и музыки в мастер-записи, экспортируется в CSV.'),
@@ -83,7 +110,7 @@ TEXT = {
     benefits=(('Меньше ручной работы.', 'Вы проверяете готовую раскладку вместо того, чтобы собирать её с нуля.'),
         ('Сомнительные места видны.', 'Клип, в котором программа не уверена, отмечается отдельно.'),
         ('Ваш монтажный редактор.', 'Результат выгружается в XML для Premiere или Resolve.'),
-        ('Файлы остаются у вас.', 'Синхронизация идёт на вашем компьютере, учётная запись не нужна, исходники не удаляются.'),
+        ('Видео остаются у вас.', 'Синхронизация идёт на вашем компьютере, видео и звук никуда не отправляются и не удаляются.'),
         ('Родом из свадебной съёмки.', 'Программа создаётся под задачи реального свадебного монтажа.')),
     steps_h='Шаг за шагом',
     steps=(('Добавьте файлы', 'Перетащите в «Умный импорт» файлы камер, телефона, дрона и мастер-звук. Храните Sony M01.XML и DJI SRT рядом с видео.'),
@@ -91,24 +118,38 @@ TEXT = {
         ('Этап дрона', 'Выберите быстрый, сбалансированный, профессиональный или глубокий режим. Лимит этапа: 5, 10, 15 или 30 минут.'),
         ('Проверьте', 'В клипах SYNC REVIEW найдите общий момент и при необходимости поправьте время вручную.'),
         ('Экспортируйте', 'Premiere XML, Premiere multicam, Resolve XML или отчёт CSV. Для Premiere есть отдельная панель.')),
+    srt=('Важно: не удаляйте SRT-файлы дрона.','После свадебной съёмки храните SRT-файлы дрона рядом с видео, в той же папке. Программа берёт из них время съёмки, и это помогает точнее находить и синхронизировать кадры без звука. Чтобы SRT записывались, перед съёмкой включите на дроне видеосубтитры («Video Subtitles»).'),
     honest_h='Говорим честно',
-    honest='Программа ещё дорабатывается. Клипы с дрона не всегда синхронизируются точно: часть требует проверки, часть может встать не на место. Перед монтажом просмотрите все клипы с дрона. В телефонном видео с переменной частотой кадров проверьте и конец клипа.',
+    honest='Синхронизация дрона в программе работает, но находится в стадии тестирования: часть клипов может не найтись или встать не на место. Перед монтажом просмотрите все клипы с дрона. При установке вы принимаете это в письменном соглашении, оплата только после этого.',
+    pay_h='За что вы платите', pay_lead='Это не только синхронизация по звуку. Вся подготовка свадебного монтажа в одной программе:', pay=(
+        ('Исходные файлы напрямую.', 'Не нужно сначала собирать проект в редакторе и выгружать XML.'),
+        ('Умный импорт.', 'Добавьте всё сразу, программа сама распределит камеры.'),
+        ('Папка сразу на камеру.', 'При желании перетащите папки Камера 1, Камера 2 прямо на свои каналы.'),
+        ('«Сменить канал» и «Проверить клип».', 'Перенесите клип на нужный канал, посмотрите сомнительный прямо в программе.'),
+        ('Баланс звука.', 'Отдельная копия мастер-звука с выровненным уровнем.'),
+        ('Карта речи и музыки.', 'Где в мастер-записи говорят, а где играет музыка.'),
+        ('Коррекция расхождения.', 'Новый исправленный звуковой файл для длинных съёмок, оригинал не меняется.'),
+        ('Синхронизация немого дрона.', 'Работает в программе, в стадии тестирования.'),
+        ('Premiere Pro и DaVinci Resolve.', 'Готовый синхронный материал в XML, для Premiere есть панель.')),
+    price_h='Тарифы', plans=(('Пробная на 14 дней', '10 ₼', 'Проверьте программу на своей съёмке 14 дней.', 'пробная на 14 дней'), ('Полная версия', '35 ₼', 'Без срока, на один компьютер. Будущие обновления бесплатны.', 'полная версия')), vip=('Важно:', 'Кто покупает полную версию (35 ₼) сейчас, получает все будущие обновления бесплатно. С появлением новых функций цена для новых покупателей вырастет, вам доплачивать не нужно.'), bugs=('Отчёты об ошибках.', 'Ошибки программы записываются автоматически и при наличии интернета отправляются нам вместе с моделью камеры и дрона, форматом видео и основными параметрами компьютера, чтобы мы исправили их в обновлениях. Ваши видео и звук не отправляются.'), buy='Получить код в WhatsApp', want='Здравствуйте, хочу получить код активации AhadAliFilms Pro Edit: ',
+    act_h='Как получить код активации', acts=(('Скачайте и установите', 'Выберите язык, прочитайте и примите соглашение.'), ('Напишите в WhatsApp', 'Выберите тариф. После оплаты вам пришлют код.'), ('Введите код', 'Укажите имя, телефон и код, нажмите «Активировать». Нужен интернет.')), act_note='Один код работает только на одном компьютере. Для монтажа нужен Adobe Premiere Pro или DaVinci Resolve (не входит в программу).',
     cta_h='Интересно?', cta='Напишите вопрос, расскажем о нынешних возможностях программы.', cta_btn='Написать в WhatsApp'),
 'en': dict(
     kicker='Software',
-    lead='A Windows app that brings every camera from a wedding shoot, the master audio and the drone clips onto one timeline. You check it and start editing.',
+    lead='Back from a wedding with full cards. Drop the files in and press Start: Pro Edit lines up every camera by sound on one timeline, ready for Premiere. It also finds the place of silent drone shots (this feature is in testing).',
     ask='Ask on WhatsApp', watch='Watch the video', download='Download the app',
-    meta='Windows 10 / 11, 64-bit · Local sync works offline · AZ, TR, EN, RU',
+    meta='Windows 10 / 11, 64-bit · 14-day trial 10 AZN · Full version 35 AZN · Activation code required · AZ, TR, EN, RU',
     hello='Hello, I am interested in AhadAliFilms Pro Edit.',
     real='A real screen of the app, filled with artificial sample files.',
     alt_timeline='Pro Edit timeline: three ground cameras, two drone clips and master audio; one drone clip is orange for review',
     problem_h='The most tiring job after a wedding',
-    problem='Two or three ground cameras, a separate audio recorder and a silent drone. Each device clock may differ, and the drone has no sound. Everything has to be lined up by hand before editing. Pro Edit prepares the first layout for you.',
+    problem='Two or three ground cameras, a phone, a separate audio recorder and a silent drone. Lining it all up by hand takes hours before you can edit. Pro Edit prepares that first layout, you check it and start editing.',
     video_h='Short explainer video', video_note='Voice-over and captions are in Azerbaijani.', video_open='Open the video', video_disk='Open the video on Yandex Disk',
     features_h='What the app does',
     features=(('Smart import', 'Add camera cards, original phone MOV/MP4 files and the master recording in batches. The app tries to recognise the camera model and sorts clips into channels.'),
         ('Audio sync', 'Ground cameras are placed using the sound they share with the master recording.'),
-        ('Drone clips', 'Drones record no sound: the app uses DJI SRT time data and shared light and motion events. Clips it is not sure about are marked SYNC REVIEW.'),
+        ('Silent drone sync', 'The drone records no sound, yet Pro Edit uses recording time and shared light and motion moments to find the shot and place it on the timeline. The feature is in testing: clips it is not sure about are marked SYNC REVIEW.'),
+        ('4K and phone video', 'Works with 4K from modern cameras and original phone videos. Sync is done by sound. In our own test PluralEyes could not sync our 4K clips; Pro Edit does.'),
         ('Correct Drift', 'Writes a new corrected WAV for clock drift on long recordings. The original stays.'),
         ('Master Level', 'Makes a separate copy of the master audio with an adjusted level.'),
         ('Speech and music map', 'Shows speech and music sections of the master recording, with CSV export.'),
@@ -122,7 +163,7 @@ TEXT = {
     benefits=(('Less manual work.', 'You check a ready layout instead of building the timeline from scratch.'),
         ('Doubtful spots are visible.', 'A clip the app is not sure about is marked separately.'),
         ('Keep your editor.', 'The result comes out as XML for Premiere or Resolve.'),
-        ('Files stay with you.', 'Sync runs on your computer, no account is needed, source files are not deleted.'),
+        ('Your videos stay with you.', 'Sync runs on your computer; video and audio files are not uploaded or deleted.'),
         ('Born on wedding shoots.', 'The app is built around the needs of real wedding editing.')),
     steps_h='Step by step',
     steps=(('Add your files', 'Drop camera, phone, drone and master audio files into Smart import. Keep Sony M01.XML and DJI SRT files next to the video.'),
@@ -130,8 +171,21 @@ TEXT = {
         ('Drone stage', 'Choose Fast, Balanced, Professional or Deep. The drone stage limit is 5, 10, 15 or 30 minutes.'),
         ('Check', 'In SYNC REVIEW clips find a shared moment and set the time by hand if needed.'),
         ('Export', 'Premiere XML, Premiere multicam, Resolve XML or a CSV report. There is also a Premiere panel.')),
+    srt=('Important: keep the drone SRT files.','After a wedding shoot, keep the drone SRT files next to the videos, in the same folder. The app uses the recording time in them, which improves finding and syncing silent drone shots. To record SRT files, turn on Video Subtitles on the drone before filming.'),
     honest_h='To be clear',
-    honest='The app is still being improved. Drone clips are not always synced exactly: some need review and some may land in the wrong place. Watch every drone clip before editing. For variable frame rate phone video, check the end of the clip too.',
+    honest='Drone synchronisation works in the app but is in testing: some clips may not be found or may land in the wrong place. Watch every drone clip before editing. You accept this in a written agreement during setup, and pay only after that.',
+    pay_h='What you pay for', pay_lead='Not just audio sync. All the preparation for a wedding edit in one app:', pay=(
+        ('Raw files go straight in.', 'No need to build a project in your editor and export XML first.'),
+        ('Smart import.', 'Drop everything at once and the app sorts the cameras.'),
+        ('Drag a folder onto a camera.', 'If you like, drop your Camera 1 and Camera 2 folders straight onto their channels.'),
+        ('“Change channel” and “Review clip”.', 'Move a clip to the right channel, check a doubtful one inside the app.'),
+        ('Audio level.', 'A separate copy of the master audio with a balanced level.'),
+        ('Speech and music map.', 'See where the master recording has talking and where it has music.'),
+        ('Drift correction.', 'A corrected new audio file for long recordings; the original is untouched.'),
+        ('Silent drone sync.', 'Works in the app, still in testing.'),
+        ('Premiere Pro and DaVinci Resolve.', 'Synced material comes out as XML, with a panel for Premiere.')),
+    price_h='Plans', plans=(('14-day trial', '10 AZN', 'Try the app on your own shoot for 14 days.', '14-day trial'), ('Full version', '35 AZN', 'No time limit, for one computer. Later updates are free.', 'full version')), vip=('Important:', 'Buy the full version (35 AZN) now and you get all later updates free. As new features arrive, the price for new buyers will go up; you pay nothing extra.'), bugs=('Error reports.', 'Errors are recorded automatically and, when you are online, sent to us with basic computer, camera and drone model and video format details so we can fix them in updates. Your video and audio files are not sent.'), buy='Get a code on WhatsApp', want='Hello, I want an activation code for AhadAliFilms Pro Edit: ',
+    act_h='How to get an activation code', acts=(('Download and install', 'Choose your language, read and accept the agreement.'), ('Write on WhatsApp', 'Pick a plan. You get your code after payment.'), ('Enter the code', 'Type your name, phone and the code, then press Activate. Internet is required.')), act_note='One code works on one computer only. Editing requires Adobe Premiere Pro or DaVinci Resolve (not included).',
     cta_h='Interested?', cta='Send your question and we will tell you what the app can do today.', cta_btn='Write on WhatsApp'),
 }
 
@@ -142,7 +196,15 @@ def h(value):
 
 def body(l, prefix, cfg, phone):
     """cfg = settings.software (Studio Admin); phone = saytın əlaqə nömrəsi."""
-    T = TEXT[l]
+    value = {k: cfg.get(k) if cfg.get(k) not in (None, '') else v for k, v in DEFAULTS.items()}
+    # Qiymətlər mətnin içində də keçir: yalnız hazır mətnlərdə dəyişilir, admin yazdıqlarına (yeniliklər, düymə) toxunulmur.
+    def priced(text):
+        if isinstance(text, tuple):
+            return tuple(priced(x) for x in text)
+        if not isinstance(text, str):
+            return text
+        return PRICE_IN_TEXT.sub(lambda m: str(value['trialPrice' if m[0] == '10' else 'price']), text)
+    T = {k: priced(v) for k, v in TEXT[l].items()}
     a = prefix + 'assets/proedit/'
     wa = 'https://wa.me/' + phone.lstrip('+') + '?text=' + quote(T['hello'])
 
@@ -162,7 +224,9 @@ def body(l, prefix, cfg, phone):
                  f'<a href="{h(src)}">{T["video_open"]}</a></video>{direct}{note}</section>')
         button_video = f'<a class="btn btn-outline" href="#video">{T["watch"]}</a>'
 
-    download = (cfg.get('download') or '').strip()
+    download = (cfg.get('download') or '').strip() or DEFAULT_DOWNLOAD
+    if is_disk(download):
+        download = disk_proxy(download)  # düymə faylı birbaşa Yandex-dən endirir
     button_download = ''
     if download and not cfg.get('downloadHidden'):
         labels = cfg.get('downloadLabel') or {}
@@ -176,11 +240,27 @@ def body(l, prefix, cfg, phone):
         f'<figcaption><strong>{x}.</strong> {y}</figcaption></figure>' for f, hh, w, x, y in T['screens'])
     benefits = ''.join(f'<li><strong>{x}</strong> {y}</li>' for x, y in T['benefits'])
     steps = ''.join(f'<li><span>{i}</span><div><h3>{x}</h3><p>{y}</p></div></li>' for i, (x, y) in enumerate(T['steps'], 1))
+    pay = ''.join(f'<li><strong>{x}</strong> {y}</li>' for x, y in T['pay'])
+    deal = DEAL[l]
+    coin = 'AZN' if l == 'en' else '₼'
+    old, now = value['laterPrice'], value['price']
+    def offer(index):
+        # İkinci paket tam versiyadır: sonrakı qiymət böyükdürsə, endirim kimi göstərilir.
+        if index != 1 or old <= now:
+            return ''
+        return (f'<p class="pe-deal"><span>−{round((old - now) * 100 / old)}%</span> {deal["badge"]}</p>'
+                f'<p class="pe-later">{deal["later"]}: <s>{old} {coin}</s></p>')
+    plans = ''.join(
+        f'<li{" class=pe-best" if offer(i) else ""}><h3>{x}</h3>{offer(i)}<p class="pe-price">{price}</p><p>{y}</p>' + (f'<p>{deal["note"]}</p>' if offer(i) else '') + f'<p><a class="btn btn-gold" href="https://wa.me/{phone.lstrip("+")}?text={quote(T["want"] + what)}">{T["buy"]}</a></p></li>'
+        for i, (x, price, y, what) in enumerate(T['plans']))
+    news = ''.join(f'<li>{h(line.strip())}</li>' for line in str((cfg.get('news') or {}).get(l) or '').splitlines() if line.strip())
+    news = f'<section><h2>{deal["news"]} · {h(value["version"])}</h2><ul class="pe-benefits">{news}</ul></section>' if news else ''
+    acts = ''.join(f'<li><span>{i}</span><div><h3>{x}</h3><p>{y}</p></div></li>' for i, (x, y) in enumerate(T['acts'], 1))
     return f'''<div class="pe">
 <section class="wrap pe-hero">
 <div class="pe-hero-text">
 <p class="pe-kicker">{T['kicker']}</p>
-<h1>AhadAliFilms Pro Edit</h1>
+<h1>AhadAliFilms Pro Edit <span class="pe-version">{h(value['version'])}</span></h1>
 <p class="pe-lead">{T['lead']}</p>
 <p class="pe-actions">{button_download}<a class="btn {ask_style}" href="{wa}">{T['ask']}</a>{button_video}</p>
 <p class="pe-meta">{T['meta']}</p>
@@ -194,6 +274,11 @@ def body(l, prefix, cfg, phone):
 <section><h2>{T['screens_h']}</h2><div class="pe-screens">{screens}</div><p class="pe-note">{T['screens_note']}</p></section>
 <section><h2>{T['benefits_h']}</h2><ul class="pe-benefits">{benefits}</ul></section>
 <section><h2>{T['steps_h']}</h2><ol class="pe-steps">{steps}</ol></section>
+<section><h2>{T['pay_h']}</h2><p>{T['pay_lead']}</p><ul class="pe-benefits">{pay}</ul></section>
+{news}<section id="paketler"><h2>{T['price_h']}</h2><ul class="pe-plans">{plans}</ul><p class="pe-vip"><strong>{T['vip'][0]}</strong> {T['vip'][1]}</p></section>
+<section><h2>{T['act_h']}</h2><ol class="pe-steps">{acts}</ol><p class="pe-note">{T['act_note']}</p></section>
+<section><h2>{T['bugs'][0]}</h2><p>{T['bugs'][1]}</p></section>
+<p class="pe-vip"><strong>{T['srt'][0]}</strong> {T['srt'][1]}</p>
 <section class="pe-honest"><h2>{T['honest_h']}</h2><p>{T['honest']}</p></section>
 <section class="pe-cta"><h2>{T['cta_h']}</h2><p>{T['cta']}</p><p><a class="btn btn-gold" href="{wa}">{T['cta_btn']}</a></p></section>
 </div></div>'''
