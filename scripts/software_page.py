@@ -7,8 +7,8 @@ from urllib.parse import quote
 from site_features import is_disk, disk_proxy
 
 # Standart izah videosu (altyazı və afişa bu videoya aiddir). js/studio-content.mjs-dəki SOFTWARE_VIDEO ilə eyni olmalıdır.
-DEFAULT_VIDEO = 'https://disk.yandex.com.tr/i/Gl2gDJnZMrQREQ'
-DEFAULT_VIDEO_TALL = 'https://disk.yandex.com.tr/i/FVQeIMNVwGnylw'
+DEFAULT_VIDEO = 'https://disk.yandex.com.tr/i/ihUDg0TIWNStdQ'
+DEFAULT_VIDEO_TALL = 'https://disk.yandex.com.tr/i/sm_E5EgwbgGsBQ'
 # Proqramın son quraşdırma faylı (Studio Admin-dəki link boş olanda).
 DEFAULT_DOWNLOAD = 'https://disk.yandex.com.tr/d/X5-qvc7sBxxoMw'
 # Studio Admin-dəki boş sahələr üçün. js/studio-content.mjs-dəki SOFTWARE_DEFAULTS ilə eyni olmalıdır.

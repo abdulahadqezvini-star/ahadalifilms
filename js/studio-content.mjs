@@ -212,9 +212,9 @@ function onlyKeys(value, allowed) {
 
 // Studio Admin «Proqram»: video (Yandex Disk və ya birbaşa MP4), yükləmə linki, düymə yazısı, görünüş.
 // Standart izah videosu. scripts/software_page.py-dəki DEFAULT_VIDEO ilə eyni olmalıdır.
-export const SOFTWARE_VIDEO = 'https://disk.yandex.com.tr/i/Gl2gDJnZMrQREQ';
+export const SOFTWARE_VIDEO = 'https://disk.yandex.com.tr/i/ihUDg0TIWNStdQ';
 // Telefon (9:16) videosu; kompüter videosu dəyişdirilibsə, işlənmir.
-export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/FVQeIMNVwGnylw';
+export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/sm_E5EgwbgGsBQ';
 // Boş sahələrin standart dəyərləri. scripts/software_page.py ilə eyni olmalıdır.
 export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/X5-qvc7sBxxoMw', testDownload: 'https://disk.yandex.com.tr/d/18iLZFvNcXb4RQ', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
 export function validSoftware(value) {
