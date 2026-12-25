@@ -19,7 +19,7 @@ def wedding(x):
         ' '.join(x[k].get('az', '') for k in ('category', 'title', 'description')).lower()))
 
 
-def similar(l, x, projects, link, text, cover, untitled):
+def similar(l, x, projects, link, text, cover, untitled, names={}):
     if x not in projects:
         return ''
     def sections(item):
@@ -38,6 +38,8 @@ def similar(l, x, projects, link, text, cover, untitled):
         name = text(item['title'], l)
         if item['id'] in untitled:
             name = text(item['description'], l) or name
+        if item['id'] in names and item.get('textMode') != 'none' and not item.get('hideInfo'):
+            name = names[item['id']]['title'][l]
         url = link(l, 'project/' + item['id'])
         cards.append(f'<a href="{h(url)}"><img src="{h(cover(item))}" alt="" loading="lazy" {focus_style(item)}><span>{h(name)}</span></a>')
     if not cards:

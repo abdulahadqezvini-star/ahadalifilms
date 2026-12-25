@@ -378,6 +378,17 @@ def project_service(x):
 SERVICE_NOTES={'service-1':(('Toy günü iki kamera sabit planda mərasimi izləyir, üçüncü kamera gimbalda hərəkətli kadrları çəkir. Çıxışların səsini ayrıca yazırıq. İstəyə görə YouTube yayımı və zaldakı ekrana görüntü ötürülməsi əvvəlcədən planlaşdırılır.',
                              'На свадьбе две камеры снимают церемонию с постоянных точек, а третья на стабилизаторе снимает в движении. Звук выступлений записываем отдельно. Трансляцию на YouTube и вывод изображения на экран в зале обсуждаем заранее.'),
                             '_UyseScmQWY',('Boradigah toy filminə bax','Посмотреть свадебный фильм из Борадигяха'))}
+# Search texts for project, service and local pages. Cards and Studio Admin content stay untouched.
+SEO_TEXTS=json.loads((R/'data/seo_texts.json').read_text(encoding='utf-8'))
+def seo_works(ids,l):
+ found={x['id']:x for x in visible('projects')}
+ items=[found[i] for i in ids if i in found]
+ title={'az':'Çəkdiyimiz işlər','ru':'Наши работы','en':'Our work'}[l]
+ return f'<h2>{title}</h2>'+grid(items,l) if items else ''
+def seo_faq(faq,l):
+ if not faq:return ''
+ title={'az':'Tez-tez verilən suallar','ru':'Частые вопросы','en':'Frequently asked questions'}[l]
+ return f'<h2>{title}</h2>'+''.join(f'<details><summary>{h(q[l])}</summary><p>{h(a[l])}</p></details>' for q,a in faq)
 LOCAL={
  'masalli':{'nav':{'az':'Masallı videoqraf','ru':'Видеограф в Масаллы','en':'Videographer in Masalli'},
   'title':{'az':'Masallı videoqraf — toy, nişan və xına çəkilişi','ru':'Видеограф в Масаллы — свадьба, помолвка, хна | Ахад Алиев','en':'Videographer in Masalli — wedding, engagement, henna'},
@@ -667,8 +678,13 @@ for l in LANGS:
   actions=(f'<div class="project-actions">'+(f'<a class="btn btn-gold" href="{order}">{tr(l,"Bu üslubda çəkiliş sifariş et","Заказать съёмку в этом стиле")}</a>' if 'booking' not in hidden else '')
            +f'<button class="btn btn-outline share-project">{tr(l,"Layihəni paylaş","Поделиться")}</button>'
            +f'<a class="text-link" href="{link(l,back)}">{h(label(l,back))}</a></div>')
-  related=similar(l,x,eligible if portfolio_keys else [],link,t,project_cover,untitled)
-  render(l,'project/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l),'visually-hidden' if x['id'] in untitled else '',x.get('textMode',''))+wrap(youtube_embed(x,l)+projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),t(x['title'],l),t(x['description'],l),x['cover'],parent=x['section'])
+  related=similar(l,x,eligible if portfolio_keys else [],link,t,project_cover,untitled,SEO_TEXTS['projects'])
+  # textMode "none" / hideInfo: the owner hid this text on purpose, so no search text either.
+  hide_text=x.get('textMode')=='none' or x.get('hideInfo')
+  extra=None if hide_text else SEO_TEXTS['projects'].get(x['id'])
+  page_title=extra['title'][l] if extra else t(x['title'],l)
+  page_desc=extra['description'][l] if extra else t(x['description'],l)
+  render(l,'project/'+x['id'],heading(l,page_title,page_desc,'visually-hidden' if x['id'] in untitled and not extra else '',x.get('textMode',''))+wrap(youtube_embed(x,l)+projectcard(x,l,False)+actions+related+project_comments(x['id'],l,S.get('reviewOptions') or {})),page_title,page_desc,x['cover'],parent=x['section'])
  gear_title=pick(l,gear_titles)
  gear_intro=tr(l,'Kamera və obyektivlərdən işıq və səsə qədər çəkilişdə istifadə etdiyim avadanlıqlar.',
                'Мой комплект для съёмок: камеры, объективы, свет, звук и стабилизация.')
@@ -691,7 +707,11 @@ for l in LANGS:
   gallery_link=f'<a href="{link(l,"gallery")}">{h(label(l,"gallery"))}</a>' if x['id']=='photo' and 'gallery' not in hidden else ''
   service_cards.append(f'<article id="service-{h(x["id"])}" class="service-card service-scene"><img alt="" decoding="async" loading="lazy" src="{h(path(service_art(x)))}"><div><h3><a href="{service_link}">{h(t(x["title"],l))}</a></h3><p>{h(t(x["description"],l))}</p>{gallery_link}</div></article>')
   if x['id']=='live-info':continue
-  render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+scenic('services',wrap(service_note(x['id'],l)+f'<a class="btn btn-gold" href="{order}">{h(label(l,"booking"))}</a>'+gallery_link)),t(x['title'],l),t(x['description'],l),image=service_art(x),parent='services')
+  more_text=SEO_TEXTS['services'].get(x['id']) or {}
+  paragraphs=''.join(f'<p>{h(y[l])}</p>' for y in more_text.get('p',[]))
+  places=''.join(f'<a class="btn btn-outline" href="{link(l,"local/"+k)}">{h(LOCAL[k]["nav"][l])}</a> ' for k in LOCAL) if x['id'] in ('service-1','service-4') else ''
+  buttons=f'<div class="project-actions"><a class="btn btn-gold" href="{order}">{h(label(l,"booking"))}</a> {places}</div>' if places else f'<a class="btn btn-gold" href="{order}">{h(label(l,"booking"))}</a>'
+  render(l,'service/'+x['id'],heading(l,t(x['title'],l),t(x['description'],l))+scenic('services',wrap(service_note(x['id'],l)+paragraphs+buttons+gallery_link+seo_works(more_text.get('works',[]),l)+seo_faq(more_text.get('faq'),l))),more_text['title'][l] if more_text else t(x['title'],l),more_text['desc'][l] if more_text else t(x['description'],l),image=service_art(x),parent='services')
  # Pro Edit: «Xidmətlər»də ayrıca kart və bir neçə hazır sual («Proqram» səhifəsi gizlidirsə, heç biri yoxdur).
  software_faq=''
  if not SOFTWARE.get('hidden'):
@@ -705,8 +725,10 @@ for l in LANGS:
   svc=''.join(f'<li><a href="{link(l,"service/"+x["id"])}">{h(t(x["title"],l))}</a></li>' for x in visible('services') if x['id']!='live-info')
   body=''.join(f'<p>{h(x[l])}</p>' for x in c['text'])
   contact={'az':'Əlaqə: WhatsApp və ya zəng 051 338 71 00.','ru':'Связь: WhatsApp или звонок 051 338 71 00.','en':'Contact: WhatsApp or call 051 338 71 00.'}[l]
-  main=heading(l,c['h1'][l],c['desc'][l])+wrap(body+f'<h2>{h(c["h2"][l])}</h2><ul class="local-list">{svc}</ul><p>{h(contact)}</p><p class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> <a class="btn btn-outline" href="{link(l,"portfolio")}">{h(label(l,"portfolio"))}</a> <a class="btn btn-outline" href="{link(l,"local/"+other)}">{h(LOCAL[other]["nav"][l])}</a></p>')
-  render(l,'local/'+k,main,c['title'][l],c['desc'][l],image='assets/scenes/services.webp',parent='services')
+  local=SEO_TEXTS['local'][k]
+  body+=''.join(f'<p>{h(x[l])}</p>' for x in local['intro'])
+  main=heading(l,local['h1'][l],local['desc'][l])+wrap(body+seo_works(local['works'],l)+f'<h2>{h(c["h2"][l])}</h2><ul class="local-list">{svc}</ul><p>{h(contact)}</p><p class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> <a class="btn btn-outline" href="{link(l,"portfolio")}">{h(label(l,"portfolio"))}</a> <a class="btn btn-outline" href="{link(l,"local/"+other)}">{h(LOCAL[other]["nav"][l])}</a></p>'+seo_faq(local['faq'],l))
+  render(l,'local/'+k,main,local['title'][l],local['desc'][l],image='assets/scenes/services.webp',parent='services')
  more=''.join(f'<a class="btn btn-outline" href="{link(l,k)}">{h(label(l,k))}</a>' for k in ('equipment','studio') if k not in hidden)
  render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq'))+software_faq)))
  photos=visible('gallery')
