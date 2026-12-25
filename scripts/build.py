@@ -409,7 +409,9 @@ def local_note(l):
  text={'az':f'Masallıda yaşayıram və <a class="text-link" href="{a}">Masallı</a>, <a class="text-link" href="{b}">Lənkəran</a> və Astarada toy, nişan, xına və klip çəkilişi edirəm.',
        'ru':f'Живу в Масаллы и снимаю свадьбы, помолвки, хну и клипы в <a class="text-link" href="{a}">Масаллы</a>, <a class="text-link" href="{b}">Ленкорани</a> и Астаре.',
        'en':f'I live in Masalli and film weddings, engagements, henna nights and music videos in <a class="text-link" href="{a}">Masalli</a>, <a class="text-link" href="{b}">Lankaran</a> and Astara.'}[l]
- return f'<p class="local-note">{text}</p>'
+ studio=SEO_TEXTS['studioPage']
+ more={'az':'Komandamız və texnikamız haqqında','ru':'О нашей команде и технике','en':'About our crew and equipment'}[l]
+ return f'<p class="local-note">{text} {more}: <a class="text-link" href="{link(l,"video-studiya")}">{h(studio["nav"][l])}</a>.</p>'
 def service_note(service_id,l):
  if service_id not in SERVICE_NOTES:return ''
  text,project_id,more=SERVICE_NOTES[service_id]
@@ -727,8 +729,13 @@ for l in LANGS:
   contact={'az':'Əlaqə: WhatsApp və ya zəng 051 338 71 00.','ru':'Связь: WhatsApp или звонок 051 338 71 00.','en':'Contact: WhatsApp or call 051 338 71 00.'}[l]
   local=SEO_TEXTS['local'][k]
   body+=''.join(f'<p>{h(x[l])}</p>' for x in local['intro'])
-  main=heading(l,local['h1'][l],local['desc'][l])+wrap(body+seo_works(local['works'],l)+f'<h2>{h(c["h2"][l])}</h2><ul class="local-list">{svc}</ul><p>{h(contact)}</p><p class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> <a class="btn btn-outline" href="{link(l,"portfolio")}">{h(label(l,"portfolio"))}</a> <a class="btn btn-outline" href="{link(l,"local/"+other)}">{h(LOCAL[other]["nav"][l])}</a></p>'+seo_faq(local['faq'],l))
+  main=heading(l,local['h1'][l],local['desc'][l])+wrap(body+seo_works(local['works'],l)+f'<h2>{h(c["h2"][l])}</h2><ul class="local-list">{svc}</ul><p>{h(contact)}</p><p class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> <a class="btn btn-outline" href="{link(l,"portfolio")}">{h(label(l,"portfolio"))}</a> <a class="btn btn-outline" href="{link(l,"local/"+other)}">{h(LOCAL[other]["nav"][l])}</a> <a class="btn btn-outline" href="{link(l,"video-studiya")}">{h(SEO_TEXTS["studioPage"]["nav"][l])}</a></p>'+seo_faq(local['faq'],l))
   render(l,'local/'+k,main,local['title'][l],local['desc'][l],image='assets/scenes/services.webp',parent='services')
+ # Studio / crew page: only checkable facts (equipment list, YouTube counters with their date).
+ sp=SEO_TEXTS['studioPage']
+ facts=[x[l] for x in sp['facts']]+([] if SOFTWARE.get('hidden') else [sp['software'][l]])
+ studio_links=''.join(f'<a class="btn btn-outline" href="{link(l,k)}">{h(name)}</a> ' for k,name in [*((k,label(l,k)) for k in ('equipment',) if k not in hidden),*(('local/'+k,LOCAL[k]['nav'][l]) for k in LOCAL)])
+ render(l,'video-studiya',heading(l,sp['h1'][l],sp['desc'][l])+wrap(''.join(f'<p>{h(x[l])}</p>' for x in sp['p'])+f'<h2>{h(sp["factsTitle"][l])}</h2><ul class="local-list">'+''.join(f'<li>{h(x)}</li>' for x in facts)+f'</ul><div class="project-actions"><a class="btn btn-gold" href="{link(l,"booking")}">{h(label(l,"booking"))}</a> {studio_links}</div>'+seo_works(sp['works'],l)+seo_faq(sp['faq'],l)),sp['title'][l],sp['desc'][l],image='assets/scenes/services.webp',parent='services')
  more=''.join(f'<a class="btn btn-outline" href="{link(l,k)}">{h(label(l,k))}</a>' for k in ('equipment','studio') if k not in hidden)
  render(l,'services',heading(l,title_of(l,'services'))+scenic('services',wrap('<div class="services-grid">'+''.join(service_cards)+'</div>'+(f'<div class="project-actions">{more}</div>' if more else '')+f'<h2>{h(copy_text("sections","faq",l))}</h2>'+''.join(f'<details id="faq-{h(x["id"])}"><summary>{h(t(x["title"],l))}</summary><p>{h(t(x["description"],l))}</p></details>' for x in visible('faq'))+software_faq)))
  photos=visible('gallery')

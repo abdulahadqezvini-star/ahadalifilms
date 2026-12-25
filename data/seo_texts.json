@@ -333,9 +333,9 @@
    "h1": null,
    "p": [
     {
-     "az": "Çəkilişdən sonra montajı, rəng işləməsini və səsi özüm hazırlayıram. İstəyə görə toy karvanı və məkan dronla havadan çəkilir, sosial şəbəkə üçün qısa videolar hazırlanır.",
-     "ru": "После съёмки я сам делаю монтаж, цветокоррекцию и звук. По желанию кортеж и место снимаются с дрона, а для соцсетей готовятся короткие видео.",
-     "en": "After filming I do the editing, colour grading and sound myself. On request the procession and venue are filmed by drone, and short videos are made for social media."
+     "az": "Çəkilişdən sonra montajı, rəng işləməsini və səsi komandamız özü hazırlayır. İstəyə görə toy karvanı və məkan dronla havadan çəkilir, sosial şəbəkə üçün qısa videolar hazırlanır.",
+     "ru": "После съёмки наша команда сама делает монтаж, цветокоррекцию и звук. По желанию кортеж и место снимаются с дрона, а для соцсетей готовятся короткие видео.",
+     "en": "After filming our team does the editing, colour grading and sound. On request the procession and venue are filmed by drone, and short videos are made for social media."
     },
     {
      "az": "Masallı, Lənkəran, Astara, Cəlilabad, Yardımlı və Lerik rayonlarında çəkirik. Razılaşma ilə Bakıya və digər bölgələrə də gedirik.",
@@ -439,5 +439,117 @@
    ],
    "faq": []
   }
+ },
+ "studioPage": {
+  "nav": {
+   "az": "Masallı video studiya",
+   "ru": "Видеостудия в Масаллы",
+   "en": "Video studio in Masalli"
+  },
+  "title": {
+   "az": "Masallı video studiya və çəkiliş komandası — toy, klip, reklam",
+   "ru": "Видеостудия и съёмочная команда в Масаллы — свадьбы, клипы, реклама",
+   "en": "Video studio and film crew in Masalli — weddings, music videos, ads"
+  },
+  "h1": {
+   "az": "Masallıda video studiya və çəkiliş komandası",
+   "ru": "Видеостудия и съёмочная команда в Масаллы",
+   "en": "Video studio and film crew in Masalli"
+  },
+  "desc": {
+   "az": "AHADALIFILMS — Masallıda video çəkiliş komandası: 7 kamera, 2 dron, çəkiliş, montaj və canlı yayım. Toy, klip və reklam, bütün Azərbaycan üzrə.",
+   "ru": "AHADALIFILMS — съёмочная команда в Масаллы: 7 камер, 2 дрона, съёмка, монтаж и прямые трансляции. Свадьбы, клипы и реклама по всему Азербайджану.",
+   "en": "AHADALIFILMS is a film crew in Masalli: 7 cameras, 2 drones, filming, editing and live streaming. Weddings, music videos and ads across Azerbaijan."
+  },
+  "p": [
+   {
+    "az": "AHADALIFILMS Əhəd Əliyevin rəhbərlik etdiyi video çəkiliş komandasıdır. Masallının Qəzvinoba kəndində yerləşirik, Azərbaycanın demək olar ki, bütün bölgələrində çəkilişdə olmuşuq. Çəkilişdən hazır videoya qədər bütün işi özümüz görürük.",
+    "ru": "AHADALIFILMS — съёмочная команда под руководством Ахада Алиева. Мы находимся в селе Газвиноба Масаллинского района и работали почти во всех регионах Азербайджана. Делаем всё сами, от съёмки до готового видео.",
+    "en": "AHADALIFILMS is a film crew led by Ahad Aliyev. We are based in Qezvinoba village, Masalli, and have filmed in nearly every region of Azerbaijan. We handle everything ourselves, from filming to the finished video."
+   }
+  ],
+  "factsTitle": {
+   "az": "Rəqəmlər və faktlar",
+   "ru": "Цифры и факты",
+   "en": "Facts and figures"
+  },
+  "facts": [
+   {
+    "az": "2022-ci ildən çəkiliş və montaj, 2023-cü ildən AHADALIFILMS brendi.",
+    "ru": "Съёмка и монтаж с 2022 года, бренд AHADALIFILMS с 2023 года.",
+    "en": "Filming and editing since 2022, the AHADALIFILMS brand since 2023."
+   },
+   {
+    "az": "YouTube kanalımızda 100-dən çox video, 1,4 milyondan çox baxış və 5 min abunəçi var (dekabr 2026).",
+    "ru": "На нашем YouTube-канале более 100 видео, более 1,4 миллиона просмотров и 5 тысяч подписчиков (декабрь 2026).",
+    "en": "Our YouTube channel has over 100 videos, more than 1.4 million views and 5,000 subscribers (December 2026)."
+   },
+   {
+    "az": "Müğənnilər üçün hazırladığımız üç klip onların kanallarında 1,2 milyondan çox baxış toplayıb: “Başlandı Ərbəin”, “Çoknə Bəbe” və “Salam Hüseyn” (dekabr 2026).",
+    "ru": "Три клипа, которые мы сделали для исполнителей, набрали на их каналах более 1,2 миллиона просмотров: «Başlandı Ərbəin», «Çoknə Bəbe» и «Salam Hüseyn» (декабрь 2026).",
+    "en": "Three videos we made for artists have passed 1.2 million views on their channels: “Başlandı Ərbəin”, “Çoknə Bəbe” and “Salam Hüseyn” (December 2026)."
+   },
+   {
+    "az": "Texnika: üç Sony A7S III daxil olmaqla 7 kamera, DJI Air 3S və Air 2S dronları, üç DJI Ronin stabilizatoru, peşəkar işıq və səs.",
+    "ru": "Техника: 7 камер, включая три Sony A7S III, дроны DJI Air 3S и Air 2S, три стабилизатора DJI Ronin, профессиональный свет и звук.",
+    "en": "Equipment: 7 cameras including three Sony A7S III, DJI Air 3S and Air 2S drones, three DJI Ronin gimbals, professional lighting and sound."
+   },
+   {
+    "az": "Toyları YouTube-da canlı yayımlayır, görüntünü zaldakı böyük ekrana veririk.",
+    "ru": "Ведём прямые трансляции свадеб на YouTube и выводим изображение на большой экран в зале.",
+    "en": "We stream weddings live on YouTube and send the picture to the big screen in the hall."
+   }
+  ],
+  "software": {
+   "az": "Kameraları, master səsi və dronu sinxronlaşdıran öz montaj proqramımızı, AhadAliFilms Pro Edit-i hazırlamışıq.",
+   "ru": "Мы создали собственную программу для монтажа AhadAliFilms Pro Edit, которая синхронизирует камеры, мастер-звук и дрон.",
+   "en": "We built our own editing software, AhadAliFilms Pro Edit, which syncs cameras, master audio and drone footage."
+  },
+  "works": [
+   "_UyseScmQWY",
+   "TyqncRew_IU",
+   "Mfu_AdxfcmY",
+   "adil-toy-klipi",
+   "I5CH23PC7Ww",
+   "KKvWUKEDWd8"
+  ],
+  "faq": [
+   [
+    {
+     "az": "Masallıdan kənarda çəkiliş edirsiniz?",
+     "ru": "Вы снимаете за пределами Масаллы?",
+     "en": "Do you film outside Masalli?"
+    },
+    {
+     "az": "Bəli. Lənkəran, Astara, Cəlilabad, Yardımlı və Lerikə gəlirik, razılaşma ilə Bakıya və digər bölgələrə də gedirik.",
+     "ru": "Да. Приезжаем в Ленкорань, Астару, Джалилабад, Ярдымлы и Лерик, по договорённости в Баку и другие регионы.",
+     "en": "Yes. We travel to Lankaran, Astara, Jalilabad, Yardimli and Lerik, and by arrangement to Baku and other regions."
+    }
+   ],
+   [
+    {
+     "az": "Hansı işləri görürsünüz?",
+     "ru": "Какие съёмки вы делаете?",
+     "en": "What do you film?"
+    },
+    {
+     "az": "Toy, nişan, xına, ad günü, məktəb tədbiri, musiqi klipi, reklam, dron çəkilişi və sosial şəbəkə üçün qısa videolar.",
+     "ru": "Свадьбы, помолвки, хна, дни рождения, школьные мероприятия, клипы, реклама, съёмка с дрона и короткие видео для соцсетей.",
+     "en": "Weddings, engagements, henna nights, birthdays, school events, music videos, ads, drone filming and short videos for social media."
+    }
+   ],
+   [
+    {
+     "az": "Çəkilişi necə sifariş edim?",
+     "ru": "Как заказать съёмку?",
+     "en": "How do I book?"
+    },
+    {
+     "az": "Sifariş səhifəsində tarixi, məkanı və xidməti yazın, müraciət WhatsApp-da açılacaq. Tarix yalnız danışıqdan sonra təsdiqlənir.",
+     "ru": "Укажите дату, место и услугу на странице заказа, заявка откроется в WhatsApp. Дата подтверждается только после разговора.",
+     "en": "Enter the date, venue and service on the booking page and the request will open in WhatsApp. The date is confirmed only after we talk."
+    }
+   ]
+  ]
  }
 }
