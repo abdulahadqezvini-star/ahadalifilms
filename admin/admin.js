@@ -1519,7 +1519,7 @@ function renderSoftware(list) {
   const videoTall = add('Telefon videosu, 9:16 (Yandex Disk-də tək faylın linki və ya birbaşa MP4). Videonu dəyişəndə hər iki xananı yeniləyin; kompüter videosunu dəyişib buranı boş saxlasanız, telefonda da o göstərilir', 'url', current.videoTall || (current.video && current.video !== SOFTWARE_VIDEO ? '' : SOFTWARE_VIDEO_TALL));
   softwareCheck(form, videoTall, true);
   const showVideo = add('Video görünsün', 'checkbox', !current.videoHidden);
-  const testDownload = add('5 günlük pulsuz test linki (zip və ya exe faylının linki). Boşdursa, düymə WhatsApp-a yönəldir', 'url', current.testDownload || '');
+  const testDownload = add('5 günlük pulsuz test linki (zip və ya exe faylının linki). Boş saxlasanız, standart test faylı qalır', 'url', current.testDownload || SOFTWARE_DEFAULTS.testDownload);
   const download = add('Yükləmə linki (Yandex Disk-də tək faylın, məsələn Setup.exe və ya .zip faylının linki; qovluq linki işləmir). Yeni versiya çıxanda buranı dəyişin', 'url', current.download || SOFTWARE_DEFAULTS.download);
   softwareCheck(form, download, false);
   const showDownload = add('Yükləmə düyməsi görünsün', 'checkbox', !current.downloadHidden);
@@ -1562,7 +1562,7 @@ function renderSoftware(list) {
     if (videoTall.value.trim() && videoTall.value.trim() !== SOFTWARE_VIDEO_TALL) software.videoTall = videoTall.value.trim();
     if (!showVideo.checked) software.videoHidden = true;
     if (download.value.trim() && download.value.trim() !== SOFTWARE_DEFAULTS.download) software.download = download.value.trim();
-    if (testDownload.value.trim()) software.testDownload = testDownload.value.trim();
+    if (testDownload.value.trim() && testDownload.value.trim() !== SOFTWARE_DEFAULTS.testDownload) software.testDownload = testDownload.value.trim();
     if (!showDownload.checked) software.downloadHidden = true;
     const written = Object.entries(labels).map(([k, i]) => [k, i.value.trim()]).filter(([, v]) => v);
     if (written.length) software.downloadLabel = Object.fromEntries(written);

@@ -10,7 +10,7 @@ from site_features import is_disk, disk_proxy
 DEFAULT_VIDEO = 'https://disk.yandex.com.tr/i/Gl2gDJnZMrQREQ'
 DEFAULT_VIDEO_TALL = 'https://disk.yandex.com.tr/i/FVQeIMNVwGnylw'
 # Proqramın son quraşdırma faylı (Studio Admin-dəki link boş olanda).
-DEFAULT_DOWNLOAD = 'https://disk.yandex.com.tr/d/BnO_kRTw5GQtMg'
+DEFAULT_DOWNLOAD = 'https://disk.yandex.com.tr/d/X5-qvc7sBxxoMw'
 # Studio Admin-dəki boş sahələr üçün. js/studio-content.mjs-dəki SOFTWARE_DEFAULTS ilə eyni olmalıdır.
 DEFAULTS = {'version': 'V1', 'trialPrice': 10, 'price': 35, 'laterPrice': 55}
 DEAL = {
@@ -192,7 +192,7 @@ TEXT = {
 
 
 # The free 5-day test: its own download, set in Studio Admin (a zip or an exe on Yandex Disk or elsewhere).
-DEFAULT_TEST = ''
+DEFAULT_TEST = 'https://disk.yandex.com.tr/d/18iLZFvNcXb4RQ'
 TEST = {
     'az': ('5 günlük pulsuz testi yüklə', '5 günlük test müddətində proqramın bütün imkanlarından tam istifadə edə bilərsiniz. Yoxlayın və necə işlədiyini özünüz görün. Ödəniş, kart və kod tələb olunmur.'),
     'ru': ('Скачать бесплатный тест на 5 дней', 'В течение 5 дней теста доступны все возможности программы. Попробуйте и убедитесь сами. Оплата, карта и код не нужны.'),
