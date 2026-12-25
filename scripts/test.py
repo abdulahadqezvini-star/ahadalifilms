@@ -62,11 +62,11 @@ for file in pages:
         continue
     if not soup.select_one('meta[name=description]')['content'] or len(soup.select('h1')) != 1:
         errors.append(f'{relative} missing page title or description')
-    if soup.select_one('link[rel=canonical]')['href'] != page_url:
+    if soup.select_one('link[rel=canonical]')['href'] != page_url.lower():
         errors.append(f'{relative} wrong canonical')
     alternate_path = relative.removeprefix('ru/').removeprefix('en/').removesuffix('index.html')
     alternates = {tag['hreflang']: tag['href'] for tag in soup.select('link[hreflang]')}
-    if alternates != {'az': base + alternate_path, 'ru': base + 'ru/' + alternate_path, 'en': base + 'en/' + alternate_path, 'x-default': base + alternate_path}:
+    if alternates != {'az': base + alternate_path.lower(), 'ru': base + 'ru/' + alternate_path.lower(), 'en': base + 'en/' + alternate_path.lower(), 'x-default': base + alternate_path.lower()}:
         errors.append(f'{relative} wrong hreflang')
     page_language = 'ru' if relative.startswith('ru/') else 'en' if relative.startswith('en/') else 'az'
     if soup.html.get('lang') != page_language:
@@ -78,7 +78,7 @@ for file in pages:
     if preview and 'noindex' not in robots:
         errors.append(f'{relative} missing preview noindex')
     if 'noindex' not in robots:
-        expected_urls.add(page_url)
+        expected_urls.add(page_url.lower())
     for script in soup.select('script[type="application/ld+json"]'):
         sha = base64.b64encode(hashlib.sha256(script.string.encode()).digest()).decode()
         if f"'sha256-{sha}'" not in headers:

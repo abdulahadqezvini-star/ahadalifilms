@@ -168,6 +168,8 @@ _sf.REVIEWS_ON = S.get('reviewsEnabled', True) is not False
 if not _sf.REVIEWS_ON: hidden.add('reviews')
 def loc(l,key='home'):return (('' if l=='az' else l+'/')+('' if key=='home' else key+'/'))
 def link(l,key):return PREFIX+loc(l,key)
+# Netlify böyük hərfli ünvanı kiçik hərfliyə 301 ilə yönləndirir: axtarış sistemlərinə birbaşa kiçik hərfli ünvan verilir.
+def public_url(l,key):return BASE+'/'+loc(l,key).lower()
 def tr(l,a,r):return a if l=='az' else r if l=='ru' else en_text(a,r)
 def label(l,k):return copy_text('menu',k,l) if k in copy_defaults['menu'] else pick(l,labels[k])
 def heading(l,title,desc='',h1_class='',mode=''):
@@ -527,7 +529,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  foot=soup.select_one('footer .footer');foot.append(B((f'<a href="{link(l,"reviews")}#write-review">{h(copy_text("sections","reviewForm",l))}</a>' if 'reviews' not in hidden else '')+f'<a href="{link(l,"privacy")}">{h(label(l,"privacy"))}</a>','html.parser'))
  title=(title or (title_of(l,key) if key in copy_defaults['titles'] else label(l,key) if key in labels else key))+' | AHADALIFILMS'
  desc=desc or (pick(l,section_descriptions[key]) if key in section_descriptions else title)
- canon=BASE+'/'+loc(l,key)
+ canon=public_url(l,key)
  indexable=index and not PREVIEW and key not in ('search','reviews') and not key.startswith('gear/') and (parent or key) not in hidden
  if key=='drone':image='assets/drone.webp'
  if backgrounds.get(key) and not is_disk(backgrounds[key]):image=backgrounds[key]
@@ -546,7 +548,7 @@ def render(l,key,main,title=None,desc=None,image=None,parent=None,index=True):
  if key=='software':
   soup.head.append(B(f'<link rel="stylesheet" href="{PREFIX}css/proedit.css">','html.parser'))
   soup.head.append(B(f'<script defer src="{PREFIX}js/proedit.js"></script>','html.parser'))
- for a in soup.select('link[hreflang]'):a['href']=BASE+'/'+loc(a['hreflang'] if a['hreflang'] in ('ru','en') else 'az',key)
+ for a in soup.select('link[hreflang]'):a['href']=public_url(a['hreflang'] if a['hreflang'] in ('ru','en') else 'az',key)
  locale_meta=soup.find('meta',attrs={'property':'og:locale'})
  if locale_meta:locale_meta['content']={'az':'az_AZ','ru':'ru_RU','en':'en_US'}[l]
  alt_meta=soup.find('meta',attrs={'property':'og:locale:alternate'})
@@ -783,8 +785,8 @@ for entry in search:
 (OUT/'data/site-labels.json').write_text(json.dumps({scope:{key:dict(zip(('az','ru','en'),(*pair,pick('en',pair)))) for key,pair in group.items()} for scope,group in copy_defaults.items()},ensure_ascii=False),encoding='utf-8')
 def sitemap_entry(l,key,canon):
  langs={x for x,k,_ in urls if k==key}
- alt=''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{h(BASE+"/"+loc(x,key))}"/>' for x in LANGS if x in langs)
- if 'az' in langs:alt+=f'<xhtml:link rel="alternate" hreflang="x-default" href="{h(BASE+"/"+loc("az",key))}"/>'
+ alt=''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{h(public_url(x,key))}"/>' for x in LANGS if x in langs)
+ if 'az' in langs:alt+=f'<xhtml:link rel="alternate" hreflang="x-default" href="{h(public_url("az",key))}"/>'
  return f'<url><loc>{h(canon)}</loc><lastmod>{BUILD_DATE}</lastmod>{alt if len(langs)>1 else ""}</url>'
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+''.join(sitemap_entry(*x) for x in urls)+'</urlset>',encoding='utf-8')
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n'+('' if PREVIEW else f'Sitemap: {BASE}/sitemap.xml\n'),encoding='utf-8')
