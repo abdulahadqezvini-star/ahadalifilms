@@ -380,6 +380,10 @@ SERVICE_NOTES={'service-1':(('Toy günü iki kamera sabit planda mərasimi izlə
                             '_UyseScmQWY',('Boradigah toy filminə bax','Посмотреть свадебный фильм из Борадигяха'))}
 # Search texts for project, service and local pages. Cards and Studio Admin content stay untouched.
 SEO_TEXTS=json.loads((R/'data/seo_texts.json').read_text(encoding='utf-8'))
+# A project text applies only while its card title is still the one it was written for:
+# a new title typed in Studio Admin always wins.
+_titles={x['id']:((x.get('title') or {}).get('az') or '').strip() for x in D['projects']}
+SEO_TEXTS['projects']={k:v for k,v in SEO_TEXTS['projects'].items() if _titles.get(k)==v['forTitle']}
 def seo_works(ids,l):
  found={x['id']:x for x in visible('projects')}
  items=[found[i] for i in ids if i in found]
