@@ -219,7 +219,7 @@ export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/FVQeIMNVwGnylw'
 export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/BnO_kRTw5GQtMg', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
 export function validSoftware(value) {
   if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoTall', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel',
-    'version', 'trialPrice', 'price', 'laterPrice', 'news'])) return false;
+    'version', 'trialPrice', 'price', 'laterPrice', 'news', 'testDownload'])) return false;
   const { version = '', news = {} } = value;
   if (typeof version !== 'string' || version.length > 20) return false;
   for (const key of ['trialPrice', 'price', 'laterPrice'])
@@ -234,6 +234,7 @@ export function validSoftware(value) {
     if (!url || !(isDiskVideo(link) || /\.(mp4|webm|m4v)$/i.test(url.pathname))) return false;
   }
   if (download !== '' && !httpsUrl(download)) return false;
+  if (value.testDownload !== undefined && value.testDownload !== '' && !httpsUrl(value.testDownload)) return false;
   return record(label) && onlyKeys(label, ['az', 'ru', 'en']) &&
     Object.values(label).every(text => typeof text === 'string' && text.length <= 60);
 }

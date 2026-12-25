@@ -33,7 +33,7 @@ TEXT = {
     kicker='Proqram təminatı',
     lead='Toydan qayıtdınız, kartlar dolu. Faylları atın, «Başla» basın: Pro Edit bütün kameraları səsə görə bir zaman xəttinə düzür və Premiere üçün hazır şəkildə təqdim edir. Səssiz dron kadrlarının yerini də tapır (bu funksiya sınaq mərhələsindədir).',
     ask='WhatsApp-da soruşun', watch='İzah videosu', download='Proqramı yüklə',
-    meta='Windows 10 / 11, 64 bit · 14 günlük sınaq 10 ₼ · Tam versiya 35 ₼ · Aktivasiya kodu ilə · AZ, TR, EN, RU',
+    meta='Windows 10 / 11, 64 bit · 5 günlük pulsuz test · Tam versiya 35 ₼ · Aktivasiya kodu ilə · AZ, TR, EN, RU',
     hello='Salam, AhadAliFilms Pro Edit proqramı ilə maraqlanıram.',
     real='Proqramın real ekranı, süni nümunə fayllarla.',
     alt_timeline='Pro Edit zaman xətti: üç yer kamerası, iki dron klipi və master səs; bir dron klipi yoxlama üçün narıncı rəngdədir',
@@ -79,14 +79,14 @@ TEXT = {
         ('Uzun çəkilişdə sürüşmə düzəlişi.', 'Düzəldilmiş yeni səs faylı, orijinal toxunulmaz qalır.'),
         ('Səssiz dron sinxronu.', 'Proqramda işləyir, sınaq mərhələsindədir.'),
         ('Premiere Pro və DaVinci Resolve.', 'Hazır sinxron material XML kimi çıxır, Premiere üçün ayrıca panel var.')),
-    price_h='Paketlər', plans=(('14 günlük sınaq', '10 ₼', 'Proqramı öz çəkilişinizdə 14 gün yoxlayın.', '14 günlük sınaq'), ('Tam versiya', '35 ₼', 'Müddətsiz istifadə, bir kompüter üçün. Sonrakı yeniləmələr pulsuzdur.', 'tam versiya')), vip=('Vacib:', 'İndi tam versiyanı (35 ₼) alanlar sonrakı bütün yeniləmələri pulsuz alır. Yeni özəlliklər gəldikcə yeni alıcılar üçün qiymət artacaq, sizdən əlavə ödəniş istənilmir.'), bugs=('Xəta hesabatları.', 'Proqramda xəta baş verəndə avtomatik qeyd olunur və internet olanda kamera və dron modeli, video formatı və kompüterin əsas parametrləri ilə birlikdə bizə göndərilir ki, yeniləmələrdə düzəldək. Video və səs fayllarınız göndərilmir.'), buy='WhatsApp-da kod alın', want='Salam, AhadAliFilms Pro Edit üçün aktivasiya kodu almaq istəyirəm: ',
+    price_h='Paketlər', plans=(('5 günlük pulsuz test', '0 ₼', 'Proqramın bütün imkanlarından 5 gün tam istifadə edin. Ödəniş, kart və kod tələb olunmur.', '5 günlük pulsuz test'), ('Tam versiya', '35 ₼', 'Müddətsiz istifadə, bir kompüter üçün. Sonrakı yeniləmələr pulsuzdur.', 'tam versiya')), vip=('Vacib:', 'İndi tam versiyanı (35 ₼) alanlar sonrakı bütün yeniləmələri pulsuz alır. Yeni özəlliklər gəldikcə yeni alıcılar üçün qiymət artacaq, sizdən əlavə ödəniş istənilmir.'), bugs=('Xəta hesabatları.', 'Proqramda xəta baş verəndə avtomatik qeyd olunur və internet olanda kamera və dron modeli, video formatı və kompüterin əsas parametrləri ilə birlikdə bizə göndərilir ki, yeniləmələrdə düzəldək. Video və səs fayllarınız göndərilmir.'), buy='WhatsApp-da kod alın', want='Salam, AhadAliFilms Pro Edit üçün aktivasiya kodu almaq istəyirəm: ',
     act_h='Aktivasiya kodu necə alınır', acts=(('Yükləyin və quraşdırın', 'Dili seçin, razılaşmanı oxuyub qəbul edin.'), ('WhatsApp-da yazın', 'Paketi seçin. Ödənişdən sonra sizə kod göndərilir.'), ('Kodu daxil edin', 'Adınızı, telefonunuzu və kodu yazıb «Aktivləşdir» basın. İnternet lazımdır.')), act_note='Bir kod yalnız bir kompüterdə işləyir. Montaj üçün Adobe Premiere Pro və ya DaVinci Resolve lazımdır (proqrama daxil deyil).',
     cta_h='Maraqlanırsınız?', cta='Sualınızı yazın, proqramın indiki imkanlarını danışaq.', cta_btn='WhatsApp-da yazın'),
 'ru': dict(
     kicker='Программное обеспечение',
     lead='Вернулись со свадьбы, карты заполнены. Добавьте файлы и нажмите «Начать»: Pro Edit выстроит все камеры по звуку на одной шкале и подготовит таймлайн для Premiere. Он находит место и немым кадрам с дрона (эта функция в стадии тестирования).',
     ask='Спросить в WhatsApp', watch='Видео о программе', download='Скачать программу',
-    meta='Windows 10 / 11, 64 бит · Пробная на 14 дней 10 ₼ · Полная версия 35 ₼ · Нужен код активации · AZ, TR, EN, RU',
+    meta='Windows 10 / 11, 64 бит · Бесплатный тест 5 дней · Полная версия 35 ₼ · Нужен код активации · AZ, TR, EN, RU',
     hello='Здравствуйте, меня интересует программа AhadAliFilms Pro Edit.',
     real='Настоящий экран программы с искусственными примерами файлов.',
     alt_timeline='Шкала времени Pro Edit: три наземные камеры, два клипа с дрона и мастер-звук; один клип с дрона выделен оранжевым для проверки',
@@ -132,14 +132,14 @@ TEXT = {
         ('Коррекция расхождения.', 'Новый исправленный звуковой файл для длинных съёмок, оригинал не меняется.'),
         ('Синхронизация немого дрона.', 'Работает в программе, в стадии тестирования.'),
         ('Premiere Pro и DaVinci Resolve.', 'Готовый синхронный материал в XML, для Premiere есть панель.')),
-    price_h='Тарифы', plans=(('Пробная на 14 дней', '10 ₼', 'Проверьте программу на своей съёмке 14 дней.', 'пробная на 14 дней'), ('Полная версия', '35 ₼', 'Без срока, на один компьютер. Будущие обновления бесплатны.', 'полная версия')), vip=('Важно:', 'Кто покупает полную версию (35 ₼) сейчас, получает все будущие обновления бесплатно. С появлением новых функций цена для новых покупателей вырастет, вам доплачивать не нужно.'), bugs=('Отчёты об ошибках.', 'Ошибки программы записываются автоматически и при наличии интернета отправляются нам вместе с моделью камеры и дрона, форматом видео и основными параметрами компьютера, чтобы мы исправили их в обновлениях. Ваши видео и звук не отправляются.'), buy='Получить код в WhatsApp', want='Здравствуйте, хочу получить код активации AhadAliFilms Pro Edit: ',
+    price_h='Тарифы', plans=(('Бесплатный тест 5 дней', '0 ₼', 'Все возможности программы на 5 дней. Без оплаты, карты и кода.', 'бесплатный тест 5 дней'), ('Полная версия', '35 ₼', 'Без срока, на один компьютер. Будущие обновления бесплатны.', 'полная версия')), vip=('Важно:', 'Кто покупает полную версию (35 ₼) сейчас, получает все будущие обновления бесплатно. С появлением новых функций цена для новых покупателей вырастет, вам доплачивать не нужно.'), bugs=('Отчёты об ошибках.', 'Ошибки программы записываются автоматически и при наличии интернета отправляются нам вместе с моделью камеры и дрона, форматом видео и основными параметрами компьютера, чтобы мы исправили их в обновлениях. Ваши видео и звук не отправляются.'), buy='Получить код в WhatsApp', want='Здравствуйте, хочу получить код активации AhadAliFilms Pro Edit: ',
     act_h='Как получить код активации', acts=(('Скачайте и установите', 'Выберите язык, прочитайте и примите соглашение.'), ('Напишите в WhatsApp', 'Выберите тариф. После оплаты вам пришлют код.'), ('Введите код', 'Укажите имя, телефон и код, нажмите «Активировать». Нужен интернет.')), act_note='Один код работает только на одном компьютере. Для монтажа нужен Adobe Premiere Pro или DaVinci Resolve (не входит в программу).',
     cta_h='Интересно?', cta='Напишите вопрос, расскажем о нынешних возможностях программы.', cta_btn='Написать в WhatsApp'),
 'en': dict(
     kicker='Software',
     lead='Back from a wedding with full cards. Drop the files in and press Start: Pro Edit lines up every camera by sound on one timeline, ready for Premiere. It also finds the place of silent drone shots (this feature is in testing).',
     ask='Ask on WhatsApp', watch='Watch the video', download='Download the app',
-    meta='Windows 10 / 11, 64-bit · 14-day trial 10 AZN · Full version 35 AZN · Activation code required · AZ, TR, EN, RU',
+    meta='Windows 10 / 11, 64-bit · Free 5-day test · Full version 35 AZN · Activation code required · AZ, TR, EN, RU',
     hello='Hello, I am interested in AhadAliFilms Pro Edit.',
     real='A real screen of the app, filled with artificial sample files.',
     alt_timeline='Pro Edit timeline: three ground cameras, two drone clips and master audio; one drone clip is orange for review',
@@ -185,9 +185,18 @@ TEXT = {
         ('Drift correction.', 'A corrected new audio file for long recordings; the original is untouched.'),
         ('Silent drone sync.', 'Works in the app, still in testing.'),
         ('Premiere Pro and DaVinci Resolve.', 'Synced material comes out as XML, with a panel for Premiere.')),
-    price_h='Plans', plans=(('14-day trial', '10 AZN', 'Try the app on your own shoot for 14 days.', '14-day trial'), ('Full version', '35 AZN', 'No time limit, for one computer. Later updates are free.', 'full version')), vip=('Important:', 'Buy the full version (35 AZN) now and you get all later updates free. As new features arrive, the price for new buyers will go up; you pay nothing extra.'), bugs=('Error reports.', 'Errors are recorded automatically and, when you are online, sent to us with basic computer, camera and drone model and video format details so we can fix them in updates. Your video and audio files are not sent.'), buy='Get a code on WhatsApp', want='Hello, I want an activation code for AhadAliFilms Pro Edit: ',
+    price_h='Plans', plans=(('Free 5-day test', '0 AZN', 'Every feature of the app for 5 days. No payment, card or code.', 'free 5-day test'), ('Full version', '35 AZN', 'No time limit, for one computer. Later updates are free.', 'full version')), vip=('Important:', 'Buy the full version (35 AZN) now and you get all later updates free. As new features arrive, the price for new buyers will go up; you pay nothing extra.'), bugs=('Error reports.', 'Errors are recorded automatically and, when you are online, sent to us with basic computer, camera and drone model and video format details so we can fix them in updates. Your video and audio files are not sent.'), buy='Get a code on WhatsApp', want='Hello, I want an activation code for AhadAliFilms Pro Edit: ',
     act_h='How to get an activation code', acts=(('Download and install', 'Choose your language, read and accept the agreement.'), ('Write on WhatsApp', 'Pick a plan. You get your code after payment.'), ('Enter the code', 'Type your name, phone and the code, then press Activate. Internet is required.')), act_note='One code works on one computer only. Editing requires Adobe Premiere Pro or DaVinci Resolve (not included).',
     cta_h='Interested?', cta='Send your question and we will tell you what the app can do today.', cta_btn='Write on WhatsApp'),
+}
+
+
+# The free 5-day test: its own download, set in Studio Admin (a zip or an exe on Yandex Disk or elsewhere).
+DEFAULT_TEST = ''
+TEST = {
+    'az': ('5 günlük pulsuz testi yüklə', '5 günlük test müddətində proqramın bütün imkanlarından tam istifadə edə bilərsiniz. Yoxlayın və necə işlədiyini özünüz görün. Ödəniş, kart və kod tələb olunmur.'),
+    'ru': ('Скачать бесплатный тест на 5 дней', 'В течение 5 дней теста доступны все возможности программы. Попробуйте и убедитесь сами. Оплата, карта и код не нужны.'),
+    'en': ('Download the free 5-day test', 'During the 5-day test you can use every feature of the app. Try it and see for yourself. No payment, card or code is needed.'),
 }
 
 
@@ -204,13 +213,13 @@ SERVICE = {
 SERVICE_COVER = 'assets/proedit/ekran-zaman-xetti.webp'
 FAQ = {
     'az': (('AhadAliFilms Pro Edit nədir?', 'Toy videoqrafları üçün çoxkameralı sinxronizasiya proqramıdır: kameraları və master səsi bir zaman xəttinə düzür və Premiere Pro və ya DaVinci Resolve üçün XML verir.'),
-           ('Proqramı necə almaq olar, qiyməti nə qədərdir?', '14 günlük sınaq {trial} ₼, tam versiya {price} ₼. «Proqram» səhifəsindən yükləyin və aktivasiya kodunu WhatsApp-dan alın.'),
+           ('Proqramı necə almaq olar, qiyməti nə qədərdir?', '5 günlük test pulsuzdur, tam versiya {price} ₼. «Proqram» səhifəsindən yükləyin. Tam versiyanın aktivasiya kodu WhatsApp-dan alınır.'),
            ('Proqram dron kadrlarını sinxron edir?', 'Bəli, amma dron sinxronu sınaq mərhələsindədir. Dronun SRT fayllarını videolarla bir qovluqda saxlayın, silməyin.')),
     'ru': (('Что такое AhadAliFilms Pro Edit?', 'Программа многокамерной синхронизации для свадебных видеографов: выстраивает камеры и мастер-звук на одной шкале и выгружает XML для Premiere Pro или DaVinci Resolve.'),
-           ('Как получить программу и сколько она стоит?', 'Пробная на 14 дней {trial} ₼, полная версия {price} ₼. Скачайте на странице «Программа», код активации получите в WhatsApp.'),
+           ('Как получить программу и сколько она стоит?', 'Тест на 5 дней бесплатный, полная версия {price} ₼. Скачайте на странице «Программа». Код активации полной версии присылают в WhatsApp.'),
            ('Синхронизирует ли программа кадры с дрона?', 'Да, но эта функция в стадии тестирования. Храните SRT-файлы дрона рядом с видео и не удаляйте их.')),
     'en': (('What is AhadAliFilms Pro Edit?', 'A multicam sync app for wedding videographers: it lines up cameras and master audio on one timeline and exports XML for Premiere Pro or DaVinci Resolve.'),
-           ('How do I get the app and what does it cost?', 'A 14-day trial is {trial} AZN, the full version {price} AZN. Download it from the App page and get an activation code on WhatsApp.'),
+           ('How do I get the app and what does it cost?', 'The 5-day test is free, the full version is {price} AZN. Download it from the App page. The activation code for the full version comes on WhatsApp.'),
            ('Does the app sync drone footage?', 'Yes, but drone sync is still in testing. Keep the drone SRT files next to the videos and do not delete them.')),
 }
 
@@ -264,6 +273,12 @@ def body(l, prefix, cfg, phone):
         labels = cfg.get('downloadLabel') or {}
         text = (labels.get(l) or '').strip() or T['download']
         button_download = f'<a class="btn btn-gold pe-download" href="{h(download)}" target="_blank" rel="noopener">{h(text)}</a>'
+    test = (cfg.get('testDownload') or '').strip() or DEFAULT_TEST
+    test_text, test_note = TEST[l]
+    wish = f'https://wa.me/{phone.lstrip("+")}?text={quote(test_text)}'
+    test_link = disk_proxy(test) if test and is_disk(test) else test or wish
+    button_test = f'<a class="btn btn-gold pe-test" href="{h(test_link)}" target="_blank" rel="noopener">{test_text}</a>'
+    button_download = button_test + button_download
     ask_style = 'btn-outline' if button_download else 'btn-gold'
 
     features = ''.join(f'<li><h3>{x}</h3><p>{y}</p></li>' for x, y in T['features'])
@@ -295,6 +310,7 @@ def body(l, prefix, cfg, phone):
 <h1>AhadAliFilms Pro Edit <span class="pe-version">{h(value['version'])}</span></h1>
 <p class="pe-lead">{T['lead']}</p>
 <p class="pe-actions">{button_download}<a class="btn {ask_style}" href="{wa}">{T['ask']}</a>{button_video}</p>
+<p class="pe-testnote">{test_note}</p>
 <p class="pe-meta">{T['meta']}</p>
 </div>
 <figure class="pe-shot"><a href="{a}ekran-zaman-xetti.webp"><img src="{a}ekran-zaman-xetti.webp" width="1584" height="921" alt="{h(T['alt_timeline'])}"></a><figcaption>{T['real']}</figcaption></figure>
