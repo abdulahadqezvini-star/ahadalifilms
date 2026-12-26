@@ -216,7 +216,7 @@ export const SOFTWARE_VIDEO = 'https://disk.yandex.com.tr/i/ihUDg0TIWNStdQ';
 // Telefon (9:16) videosu; kompüter videosu dəyişdirilibsə, işlənmir.
 export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/sm_E5EgwbgGsBQ';
 // Boş sahələrin standart dəyərləri. scripts/software_page.py ilə eyni olmalıdır.
-export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/X5-qvc7sBxxoMw', testDownload: 'https://disk.yandex.com.tr/d/18iLZFvNcXb4RQ', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
+export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/Bz8uxTwmnE20Yg', testDownload: 'https://disk.yandex.com.tr/d/cJYMnhv8SODw-g', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
 export function validSoftware(value) {
   if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoTall', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel',
     'version', 'trialPrice', 'price', 'laterPrice', 'news', 'testDownload'])) return false;
