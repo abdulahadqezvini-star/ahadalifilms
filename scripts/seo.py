@@ -81,7 +81,9 @@ def _video(soup, seo, key, root, canon, project, hashes, title='', desc=''):
         return
     # The page's own heading names the video; its visible intro is the description.
     obj = {'@context': 'https://schema.org', '@type': 'VideoObject', '@id': canon + '#video',
-           'name': _text(title) or name, 'description': _text(desc) or _text(title) or name, 'url': canon, 'thumbnailUrl': thumb, 'uploadDate': when}
+           'name': _text(title) or name, 'description': _text(desc) or _text(title) or name, 'url': canon, 'thumbnailUrl': thumb,
+           # Google wants a full datetime with a timezone; only the day is known, so midnight in Baku.
+           'uploadDate': when + 'T00:00:00+04:00'}
     target = urlsplit(url)
     if project.get('platform') == 'youtube' and re.fullmatch(r'[A-Za-z0-9_-]{11}', pid):
         short = target.hostname == 'youtu.be' and target.path.rstrip('/') == '/' + pid
