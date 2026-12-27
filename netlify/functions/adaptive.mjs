@@ -56,14 +56,22 @@ export default async function adaptive(request) {
       !['auto', 'hd', 'uhd'].includes(quality)) {
     return fail(400, 'Video keyfiyyəti düzgün deyil.');
   }
-  const project = content.projects.find(p => p.id === (id ?? legacyId));
   const unavailable = () => fail(404,'Video tapılmadı.');
-  if (project?.published !== true || project.platform !== 'mp4' || project.localVideo ||
-      content.settings.hiddenPages?.includes(project.section)) return unavailable();
-  const legacy = project.id === legacyId && project.url === legacyUrl;
-  const variants = project.adaptive === undefined && legacy ? legacyVariants : project.adaptive;
-  if (!validateAdaptive(variants) || (project.adaptive &&
-      project.url !== variants.hd.url && project.url !== variants.uhd.url)) return unavailable();
+  let variants;
+  const reel = id?.match(/^home-reel-(wide|tall)$/);
+  if (reel) {
+    const home = content.settings.homeReel;
+    variants = home?.hidden ? undefined : home?.[reel[1]]?.adaptive;
+    if (!validateAdaptive(variants)) return unavailable();
+  } else {
+    const project = content.projects.find(p => p.id === (id ?? legacyId));
+    if (project?.published !== true || project.platform !== 'mp4' || project.localVideo ||
+        content.settings.hiddenPages?.includes(project.section)) return unavailable();
+    const legacy = project.id === legacyId && project.url === legacyUrl;
+    variants = project.adaptive === undefined && legacy ? legacyVariants : project.adaptive;
+    if (!validateAdaptive(variants) || (project.adaptive &&
+        project.url !== variants.hd.url && project.url !== variants.uhd.url)) return unavailable();
+  }
   let body;
   if (quality === 'auto') {
     body = master(variants, id);

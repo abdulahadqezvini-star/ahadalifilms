@@ -217,6 +217,25 @@ export const SOFTWARE_VIDEO = 'https://disk.yandex.com.tr/i/ihUDg0TIWNStdQ';
 export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/sm_E5EgwbgGsBQ';
 // Boş sahələrin standart dəyərləri. scripts/software_page.py ilə eyni olmalıdır.
 export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/8Z3rDKMS-Dh6Sw', testDownload: 'https://disk.yandex.com.tr/d/f17ZRcq5UyJAKw', version: 'V1', trialPrice: 10, price: 35, laterPrice: 55 };
+// Ana səhifə videosu: üfüqi (16:9) və şaquli (9:16) variant, hər biri 1080p və/və ya 4K Yandex linki ilə.
+export function validHomeReel(value) {
+  if (!record(value) || !onlyKeys(value, ['hidden', 'wide', 'tall'])) return false;
+  if (value.hidden !== undefined && typeof value.hidden !== 'boolean') return false;
+  for (const key of ['wide', 'tall']) {
+    const side = value[key];
+    if (side === undefined) continue;
+    if (!record(side) || !onlyKeys(side, ['hd', 'uhd', 'poster', 'adaptive'])) return false;
+    if (!side.hd && !side.uhd) return false;
+    for (const link of [side.hd, side.uhd])
+      if (link !== undefined && link !== '' && !isDiskVideo(link)) return false;
+    if (side.poster !== undefined && !isImage(side.poster)) return false;
+    const a = side.adaptive;
+    if (a !== undefined && (!validateAdaptive(a) || a.hd.url !== side.hd || a.uhd.url !== side.uhd ||
+        (key === 'wide') !== (a.hd.width > a.hd.height))) return false;
+  }
+  return true;
+}
+
 export function validSoftware(value) {
   if (!record(value) || !onlyKeys(value, ['hidden', 'video', 'videoTall', 'videoHidden', 'download', 'downloadHidden', 'downloadLabel',
     'version', 'trialPrice', 'price', 'laterPrice', 'news', 'testDownload'])) return false;
@@ -337,10 +356,11 @@ export function validateContent(data) {
       'copy',
       'accentColor',
       'backgroundColor',
-      'entranceMotion','wfolio','adminNames','backgrounds','imageEdits','phone','whatsapp','software',
+      'entranceMotion','wfolio','adminNames','backgrounds','imageEdits','phone','whatsapp','software','homeReel',
     ]) ||
     (s.seo !== undefined && !validSeo(s.seo)) ||
     (s.software !== undefined && !validSoftware(s.software)) ||
+    (s.homeReel !== undefined && !validHomeReel(s.homeReel)) ||
     (s.reviewOptions !== undefined && (!record(s.reviewOptions) ||
       !onlyKeys(s.reviewOptions,['stars','avatar','service','reply','badge']) ||
       Object.values(s.reviewOptions).some(v=>typeof v!=='boolean'))) ||
@@ -541,7 +561,8 @@ function validateItem(group, item) {
 
 export function assetReferences(data) {
   const paths = [
-    data.settings.portrait, data.settings.seo?.portrait, ...Object.values(data.settings.backgrounds || {}),
+    data.settings.portrait, data.settings.seo?.portrait,
+    data.settings.homeReel?.wide?.poster, data.settings.homeReel?.tall?.poster, ...Object.values(data.settings.backgrounds || {}),
     ...data.projects.flatMap((item) => [item.cover, item.localVideo]),
     ...[...data.equipment, ...data.tools, ...data.reviews, ...data.services, ...(data.gallery || [])].map(
       (item) => item.image,

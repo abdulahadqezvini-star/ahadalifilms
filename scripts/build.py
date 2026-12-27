@@ -88,10 +88,15 @@ SOFTWARE=S.get('software') or {}
 if 'software' in public['settings']:
  shown={} if SOFTWARE.get('hidden') else {k:v for k,v in SOFTWARE.items() if not (k in ('video','videoTall') and SOFTWARE.get('videoHidden')) and not (k in ('download','downloadLabel') and SOFTWARE.get('downloadHidden'))}
  public['settings']={**public['settings'],'software':shown}
+# Ana səhifə videosu: keyfiyyət indeksləri açıq content.json-a düşmür (funksiya onları mənbədən oxuyur).
+REEL=S.get('homeReel') or {}
+if 'homeReel' in public['settings']:
+ public['settings']={**public['settings'],'homeReel':{k:({x:y for x,y in v.items() if x!='adaptive'} if isinstance(v,dict) else v) for k,v in REEL.items()}}
 (OUT/'data/content.json').write_text(json.dumps({**public, 'projects':[{k:v for k,v in p.items() if k!='adaptive'} for p in public['projects']]},ensure_ascii=False),encoding='utf-8')
 (OUT/'.nojekyll').touch()
 
 media = [S['portrait'], *backgrounds.values()]
+media += [v['poster'] for v in REEL.values() if isinstance(v,dict) and v.get('poster')]
 media += [p[field] for p in public['projects'] for field in ('cover','localVideo')]
 media += [x.get('image','') for group in ('equipment','tools','reviews','services','gallery') for x in public[group]]
 media += [x[field] for x in public['comparisons'] for field in ('before','after')]
@@ -639,6 +644,28 @@ for shell in shells.values():
  if modal_link and modal_link.get('href')=='#':del modal_link['href']
  local_fonts=shell.new_tag('link',rel='stylesheet',href=PREFIX+'css/fonts.css')
  shell.select_one('link[href*="css/style.css"]').insert_before(local_fonts)
+def home_reel(l):
+ sides={k:REEL.get(k) for k in ('wide','tall') if REEL.get(k)}
+ if REEL.get('hidden') or not sides:return ''
+ attrs=''
+ for k,v in sides.items():
+  poster=v.get('poster') or f'assets/showreel-{k}.webp'
+  attrs+=f' data-{k}="{h(v.get("hd") or v.get("uhd"))}" data-{k}-poster="{h(path(poster))}"'
+  if v.get('adaptive'):attrs+=f' data-{k}-adaptive'
+ title={'az':'Tanışlıq videomuz','ru':'Наше видео-знакомство','en':'Our showreel'}[l]
+ play={'az':'Videonu izlə','ru':'Смотреть видео','en':'Play video'}[l]
+ quality={'az':'Video keyfiyyəti','ru':'Качество видео','en':'Video quality'}[l]
+ auto={'az':'Avtomatik','ru':'Авто','en':'Auto'}[l]
+ error={'az':'Video açılmadı. Bir az sonra yenidən yoxlayın.','ru':'Видео не открылось. Попробуйте ещё раз чуть позже.','en':'The video did not load. Please try again shortly.'}[l]
+ wide=h(path((sides.get('wide') or {}).get('poster') or 'assets/showreel-wide.webp'))
+ tall=h(path((sides.get('tall') or {}).get('poster') or 'assets/showreel-tall.webp'))
+ return (f'<section class="home-reel" aria-labelledby="home-reel-title"><div class="wrap"><h2 id="home-reel-title">{h(title)}</h2>'
+  f'<div class="home-reel-frame"{attrs} data-hls="{PREFIX}js/hls/hls.light.min.js">'
+  f'<picture><source media="(max-width: 760px) and (orientation: portrait)" srcset="{tall}"><img src="{wide}" alt="" loading="lazy" decoding="async"></picture>'
+  f'<button type="button" class="home-reel-play" aria-label="{h(play)}">▶</button></div>'
+  f'<div class="home-reel-tools"><label hidden>{h(quality)} <select><option value="auto">{h(auto)}</option><option value="hd">1080p</option><option value="uhd">4K</option></select></label>'
+  f'<p class="home-reel-error" role="status" data-text="{h(error)}"></p></div></div></section>'
+  f'<link rel="stylesheet" href="{PREFIX}css/home-reel.css?v=1"><script defer src="{PREFIX}js/home-reel.js?v=1"></script>')
 for l in LANGS:
  p=visible('projects'); hero=original(l,'.hero'); hero.h1.clear();hero.h1.string=t(S['heroTitle'],l); hero.select_one('.hero-description').string=t(S['heroText'],l); btn=hero.select_one('.media-play'); show=next((x for x in p if x['id']==S['showreel'] and x['platform']=='youtube'),None)
  show_id=public['settings']['showreel']
@@ -671,7 +698,7 @@ for l in LANGS:
   if eligible:work_cards+=f'<a class="text-link" href="{link(l,"selection")}">{h(selection_title[l])} ↗</a>'
   render(l,'work',heading(l,work_title)+wrap('<div class="services-grid">'+work_cards+'</div>'),title=work_title,desc=' · '.join(label(l,k) for k in portfolio_keys))
  quick=''.join(visual_link(l,k) for k in [*portfolio_keys,'equipment','studio','services','about','booking','contact'] if k not in hidden)
- render(l,'home',str(hero)+wrap('<h2 class="visually-hidden">'+{'az':'Ahad Aliyevin işləri və xidmətləri','ru':'Работы и услуги Ахада Алиева','en':'Work and services by Ahad Aliyev'}[l]+'</h2><div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'+local_note(l)),title=title_of(l,'home'))
+ render(l,'home',str(hero)+home_reel(l)+wrap('<h2 class="visually-hidden">'+{'az':'Ahad Aliyevin işləri və xidmətləri','ru':'Работы и услуги Ахада Алиева','en':'Work and services by Ahad Aliyev'}[l]+'</h2><div class="services-grid" id="portfolio-sections" tabindex="-1">'+quick+'</div>'+local_note(l)),title=title_of(l,'home'))
  for k in VIDEO_SECTIONS:
   # Own-section items plus videos that are ALSO listed here (alsoIn), in content order, once each.
   items=[x for x in p if x['section']==k or (k not in hidden and k in (x.get('alsoIn') or []))]; filters=''

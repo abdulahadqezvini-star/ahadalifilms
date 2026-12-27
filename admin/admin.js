@@ -17,6 +17,7 @@ import {
   cleanImageEdits,
   entranceMotions,
   httpsUrl,
+  isDiskVideo,
   isImage,
   isPhotoSource,
   projectMediaId,
@@ -59,6 +60,7 @@ const tabs = {
   faq: 'FAQ',
   settings: 'Sayt / sosial linklər',
   software: 'Proqram',
+  homeReel: 'Ana səhifə videosu',
 };
 const musicLabel = {az:'Musiqi klipləri',ru:'Клипы'};
 // AHADALIFILMS contact defaults (settings tab and old drafts/backups).
@@ -472,7 +474,7 @@ function render() {
   });
   $('add').textContent = tab==='projects' ? '+ Video əlavə et' : '+ Əlavə et';
   $('add').classList.toggle('video-add',tab==='projects');
-  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images','seo','software'].includes(tab);
+  $('add').hidden = ['gallery','settings', 'stats', 'inbox', 'siteCopy', 'design','adminNames','backgrounds','images','seo','software','homeReel'].includes(tab);
   const list = $('list');
   list.replaceChildren();
   if (tab === 'seo') {
@@ -539,6 +541,10 @@ function render() {
       try{validateContent(next);checkpoint();data=next;render();status('Şəkil yerləşdirməsi hazırdır. Yuxarıdakı saxlama düyməsi ilə yayımlayın.');if(publish)$('save').onclick()}
       catch(error){status(error.message)}
     }});
+  if (tab === 'homeReel') {
+    renderHomeReel(list);
+    return;
+  }
   if (tab === 'software') {
     renderSoftware(list);
     return;
@@ -1584,6 +1590,91 @@ function renderSoftware(list) {
   };
   list.append(el('p', 'Yeni versiya çıxanda: 1) faylı Yandex Disk-ə yükləyib paylaşım linkini «Yükləmə linki»nə yazın və «Linki yoxla» basın; 2) «Versiya»nı dəyişin (məsələn V2), istəsəniz «Yeniliklər» yazın; 3) «Dəyişiklikləri hazırla», sonra yuxarıdakı saxlama düyməsi. Sayt bir neçə dəqiqəyə yenilənir.'));
   list.append(el('p', 'WhatsApp düyməsi həmişə qalır və «Sayt / sosial linklər» bölməsindəki nömrəyə yazır.'), form);
+}
+
+// Ana səhifə videosu (settings.homeReel): 16:9 və 9:16, hər birinin 1080p və 4K Yandex linki.
+function renderHomeReel(list) {
+  const current = data.settings.homeReel ?? {};
+  const form = el('form', undefined, 'site-copy-editor');
+  const apply = el('button', 'Dəyişiklikləri hazırla', 'gold');
+  apply.type = 'submit';
+  const editor = { target: {}, pending: {}, dirty: false, dispose: [], loading: 0, apply };
+  editing = editor;
+  const show = el('input');
+  show.type = 'checkbox';
+  show.checked = !current.hidden;
+  form.append(labelInput('Video ana səhifədə görünsün', show));
+  const inputs = {};
+  for (const [key, name] of [['wide', 'Kompüter videosu (16:9)'], ['tall', 'Telefon videosu (9:16)']]) {
+    form.append(el('h3', name));
+    inputs[key] = {};
+    for (const [level, text] of [['hd', '1080p · Yandex Disk linki'], ['uhd', '4K · Yandex Disk linki']]) {
+      const input = el('input');
+      input.type = 'url';
+      input.value = current[key]?.[level] ?? '';
+      input.placeholder = 'https://disk.yandex.com.tr/i/…';
+      form.append(labelInput(text, input));
+      softwareCheck(form, input, true);
+      inputs[key][level] = input;
+    }
+    editor.target[key] = current[key]?.poster ?? '';
+    imageField(form, editor, key, 'Örtük şəkli (video başlamazdan əvvəl görünür; boşdursa, standart şəkil)');
+  }
+  form.append(apply, btn('Ləğv et', render));
+  form.oninput = () => { editor.dirty = true; };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (editor.loading) return;
+    const reel = {};
+    if (!show.checked) reel.hidden = true;
+    editor.loading++;
+    apply.disabled = true;
+    try {
+      for (const key of ['wide', 'tall']) {
+        const hd = inputs[key].hd.value.trim(), uhd = inputs[key].uhd.value.trim();
+        if (!hd && !uhd) continue;
+        for (const link of [hd, uhd])
+          if (link && !isDiskVideo(link)) throw Error('Tək video faylının açıq Yandex Disk linkini yazın.');
+        const side = {};
+        if (hd) side.hd = hd;
+        if (uhd) side.uhd = uhd;
+        const poster = editor.target[key];
+        if (poster) side.poster = poster;
+        if (hd && uhd) {
+          const old = current[key];
+          if (old?.adaptive && old.hd === hd && old.uhd === uhd) side.adaptive = old.adaptive;
+          else {
+            status('1080p və 4K faylları yoxlanılır…');
+            const { prepareAdaptive } = await import('./adaptive-index.mjs');
+            side.adaptive = await prepareAdaptive(hd, uhd);
+            if ((side.adaptive.hd.width > side.adaptive.hd.height) !== (key === 'wide'))
+              throw Error(key === 'wide' ? 'Kompüter üçün üfüqi (16:9) video seçin.' : 'Telefon üçün şaquli (9:16) video seçin.');
+          }
+        }
+        reel[key] = side;
+      }
+      if (editing !== editor) return;
+      const next = { ...data, settings: { ...data.settings, homeReel: reel } };
+      validateContent(next);
+      const images = usedUploads(next, { ...uploads, ...editor.pending });
+      validateUploads(next, images);
+      checkpoint();
+      data = next;
+      uploads = images;
+      render();
+      status('Ana səhifə videosu hazırdır. Yayımlamaq üçün yuxarıdakı saxlama düyməsini basın.');
+    } catch (error) {
+      status(error.message);
+    } finally {
+      editor.loading--;
+      apply.disabled = false;
+    }
+  };
+  list.append(el('p', 'Videonu dəyişmək üçün: yeni faylları Yandex Disk-ə yükləyin, paylaşım linklərini bura yazın, «Dəyişiklikləri hazırla», sonra yuxarıdakı saxlama düyməsi. İki link (1080p və 4K) yazılanda keyfiyyət internet sürətinə görə avtomatik seçilir; bunun üçün fayllar «prepare-video.ps1» skripti ilə hazırlanmalıdır. Tək link də işləyir.'));
+  const script = el('a', 'Video hazırlama skripti (prepare-video.ps1)');
+  script.href = 'prepare-video.ps1';
+  script.download = 'prepare-video.ps1';
+  list.append(script, form);
 }
 
 // Saxlamazdan əvvəl linkin işlədiyini göstərir: video pleyerdə açılır, fayl üçün Yandex-in cavabı yoxlanılır.
