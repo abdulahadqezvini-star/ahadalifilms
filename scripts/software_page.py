@@ -18,6 +18,12 @@ DEAL = {
     'ru': dict(badge='Цена для первых', later='Потом', note='Эта цена для первых покупателей, позже она вырастет.', news='Что нового'),
     'en': dict(badge='Early-bird price', later='Later', note='This price is for the first buyers; it will go up later.', news="What's new"),
 }
+# Studio Admin-də «Yeniliklər» boş olanda göstərilən mətn (hər sətir bir bənd).
+DEFAULT_NEWS = {
+    'az': 'PTS (canlı yayın) yazısı əlavə etmək olur: o, dron kliplərinin yerini yoxlamağa kömək edir.\nWindows 11-də AC-3 səsli AVCHD (.MTS) faylları və saatı səhv olan səsyazanlar üçün düzəlişlər.',
+    'ru': 'Можно добавить запись ПТС (эфира): она помогает проверить место клипов дрона.\nИсправления для файлов AVCHD (.MTS) со звуком AC-3 в Windows 11 и для рекордеров с неверными часами.',
+    'en': 'You can add the live mix (PTS) recording: it helps confirm where drone clips belong.\nFixes for AVCHD (.MTS) files with AC-3 audio on Windows 11 and for recorders with a wrong clock.',
+}
 # Hazır mətnlərdəki standart qiymətlər (10 = sınaq, 35 = tam versiya).
 PRICE_IN_TEXT = re.compile(r'(?<![\d.,])(?:10|35)(?= (?:₼|AZN))')
 NAV = {'az': 'Proqram', 'ru': 'Программа', 'en': 'App'}
@@ -41,9 +47,10 @@ TEXT = {
     problem='İki-üç yer kamerası, telefon, ayrıca səs yazıcısı və səssiz dron. Montaja başlamazdan əvvəl hamısını əl ilə düzmək saatlar aparır. Pro Edit bu ilkin düzülüşü sizin yerinizə hazırlayır, siz isə yoxlayıb montaja keçirsiniz.',
     video_h='Qısa izah videosu', video_note='', video_open='Videonu aç', video_disk='Videonu Yandex Disk-də aç',
     features_h='Proqram nə edir',
-    features=(('Ağıllı idxal', 'Kamera kartlarını, telefonun orijinal MOV/MP4 fayllarını və master səs yazısını hissə-hissə atın. Proqram kamera modelini tanımağa çalışır və klipləri kanallara ayırır.'),
+    features=(('Ağıllı idxal', 'Kamera kartlarını, telefonun orijinal MOV/MP4 fayllarını və master səs yazısını hissə-hissə atın. Proqram kamera modelini tanımağa çalışır və klipləri kanallara ayırır. Səs faylı səhvən kamera kanalına atılsa, master səsə yönləndirilir.'),
         ('Səsə görə sinxron', 'Yer kameraları master səs yazısı ilə ortaq səsə görə zaman xəttinə düzülür.'),
         ('Səssiz dron sinxronu', 'Dronda səs yoxdur, amma Pro Edit çəkiliş vaxtına, ortaq işıq və hərəkət anlarına baxıb dron kadrının yerini tapır və zaman xəttinə qoyur. Funksiya sınaq mərhələsindədir: əmin olmadığı klipi SYNC REVIEW kimi sizə göstərir.'),
+        ('PTS (canlı yayın) yazısı', 'Zalın canlı yayın (reji) yazısı varsa, «PTS video əlavə et» ilə verin: proqram dron klipinin yerini onunla da yoxlayır və kifayət qədər təsdiqlənmiş dron klipi varsa və kadrlar ciddi yoxlamadan keçirsə, onu yaşıl edir. PTS yoxdursa, sinxron əvvəlki qayda ilə gedir.'),
         ('4K və telefon videoları', 'Müasir kameraların 4K çəkilişləri və telefonun orijinal videoları ilə işləyir. Sinxron səsə görə gedir. Öz sınağımızda PluralEyes 4K kliplərimizi sinxron edə bilmədi, Pro Edit edir.'),
         ('Correct Drift', 'Uzun çəkilişdə yaranan saat sürüşməsi üçün düzəldilmiş yeni WAV faylı yaradır. Orijinal yazı yerində qalır.'),
         ('Master Level', 'Master səsin səviyyəsi tənzimlənmiş ayrıca nüsxəsini hazırlayır.'),
@@ -94,9 +101,10 @@ TEXT = {
     problem='Две-три наземные камеры, телефон, отдельный рекордер и дрон без звука. На ручную раскладку всего этого перед монтажом уходят часы. Pro Edit готовит эту раскладку за вас, вы проверяете и монтируете.',
     video_h='Короткое видео о программе', video_note='Озвучка и титры на азербайджанском языке.', video_open='Открыть видео', video_disk='Открыть видео на Яндекс Диске',
     features_h='Что делает программа',
-    features=(('Умный импорт', 'Добавляйте карты камер, исходные MOV/MP4 с телефона и мастер-запись частями. Программа старается распознать модель камеры и распределяет клипы по каналам.'),
+    features=(('Умный импорт', 'Добавляйте карты камер, исходные MOV/MP4 с телефона и мастер-запись частями. Программа старается распознать модель камеры и распределяет клипы по каналам. Звуковой файл, случайно брошенный на канал камеры, переносится в мастер-звук.'),
         ('Синхронизация по звуку', 'Наземные камеры выстраиваются по общему звуку с мастер-записью.'),
         ('Синхронизация немого дрона', 'У дрона нет звука, но Pro Edit по времени съёмки и общим моментам света и движения находит место кадра и ставит его на шкалу. Функция в стадии тестирования: сомнительные клипы помечаются SYNC REVIEW.'),
+        ('Запись ПТС (эфира)', 'Если есть запись прямого эфира из зала, добавьте её кнопкой «Добавить запись ПТС (эфира)»: программа проверяет место клипа дрона и по ней и делает клип зелёным, если подтверждённых клипов дрона достаточно и кадры прошли строгую проверку. Без ПТС синхронизация идёт как раньше.'),
         ('4K и видео с телефона', 'Работает с 4K современных камер и с оригинальными видео телефона. Синхронизация идёт по звуку. В нашей проверке PluralEyes не смог синхронизировать наши 4K-клипы, а Pro Edit это делает.'),
         ('Correct Drift', 'Создаёт новый исправленный WAV при расхождении часов на длинной съёмке. Оригинал остаётся.'),
         ('Master Level', 'Готовит отдельную копию мастер-звука с выровненным уровнем.'),
@@ -147,9 +155,10 @@ TEXT = {
     problem='Two or three ground cameras, a phone, a separate audio recorder and a silent drone. Lining it all up by hand takes hours before you can edit. Pro Edit prepares that first layout, you check it and start editing.',
     video_h='Short explainer video', video_note='Voice-over and captions are in Azerbaijani.', video_open='Open the video', video_disk='Open the video on Yandex Disk',
     features_h='What the app does',
-    features=(('Smart import', 'Add camera cards, original phone MOV/MP4 files and the master recording in batches. The app tries to recognise the camera model and sorts clips into channels.'),
+    features=(('Smart import', 'Add camera cards, original phone MOV/MP4 files and the master recording in batches. The app tries to recognise the camera model and sorts clips into channels. An audio file dropped on a camera channel by mistake is moved to master audio.'),
         ('Audio sync', 'Ground cameras are placed using the sound they share with the master recording.'),
         ('Silent drone sync', 'The drone records no sound, yet Pro Edit uses recording time and shared light and motion moments to find the shot and place it on the timeline. The feature is in testing: clips it is not sure about are marked SYNC REVIEW.'),
+        ('Live mix (PTS) recording', 'If the venue has a live switched recording, add it with “Add live mix recording”: the app also checks the drone clip against it and can turn it green when enough other drone clips are confirmed and the frames pass a strict check. Without it, sync works as before.'),
         ('4K and phone video', 'Works with 4K from modern cameras and original phone videos. Sync is done by sound. In our own test PluralEyes could not sync our 4K clips; Pro Edit does.'),
         ('Correct Drift', 'Writes a new corrected WAV for clock drift on long recordings. The original stays.'),
         ('Master Level', 'Makes a separate copy of the master audio with an adjusted level.'),
@@ -300,7 +309,7 @@ def body(l, prefix, cfg, phone):
     plans = ''.join(
         f'<li{" class=pe-best" if offer(i) else ""}><h3>{x}</h3>{offer(i)}<p class="pe-price">{price}</p><p>{y}</p>' + (f'<p>{deal["note"]}</p>' if offer(i) else '') + f'<p><a class="btn btn-gold" href="{h(test_link) if i == 0 else "https://wa.me/" + phone.lstrip("+") + "?text=" + quote(T["want"] + what)}">{test_text if i == 0 else T["buy"]}</a></p></li>'
         for i, (x, price, y, what) in enumerate(T['plans']))
-    news = ''.join(f'<li>{h(line.strip())}</li>' for line in str((cfg.get('news') or {}).get(l) or '').splitlines() if line.strip())
+    news = ''.join(f'<li>{h(line.strip())}</li>' for line in str((cfg.get('news') or {}).get(l) or DEFAULT_NEWS[l]).splitlines() if line.strip())
     news = f'<section><h2>{deal["news"]} · {h(value["version"])}</h2><ul class="pe-benefits">{news}</ul></section>' if news else ''
     acts = ''.join(f'<li><span>{i}</span><div><h3>{x}</h3><p>{y}</p></div></li>' for i, (x, y) in enumerate(T['acts'], 1))
     return f'''<div class="pe">
