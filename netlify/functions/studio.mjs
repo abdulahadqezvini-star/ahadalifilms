@@ -186,6 +186,8 @@ function github({ repo, token }) {
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
         'Content-Type': 'application/json',
+        // GitHub answers 403 without it, and Cloudflare Workers send none.
+        'User-Agent': 'ahadalifilms-studio',
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
