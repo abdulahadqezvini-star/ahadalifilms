@@ -271,7 +271,7 @@ async function call(method, body, query = {}) {
     result = await response.json();
   } catch {
     throw Error(
-      'Server girişi açılmadı. Netlify-da GitHub-a bağlı TAM-LAYIHE versiyasını istifadə edin. Netlify Drop-da lokal önizləmə işləyir.',
+      'Server cavab vermədi. Bir az sonra yenidən cəhd edin.',
     );
   }
   if (!response.ok) throw Error(result.error || 'Server xətası.');
@@ -282,6 +282,7 @@ function setLoading(loading) {
   $('preview').disabled = loading;
   $('loginForm').querySelector('button').disabled = loading;
   $('password').disabled = loading;
+  $('email').disabled = loading;
 }
 
 function checkedDraft(draft) {
@@ -329,7 +330,7 @@ function enter() {
   $('logout').hidden = false;
   $('mode').textContent = local
     ? 'Lokal demo. Qaralama bu brauzerdə saxlanılır.'
-    : 'Server rejimi. Yayımlama GitHub commit-i yaradır və Netlify build-ini işə salır.';
+    : 'Server rejimi. Yayımlama GitHub commit-i yaradır və Cloudflare build-ini işə salır.';
   $('save').textContent = local
     ? 'Bu brauzerdə saxla'
     : 'Yadda saxla və yayımla';
@@ -337,7 +338,8 @@ function enter() {
 }
 $('loginForm').onsubmit = async (event) => {
   event.preventDefault();
-  password = $('password').value;
+  // The server checks the address and the password together.
+  password = $('email').value.trim().toLowerCase() + '\n' + $('password').value;
   setLoading(true);
   status('Giriş yoxlanılır…');
   try {
@@ -1273,7 +1275,7 @@ $('save').onclick = async () => {
   if (
     !local &&
     !confirm(
-      'Dəyişikliklər GitHub-a yazılacaq və Netlify avtomatik build başlayacaq. Davam edilsin?',
+      'Dəyişikliklər GitHub-a yazılacaq və Cloudflare avtomatik build başlayacaq. Davam edilsin?',
     )
   )
     return;
@@ -1303,7 +1305,7 @@ $('save').onclick = async () => {
     status(
       'GitHub commit yaradıldı: ' +
         revision +
-        '\nNetlify panelində build statusunu yoxlayın.',
+        '\nCloudflare panelində build statusunu yoxlayın.',
     );
   } catch (error) {
     status(

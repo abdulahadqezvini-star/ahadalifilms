@@ -1,5 +1,5 @@
 import {cover18} from '../lib/cover18.mjs';
-import { scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 import {folder18} from '../lib/folder18.mjs';
 import sharp from 'sharp';
 import { uploadChunk } from '../lib/video.mjs';
@@ -35,7 +35,7 @@ function configuration() {
   } = process.env;
   const branch = process.env.STUDIO_GITHUB_BRANCH || 'main';
   if (
-    !/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(passwordHash || '') ||
+    !/^(?:h1:)?[a-f0-9]{32}:[a-f0-9]{64}$/.test(passwordHash || '') ||
     !/^[\w.-]+\/[\w.-]+$/.test(repo || '') ||
     !token ||
     !/^[\w./-]+$/.test(branch) ||
@@ -72,9 +72,13 @@ function authorized(req, passwordHash) {
     }
   } else if (header.startsWith('Bearer ')) password = header.slice(7);
   if (!password || password.length > 256) return false;
-  const [salt, hash] = passwordHash.split(':');
+  // "h1:salt:hash" is the Cloudflare login: the text is "email\npassword" and the
+  // hash is a fast HMAC, because scrypt exceeds the free Worker CPU limit. The
+  // hash is only a Worker secret, and failed sign-ins are limited in the Worker.
+  const fast = passwordHash.startsWith('h1:');
+  const [salt, hash] = passwordHash.slice(fast ? 3 : 0).split(':');
   return timingSafeEqual(
-    scryptSync(password, salt, 32),
+    fast ? createHmac('sha256', salt).update(password).digest() : scryptSync(password, salt, 32),
     Buffer.from(hash, 'hex'),
   );
 }

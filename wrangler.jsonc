@@ -1,0 +1,33 @@
+{
+  // Website only. The Pro Edit licence server is a separate Worker and database.
+  "name": "ahadalifilms-test",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "@netlify/blobs": "./cloudflare/blobs.mjs",
+    "sharp": "./cloudflare/sharp.mjs"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    // Files are served without the Worker (no daily quota). The Worker answers the
+    // functions, missing addresses, and the files below that need Netlify's behaviour.
+    "run_worker_first": ["/.netlify/functions/*", "/assets/instagram/*", "/google0225ff8a03459f51.html"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ahadalifilms-sayt", "database_id": "a4846e75-c8f8-4cb8-badd-84d75a23c10a" }
+  ],
+  "vars": {
+    "STUDIO_GITHUB_REPO": "abdulahadqezvini-star/ahadalifilms",
+    // Not the live Netlify branch: saving in the test panel must not change the live site.
+    "STUDIO_GITHUB_BRANCH": "cloudflare"
+  },
+  "ratelimits": [
+    { "name": "LIMIT_STUDIO", "namespace_id": "7101", "simple": { "limit": 40, "period": 60 } },
+    { "name": "LIMIT_ENGAGEMENT", "namespace_id": "7102", "simple": { "limit": 35, "period": 60 } },
+    { "name": "LIMIT_MEDIA", "namespace_id": "7103", "simple": { "limit": 90, "period": 60 } },
+    { "name": "LIMIT_YOUTUBE", "namespace_id": "7104", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

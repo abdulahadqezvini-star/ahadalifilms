@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS blobs (
+  store TEXT NOT NULL, key TEXT NOT NULL, etag TEXT NOT NULL,
+  PRIMARY KEY (store, key)
+);
+CREATE TABLE IF NOT EXISTS chunks (
+  store TEXT NOT NULL, key TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL,
+  PRIMARY KEY (store, key, part)
+);
+CREATE TABLE IF NOT EXISTS failures (ip TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS failures_ip ON failures (ip, at);

@@ -7,3 +7,7 @@ node_modules/
 
 MENIM-ADMIN-GIRISIM.txt
 dist/
+
+.wrangler/
+cloudflare/paths.mjs
+.dev.vars
