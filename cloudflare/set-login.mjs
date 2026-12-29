@@ -12,22 +12,25 @@ const write = input._writeToOutput.bind(input);
 // While a password is typed nothing is echoed, not even on Backspace.
 input._writeToOutput = text => { if (!hidden) write(text); };
 const ask = (question, secret) => new Promise(resolve => {
-  process.stdout.write(question);
-  hidden = !!secret;
-  input.question('', answer => {
+  // readline prints the question itself; text written before it gets erased.
+  input.question(question, answer => {
     if (hidden) process.stdout.write('\n');
     hidden = false;
     resolve(answer);
   });
+  hidden = !!secret;
 });
 
-const email = (await ask('Gmail: ')).trim().toLowerCase();
-const password = await ask('Parol (ən azı 10 simvol): ', true);
-const again = await ask('Parolu təkrar yazın: ', true);
+// A mistake asks again: if the script stopped, the next thing typed would run as a command.
+let email = '', password = '';
+while (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = (await ask('Gmail: ')).trim().toLowerCase();
+for (;;) {
+  password = await ask('Parol (ən azı 10 simvol, yazarkən görünmür): ', true);
+  if (password.length < 10 || password.length > 128) { console.log('Qısadır və ya uzundur: 10-128 simvol olmalıdır. Yenidən yazın.'); continue; }
+  if (password === await ask('Parolu təkrar yazın: ', true)) break;
+  console.log('Parollar eyni deyil. Yenidən yazın.');
+}
 input.close();
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error('Gmail ünvanı düzgün deyil.');
-if (password.length < 10 || password.length > 128) throw Error('Parol 10–128 simvol olmalıdır.');
-if (password !== again) throw Error('Parollar eyni deyil.');
 
 const salt = randomBytes(16).toString('hex');
 const value = 'h1:' + salt + ':' + createHmac('sha256', salt).update(email + '\n' + password).digest('hex');
