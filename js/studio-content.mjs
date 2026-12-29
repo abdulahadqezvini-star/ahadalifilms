@@ -216,7 +216,7 @@ export const SOFTWARE_VIDEO = 'https://disk.yandex.com.tr/i/ihUDg0TIWNStdQ';
 // Telefon (9:16) videosu; kompüter videosu dəyişdirilibsə, işlənmir.
 export const SOFTWARE_VIDEO_TALL = 'https://disk.yandex.com.tr/i/sm_E5EgwbgGsBQ';
 // Boş sahələrin standart dəyərləri. scripts/software_page.py ilə eyni olmalıdır.
-export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/5iaVeTBaZFKh8A', testDownload: 'https://disk.yandex.com.tr/d/PUeLYHFM6mFUTA', version: 'V1.2', trialPrice: 10, price: 35, laterPrice: 55 };
+export const SOFTWARE_DEFAULTS = { download: 'https://disk.yandex.com.tr/d/-9IjzcBb1jW9TA', testDownload: 'https://disk.yandex.com.tr/d/KVPNVOVOX2e4WA', version: 'V1.3', trialPrice: 10, price: 35, laterPrice: 55 };
 // Ana səhifə videosu: üfüqi (16:9) və şaquli (9:16) variant, hər biri 1080p və/və ya 4K Yandex linki ilə.
 export function validHomeReel(value) {
   if (!record(value) || !onlyKeys(value, ['hidden', 'wide', 'tall'])) return false;
